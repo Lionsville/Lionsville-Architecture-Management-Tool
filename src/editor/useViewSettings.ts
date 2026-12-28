@@ -43,10 +43,11 @@ export function useViewSettings(preferences: EditorPreferencesSeam | undefined) 
   const [showEdgeLabels, setShowEdgeLabels] = useState(initial.showEdgeLabels);
   const [containerLabels, setContainerLabels] = useState(initial.containerLabels);
   const [containerStatus, setContainerStatus] = useState(initial.containerStatus);
+  const [schematicLevel, setSchematicLevel] = useState(initial.schematicLevel);
 
   const settings: EditorPreferences = {
     snapToGrid, showGrid, showLifecycle, keepRail, showStatus, cardDescriptions: showDescriptions, showKey, inspectorCollapsed,
-    inspectorWidth, outlineWidth, showMinimap, showEdgeLabels, containerLabels, containerStatus, tidyOptions, groupTidyOptions,
+    inspectorWidth, outlineWidth, showMinimap, showEdgeLabels, containerLabels, containerStatus, schematicLevel, tidyOptions, groupTidyOptions,
   };
   useReportPreferences(settings, initial, preferences?.onChange);
   // Preferences changed from their own page, while this is mounted under it: the
@@ -67,6 +68,7 @@ export function useViewSettings(preferences: EditorPreferencesSeam | undefined) 
     setShowEdgeLabels(next.showEdgeLabels);
     setContainerLabels(next.containerLabels);
     setContainerStatus(next.containerStatus);
+    setSchematicLevel(next.schematicLevel);
     setTidyOptions(next.tidyOptions);
   }, [outside]);
 
@@ -74,7 +76,7 @@ export function useViewSettings(preferences: EditorPreferencesSeam | undefined) 
     ...settings,
     setTidyOptions, setGroupTidyOptions, setSnapToGrid, setShowGrid, setShowLifecycle,
     setKeepRail, setShowStatus, setShowDescriptions, setShowKey, setInspectorCollapsed, setInspectorWidth, setOutlineWidth,
-    setShowMinimap, setShowEdgeLabels, setContainerLabels, setContainerStatus,
+    setShowMinimap, setShowEdgeLabels, setContainerLabels, setContainerStatus, setSchematicLevel,
   };
 }
 
@@ -103,19 +105,19 @@ function useReportPreferences(
   const last = useRef<EditorPreferences>(initial);
   const {
     snapToGrid, showGrid, showLifecycle, keepRail, showStatus, cardDescriptions, showKey, inspectorCollapsed,
-    inspectorWidth, outlineWidth, showMinimap, showEdgeLabels, containerLabels, containerStatus, tidyOptions, groupTidyOptions,
+    inspectorWidth, outlineWidth, showMinimap, showEdgeLabels, containerLabels, containerStatus, schematicLevel, tidyOptions, groupTidyOptions,
   } = next;
   useEffect(() => {
     if (!onChange) return;
     const settings: EditorPreferences = {
       snapToGrid, showGrid, showLifecycle, keepRail, showStatus, cardDescriptions, showKey, inspectorCollapsed,
-      inspectorWidth, outlineWidth, showMinimap, showEdgeLabels, containerLabels, containerStatus, tidyOptions, groupTidyOptions,
+      inspectorWidth, outlineWidth, showMinimap, showEdgeLabels, containerLabels, containerStatus, schematicLevel, tidyOptions, groupTidyOptions,
     };
     if (preferencesEqual(last.current, settings)) return;
     last.current = settings;
     onChange(settings);
   }, [
     onChange, snapToGrid, showGrid, showLifecycle, keepRail, showStatus, cardDescriptions, showKey, inspectorCollapsed,
-    inspectorWidth, outlineWidth, showMinimap, showEdgeLabels, containerLabels, containerStatus, tidyOptions, groupTidyOptions,
+    inspectorWidth, outlineWidth, showMinimap, showEdgeLabels, containerLabels, containerStatus, schematicLevel, tidyOptions, groupTidyOptions,
   ]);
 }

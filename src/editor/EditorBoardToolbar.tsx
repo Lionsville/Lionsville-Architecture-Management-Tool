@@ -6,6 +6,7 @@
  * and what they can do, the layout passes, the day, the view toggles.
  */
 import type { DesignDiagram } from '../model/types';
+import { isBoardKind } from '../model/placement';
 import { cancelElkLayout, canCancelElkLayout } from '../layout/elkLayout';
 import { EditorToolbar, type EditorToolbarProps, type NewViewProps } from './EditorToolbar';
 import { labelsOn } from './useViewSettings';
@@ -29,6 +30,7 @@ export function BoardToolbar({ parts, diagram, laidOut, onPageBar }: { parts: Ed
       readOnly={!writable}
       looking={looking}
       {...(parts.cameFrom ? { cameFrom: parts.cameFrom } : {})}
+      {...(isBoardKind(diagram.kind) ? { schematic: { on: board.schematic, onChange: board.readAs } } : {})}
       busy={layout.busy}
       laidOut={laidOut}
       {...(onPageBar ? { onPageBar } : {})}

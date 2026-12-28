@@ -61,6 +61,8 @@ export interface EditorPreferences {
   containerLabels: boolean;
   /** Status marks on a container diagram's boxes, asked for: they are the landscape's question. */
   containerStatus: boolean;
+  /** How much a schematic says (ADR-0053): the bands and blocks, with what is in them, or with what each is for. */
+  schematicLevel: 1 | 2 | 3;
   /**
    * Board-level Tidy settings (the toolbar's caret popover).
    *
@@ -112,6 +114,7 @@ export const DEFAULT_EDITOR_PREFERENCES: EditorPreferences = {
   showEdgeLabels: false,
   containerLabels: true,
   containerStatus: false,
+  schematicLevel: 2,
   tidyOptions: BOARD_TIDY_DEFAULTS,
   groupTidyOptions: DEFAULT_TIDY_OPTIONS,
 };
@@ -170,6 +173,7 @@ export function mergePreferences(stored: unknown): EditorPreferences {
     showEdgeLabels: bool(raw.showEdgeLabels, defaults.showEdgeLabels),
     containerLabels: bool(raw.containerLabels, defaults.containerLabels),
     containerStatus: bool(raw.containerStatus, defaults.containerStatus),
+    schematicLevel: raw.schematicLevel === 1 || raw.schematicLevel === 3 ? raw.schematicLevel : defaults.schematicLevel,
     tidyOptions: tidyOptions(raw.tidyOptions, defaults.tidyOptions),
     groupTidyOptions: tidyOptions(raw.groupTidyOptions, defaults.groupTidyOptions),
   };
@@ -207,6 +211,7 @@ export function preferencesEqual(a: EditorPreferences, b: EditorPreferences): bo
     a.showEdgeLabels === b.showEdgeLabels &&
     a.containerLabels === b.containerLabels &&
     a.containerStatus === b.containerStatus &&
+    a.schematicLevel === b.schematicLevel &&
     tidyEqual(a.tidyOptions, b.tidyOptions) &&
     tidyEqual(a.groupTidyOptions, b.groupTidyOptions)
   );

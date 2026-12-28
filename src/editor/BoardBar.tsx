@@ -211,8 +211,9 @@ export function BoardBar({ props, framed, pageBar, day, add, show }: {
   show: BoardBarShow | undefined;
 }) {
   const { t, language } = useStrings();
-  const editing = !props.readOnly && !props.looking && !props.laidOut;
-  const onCanvas = !props.laidOut;
+  const schematic = props.schematic?.on === true;
+  const editing = !props.readOnly && !props.looking && !props.laidOut && !schematic;
+  const onCanvas = !props.laidOut && !schematic;
   const more: MenuEntry[] = [
     ...viewEntries(props, t),
     { label: t('toolbar.shortcuts'), onSelect: props.onOpenHelp, shortcut: '?' },
@@ -237,6 +238,14 @@ export function BoardBar({ props, framed, pageBar, day, add, show }: {
             </>
           )}
           {pageBar}
+          {props.schematic && (
+            <Segmented
+              label={t('bar.reading')}
+              value={schematic ? 'schematic' : 'detailed'}
+              onChange={props.schematic.onChange}
+              options={[{ value: 'detailed', label: t('bar.detailed') }, { value: 'schematic', label: t('bar.schematic') }]}
+            />
+          )}
           {props.readOnly && <span className="kit-viewbar__says">{t('toolbar.readOnly')}</span>}
         </>
       )}

@@ -58,6 +58,8 @@ export interface EditorToolbarProps {
   looking?: boolean;
   /** The board this container diagram was opened from: where its way back goes. */
   cameFrom?: string;
+  /** The board read as a schematic or in detail (ADR-0053); absent where a view has one reading. */
+  schematic?: { on: boolean; onChange(reading: 'detailed' | 'schematic'): void };
   /** A container diagram with categories: a row per category, then the lines. */
   onLayersByCategory?(): void;
   busy?: LayoutAction;

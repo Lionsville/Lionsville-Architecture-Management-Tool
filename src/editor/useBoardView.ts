@@ -36,6 +36,8 @@ export function shownColourBy(
   return chosen === 'none' ? undefined : chosen ?? (diagram?.colourBy as ColourBy | undefined);
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 export function useBoardView(args: {
   model: DesignModel;
   diagram: DesignDiagram | undefined;
@@ -52,6 +54,14 @@ export function useBoardView(args: {
   const [colourShown, setColourShown] = useState<Record<string, ColourBy | 'none'>>({});
   const colourBy = shownColourBy(diagram, colourShown);
   const overlay = useOverlay(args.model, shown.shownDiagram, colourBy, args.platformTree, args.theme);
+
+  // Read as a schematic or in detail (ADR-0053): this reader's, in this window, and nothing about the view.
+  const [schematics, setSchematics] = useState<ReadonlySet<string>>(NONE);
+  const schematic = diagram !== undefined && schematics.has(diagram.id);
+  const readAs = (reading: 'detailed' | 'schematic') => {
+    if (!diagram) return;
+    setSchematics((held) => new Set(reading === 'schematic' ? [...held, diagram.id] : [...held].filter((id) => id !== diagram.id)));
+  };
 
   const toggleDeployment = () => {
     if (!diagram) return;
@@ -78,7 +88,7 @@ export function useBoardView(args: {
     actions.setColourBy(colourBy);
     setColourShown(({ [diagram.id]: _kept, ...rest }) => rest);
   };
-  return { ...shown, showDeployment, toggleDeployment, colourBy, chooseColourBy, lensIsOwn, keepLens, ...overlay };
+  return { ...shown, schematic, readAs, showDeployment, toggleDeployment, colourBy, chooseColourBy, lensIsOwn, keepLens, ...overlay };
 }
 
 export type BoardView = ReturnType<typeof useBoardView>;
