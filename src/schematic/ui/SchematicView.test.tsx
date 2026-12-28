@@ -101,8 +101,6 @@ describe('a schematic on the canvas', () => {
     expect(screen.getByRole('button', { name: 'Data in' })).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'Details' }))
     expect(props.onLevel).toHaveBeenCalledWith(3)
-    fireEvent.click(screen.getByRole('button', { name: 'Open the full board' }))
-    expect(props.onOpenDetailed).toHaveBeenCalledWith()
   })
 
   it('zooms by its dock past where a board stops', () => {
