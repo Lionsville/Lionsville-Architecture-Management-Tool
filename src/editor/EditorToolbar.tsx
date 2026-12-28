@@ -871,6 +871,6 @@ export function levelUpOf(model: DesignModel, diagram: DesignDiagram, cameFrom: 
 }
 
 /** What a view is called on the way back: a container diagram goes by its application. */
-function viewWord(model: DesignModel, diagram: DesignDiagram): string {
+export function viewWord(model: DesignModel, diagram: DesignDiagram): string {
   return (diagram.kind === 'container' ? model.elements.find((e) => e.id === diagram.applicationElementId)?.name : undefined) ?? diagram.name;
 }

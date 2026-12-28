@@ -22,7 +22,7 @@ import { standInsFor, heldIdsOf } from './elementInspectorFacts';
 import type { EditorParts } from './editorParts';
 import { labelsOn } from './useViewSettings';
 import { SelectionInspector } from './EditorInspectorDock';
-import { zoomThroughOf } from './levels';
+import { depthsOf } from './levels';
 import { DraftArea } from '../widgets/kit/drafts';
 import { usePersonNames } from '../people/ui/names';
 import type { PersonRef } from '../model/person';
@@ -122,7 +122,7 @@ export function BoardCanvas({ parts, diagram }: { parts: EditorParts; diagram: D
         onCreateContainer={writable(props.diagrams.onCreateContainer)}
         onCreateDrawing={writable(props.diagrams.onCreateDrawingFor)}
         viewports={parts.viewports}
-        zoomThrough={zoomThroughOf(parts, diagram)}
+        depths={depthsOf(parts, diagram)}
         onLineDoubleClick={clicks.handleLineDoubleClick}
         showDeployment={board.showDeployment}
         platformTree={props.ownership?.platformTree}

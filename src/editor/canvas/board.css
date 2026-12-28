@@ -41,8 +41,8 @@
 
 /*
  * From close by, a card with a view under it shows what is inside: blocks over its lower
- * part, in the board's own units, so they grow as one comes nearer and the zoom that goes
- * on into the card ends on the view they are of.
+ * part, in the board's own units, so they grow as one comes nearer. The view they are of
+ * is offered beside them (DepthHint), and opens on a press.
  */
 .lv-tile__inside { display: none; }
 .lv-board[data-close] .lv-tile__inside {
@@ -79,13 +79,6 @@
 .lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__sub,
 .lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__about,
 .lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__marks { display: none; }
-
-/* A view gone into, or come out to, by zooming: it carries on the movement that brought it. */
-@media (prefers-reduced-motion: no-preference) {
-  .lv-board[data-arrived] .react-flow__renderer { animation: lv-arrive 220ms ease-out; }
-  .lv-board[data-arrived='out'] .react-flow__renderer { --lv-from: 1.08; }
-}
-@keyframes lv-arrive { from { opacity: 0; transform: scale(var(--lv-from, .9)); } }
 
 /* Say it once for a tile: fills its stored box and never spills out of it. */
 .lv-tile { width: 100%; height: 100%; overflow: hidden; }

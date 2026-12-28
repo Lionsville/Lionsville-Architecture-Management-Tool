@@ -39,7 +39,7 @@ is not the floor but **what a card says at each distance**: near, everything; mi
 what it does; far, the name; and from *overview* down only the names of the bands, groups
 and boundaries, held at their size on screen, with a card as a filled shape.
 
-### Three depths, and zoom goes between them
+### Three depths, and a zoom suggests the next
 
 A landscape holds applications, an application holds containers, and a container may hold
 **components**. The third depth needs no change to what is stored: a `container` view
@@ -47,8 +47,11 @@ names the element it is about in `applicationElementId`, and that element may be
 component; what is inside it are components whose `parentId` is that component. A build
 from before this record reads such a view as the container diagram it is.
 
-A card with a view under it shows what is inside when there is room, and zooming on into it
-goes in; zooming out past the whole of an inner view comes back out, on the same card.
+A card with a view under it shows what is inside when there is room. **A zoom never opens a
+view.** Close on such a card the board suggests the view under it, and far out of an inner
+view the one above, and a press takes it; so do a double-click, the menu and ⌘↓ and ⌘↑.
+Going in by zooming alone was built first and taken out: a zoom says how near a reader
+stands, and one that also changed what was open took them somewhere they had not asked for.
 
 ### A schematic reading
 

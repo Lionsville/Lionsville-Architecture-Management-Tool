@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-/** Going a depth in and out: by ⌘↓ and ⌘↑, and by zooming on (ADR-0053). */
+/** Going a depth in and out: by ⌘↓ and ⌘↑, and by the press a zoom suggests (ADR-0053). */
 import { findContainerDiagram } from '../model/containerDiagram';
 import { nodeFigure } from '../model/kinds';
 import { placedNodes, placementRect } from '../model/placement';
 import type { DesignDiagram, DesignModel, ElementId, Rect } from '../model/types';
-import type { ZoomThroughApi } from './canvas/ZoomThrough';
+import type { DepthsApi } from './canvas/DepthHint';
 import { landingOn } from './canvas/depths';
 import type { EditorParts } from './editorParts';
-import { levelUpOf } from './EditorToolbar';
+import { levelUpOf, viewWord } from './EditorToolbar';
 
 /** Into what this element holds, where a view of it exists. */
 function goInto(parts: Pick<EditorParts, 'state' | 'props'>, elementId: ElementId): void {
@@ -37,8 +37,8 @@ export function cardOn(model: Pick<DesignModel, 'elements'>, above: DesignDiagra
   return placement && element ? placementRect(nodeFigure(element, placement.zone), placement) : undefined;
 }
 
-/** Zooming on: into a card, and out of an inner view onto the card it is about. */
-export function zoomThroughOf(parts: EditorParts, diagram: DesignDiagram): ZoomThroughApi {
+/** What the board may suggest: the view under a card, and the one above, back on the card this view is about. */
+export function depthsOf(parts: EditorParts, diagram: DesignDiagram): DepthsApi {
   const up = diagram.kind === 'container' ? levelUpOf(parts.state.model, diagram, parts.cameFrom) : undefined;
   return {
     enter: (elementId) => {
@@ -49,10 +49,13 @@ export function zoomThroughOf(parts: EditorParts, diagram: DesignDiagram): ZoomT
       goInto(parts, elementId);
     },
     ...(up ? {
-      leave: (pane) => {
-        const card = cardOn(parts.state.model, up, diagram.applicationElementId);
-        if (card) parts.viewports.keep(up.id, landingOn(card, pane));
-        parts.props.document.onActiveDiagramChange(up.id);
+      above: {
+        name: viewWord(parts.state.model, up),
+        leave: (pane) => {
+          const card = cardOn(parts.state.model, up, diagram.applicationElementId);
+          if (card) parts.viewports.keep(up.id, landingOn(card, pane));
+          parts.props.document.onActiveDiagramChange(up.id);
+        },
       },
     } : {}),
   };

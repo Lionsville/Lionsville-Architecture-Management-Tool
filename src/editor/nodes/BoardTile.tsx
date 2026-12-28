@@ -172,8 +172,8 @@ function cornerMarks(data: ElementNodeProps['data'], t: Translate): ReactNode[] 
 const INSIDE_MOST = 15;
 
 /**
- * What is inside a card, as blocks on it: seen from close by, where zooming on goes in
- * (ADR-0053). For the eye only: its count is said in words and its view is the way in,
+ * What is inside a card, as blocks on it: seen from close by, where the view of them is
+ * offered (ADR-0053). For the eye only: its count is said in words and its view is the way in,
  * so the names are drawn by the stylesheet and are no text of the page's.
  */
 function Inside({ names }: { names: readonly string[] }) {
