@@ -21,6 +21,8 @@ import type { AgentGateway } from '../ports/AgentGateway'
 import type { ScopeSnapshot } from '../projects/scope'
 import { heldRepositories } from './testing/heldRepositories'
 import { renderApp } from './testing/renderShell'
+// Fetched by the app with an agent's first request; here before the first test, so no wait pays for it.
+import '../agent/handle'
 
 vi.mock('../editor', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../editor')>()
