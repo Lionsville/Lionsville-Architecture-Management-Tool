@@ -163,7 +163,8 @@ describe('useDragRoutePreview', () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
-    const [, , declined, only, preserved] = routeDiagramEdges.mock.calls[0];
+    const [, , declined, only, preserved, steady] = routeDiagramEdges.mock.calls[0];
+    expect(steady).toBe(true);
     expect(declined).toBe('keep-stored');
     expect(only).toBeUndefined();
     // Every manual route, and only those. A manual route rerouted mid-drag but

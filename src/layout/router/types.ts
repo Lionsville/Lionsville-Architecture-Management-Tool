@@ -79,6 +79,14 @@ export interface RouteOptions {
    */
   keep?: ReadonlyMap<string, readonly Point[]>;
   /**
+   * Where lines ran before, by id and as waypoints like `keep`. Such a line takes its
+   * course up again as well as the boxes let it, and leaves it only for one that is
+   * better by more than a little (`COST.habit`). So a box that moves takes its own lines
+   * with it, and the rest of the board stays as the reader knows it. Without it a board
+   * is routed for the best, and a few px can tip lines far away into another way as good.
+   */
+  before?: ReadonlyMap<string, readonly Point[]>;
+  /**
    * How much searching the pass may do, in steps. Counted rather than timed, so a
    * board routes the same on a slow machine; {@link WORK_LIMIT} says what it costs.
    * Past it, the lines still to do get a direct route and nothing is tried twice.

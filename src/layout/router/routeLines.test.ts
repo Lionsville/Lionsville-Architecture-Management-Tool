@@ -209,6 +209,56 @@ describe('routeLines — lines that stay', () => {
   });
 });
 
+describe('routeLines — lines that had a course', () => {
+  const nodes = [box('a', 0, 0), box('b', 600, 300), box('c', 300, 420)];
+  const connections = [line('1', 'a', 'b')];
+  const over = [{ x: 680, y: 40 }];
+  const under = [{ x: 80, y: 340 }];
+
+  it('keeps the one it had of two as good', () => {
+    for (const course of [over, under]) {
+      const [only] = drawn({ nodes, groups: [], connections }, routeLines({ nodes, groups: [], connections }, { before: new Map([['1', course]]) }).routes);
+      expect(only!.points[1]).toEqual({ x: course[0]!.x, y: course[0]!.y });
+    }
+  });
+
+  it('leaves it for one that is clearly better, or when a box stands on it', () => {
+    const round = [{ x: -60, y: 40 }, { x: -60, y: 700 }, { x: 680, y: 700 }];
+    const [better] = drawn({ nodes, groups: [], connections }, routeLines({ nodes, groups: [], connections }, { before: new Map([['1', round]]) }).routes);
+    expect(better!.points).toHaveLength(3);
+    const blocked = { nodes: [...nodes, box('d', 300, 0)], groups: [], connections };
+    const [clear] = drawn(blocked, routeLines(blocked, { before: new Map([['1', over]]) }).routes);
+    expect(pathHitsObstacles(clear!.points, [blocked.nodes[3]!.rect])).toBe(0);
+  });
+
+  it('goes with its box, and the lines of other boxes stay', () => {
+    let moved = 0;
+    let lines = 0;
+    for (const seed of SEEDS) {
+      const input = scatter({ seed: seed + 400, boxes: 25, lines: 40 });
+      const before = routeLines(input).routes;
+      const gone = input.nodes[seed % input.nodes.length]!;
+      const after = { ...input, nodes: input.nodes.map((n) => (n === gone ? { ...n, rect: { ...n.rect, x: n.rect.x + 24, y: n.rect.y + 12 } } : n)) };
+      const { routes } = routeLines(after, { before });
+      for (const one of input.connections) {
+        if (one.sourceId === gone.id || one.targetId === gone.id) continue;
+        lines++;
+        const [was, is] = [before.get(one.id)!, routes.get(one.id)!];
+        if (was.length !== is.length || was.some((p, i) => Math.hypot(p.x - is[i]!.x, p.y - is[i]!.y) > 40)) moved++;
+      }
+    }
+    expect(moved / lines).toBeLessThan(0.05);
+  });
+
+  it('is the same whatever order the lists are in', () => {
+    const input = scatter({ seed: 3, boxes: 25, lines: 45 });
+    const before = routeLines(input).routes;
+    const sorted = (routes: ReadonlyMap<string, Point[]>) => [...routes].sort(([a], [b]) => (a < b ? -1 : 1));
+    const again = routeLines(shuffled(input, 9), { before: new Map([...before].reverse()) });
+    expect(sorted(again.routes)).toEqual(sorted(routeLines(input, { before }).routes));
+  });
+});
+
 describe('routeLines — what it will not answer for', () => {
   const nodes = [box('a', 0, 0), box('b', 400, 0), box('c', 400, 300)];
 

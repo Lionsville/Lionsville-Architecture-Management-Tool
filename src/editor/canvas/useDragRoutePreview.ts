@@ -28,6 +28,8 @@ import { edgeRoutesOf, manualRouteIds, routeSource } from '../../model/routes';
  * - the same preserved set, from the shared {@link manualRouteIds} — a manual route
  *   preserved on drop but rerouted mid-drag would snap BACK on release, which is the
  *   bug this removes, wearing a different hat;
+ * - both `steady`, over the routes stored when the drag began, so the lines that have
+ *   nothing to do with the card stay as they are;
  * - the whole board, never the incident edges. Lines share channels, so a line that
  *   moves shifts its neighbours, and a subset preview could not agree with the
  *   whole-board pass that follows it: the snap would come earlier instead of going;
@@ -202,6 +204,7 @@ export function useDragRoutePreview(options: DragRoutePreviewOptions): DragRoute
               'keep-stored',
               undefined,
               manualRouteIds(diagram),
+              true,
             );
             return result.edgeRoutes ?? [];
           },

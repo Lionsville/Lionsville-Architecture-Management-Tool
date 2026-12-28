@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import type { AttachSide, Rect } from '../../model/types';
+import type { AttachSide, Point, Rect } from '../../model/types';
 import { above, bordersOf, cornerOf, coverOf, covers, lastBelow, type Cover, type Grid } from './grid';
 import { Heap } from './heap';
 import { axisOf, sideAt, type Axis } from './paths';
@@ -40,6 +40,17 @@ interface Port {
 /** How far a hasty search leans toward its target: a way found is at most this much longer than the best. */
 const HASTE = 1.5;
 
+/**
+ * What a search looks at. `careful`: everything. `hasty`: the boxes, and not the other
+ * lines, which takes a small part of the steps. `following`: the boxes and the course a
+ * line had before, whatever crosses it.
+ */
+type Mood = 'careful' | 'hasty' | 'following';
+
+/** What a px off the course costs a search that follows one, besides itself; and leaving or arriving by another side. */
+const ASTRAY = 2;
+const OTHER_SIDE = 400;
+
 export class WayFinder {
   /** Steps taken in all, which is what a pass's work limit counts. */
   steps = 0;
@@ -55,7 +66,9 @@ export class WayFinder {
   private readonly seen: Int32Array;
   private readonly goal: Int32Array;
   private turn = 0;
-  private hasty = false;
+  private mood: Mood = 'careful';
+  /** By step, the search that found it on the course it follows. */
+  private readonly course: readonly [Int32Array, Int32Array];
   private readonly grid: Grid;
 
   constructor(grid: Grid) {
@@ -68,6 +81,7 @@ export class WayFinder {
     this.from = new Int32Array(2 * size);
     this.seen = new Int32Array(2 * size);
     this.goal = new Int32Array(2 * size);
+    this.course = [new Int32Array(size), new Int32Array(size)];
     this.pave();
   }
 
@@ -123,7 +137,8 @@ export class WayFinder {
   private stepCost(trip: Trip, axis: Axis, step: number, a: number, b: number): number {
     const { grid } = this;
     let cost = this.ground[axis][step]!;
-    if (!this.hasty) {
+    if (this.mood === 'following' && this.course[axis][step] !== this.turn) cost += ASTRAY * this.ground[axis][step]!;
+    if (this.mood === 'careful') {
       // A line through a vertex has two steps there and one that turns has one, so passing over
       // the first costs a crossing and running onto a line, which may or may not cross it, half.
       const across = this.ends[1 - axis]!;
@@ -193,16 +208,68 @@ export class WayFinder {
 
   /**
    * The cheapest way from box to box, or undefined when the board has no room for
-   * one at all (a box with no track beside it). A `hasty` search goes round the boxes
-   * and pays no heed to the other lines, which takes a small part of the steps: for a
-   * pass that is out of work.
+   * one at all (a box with no track beside it). A `hasty` search is for a pass that is
+   * out of work.
    */
   find(trip: Trip, crowd: SideCrowd, hasty = false): Way | undefined {
-    this.hasty = hasty;
-    const starts = this.ports(trip, trip.source, trip.sourceSides, crowd);
-    const goals = this.ports(trip, trip.target, trip.targetSides, crowd);
-    if (starts.length === 0 || goals.length === 0) return undefined;
+    this.mood = hasty ? 'hasty' : 'careful';
     this.turn++;
+    return this.between(trip, this.ports(trip, trip.source, trip.sourceSides, crowd), this.ports(trip, trip.target, trip.targetSides, crowd));
+  }
+
+  /** The way over this grid nearest to `line`, a line as it was drawn when the boxes may have stood a little otherwise. */
+  follow(trip: Trip, line: readonly Point[]): Way | undefined {
+    this.mood = 'following';
+    this.turn++;
+    this.chart(line);
+    const nobody: SideCrowd = () => 0;
+    const toward = (ports: Port[], side: AttachSide | undefined) =>
+      ports.map((port) => (port.side === side ? port : { ...port, cost: port.cost + OTHER_SIDE }));
+    const last = line.length - 1;
+    return this.between(
+      trip,
+      toward(this.ports(trip, trip.source, trip.sourceSides, nobody), sideToward(line[0]!, line[1]!)),
+      toward(this.ports(trip, trip.target, trip.targetSides, nobody), sideToward(line[last]!, line[last - 1]!)),
+    );
+  }
+
+  /** Notes the steps nearest to each run of a line. */
+  private chart(line: readonly Point[]): void {
+    const { xs, ys, nx } = this.grid;
+    for (let k = 0; k + 1 < line.length; k++) {
+      const [a, b] = [line[k]!, line[k + 1]!];
+      const axis: Axis = Math.abs(a.y - b.y) <= Math.abs(a.x - b.x) ? 0 : 1;
+      const [along, across] = axis === 0 ? [xs, ys] : [ys, xs];
+      const [from, to, at] = axis === 0 ? [a.x, b.x, a.y] : [a.y, b.y, a.x];
+      const track = nearest(across, at);
+      const past = Math.min(along.length - 1, above(along, Math.max(from, to)));
+      for (let s = Math.max(0, lastBelow(along, Math.min(from, to))); s < past; s++) {
+        this.course[axis][axis === 0 ? track * nx + s : s * nx + track] = this.turn;
+      }
+    }
+  }
+
+  /** What a way costs with the lines as they are now, as {@link find} would count it. */
+  price(trip: Trip, way: Way, crowd: SideCrowd): number {
+    this.mood = 'careful';
+    const { vertices } = way;
+    const { nx } = this.grid;
+    const portCost = (rect: Rect, side: AttachSide, vertex: number) =>
+      this.ports(trip, rect, [side], crowd).find((port) => port.vertex === vertex)?.cost ?? Infinity;
+    let cost = portCost(trip.source, way.startSide, vertices[0]!) + portCost(trip.target, way.endSide, vertices[vertices.length - 1]!);
+    let axis = axisOf(way.startSide);
+    const turnTo = (next: Axis) => { if (next !== axis) cost += COST.bend; axis = next; };
+    for (let k = 0; k + 1 < vertices.length; k++) {
+      const [a, b] = [Math.min(vertices[k]!, vertices[k + 1]!), Math.max(vertices[k]!, vertices[k + 1]!)];
+      turnTo(b - a === nx ? 1 : 0);
+      cost += this.stepCost(trip, axis, a, a, b);
+    }
+    turnTo(axisOf(way.endSide));
+    return cost;
+  }
+
+  private between(trip: Trip, starts: readonly Port[], goals: readonly Port[]): Way | undefined {
+    if (starts.length === 0 || goals.length === 0) return undefined;
     this.heap.clear();
     const { spent, from, seen, goal, heap, turn } = this;
     const base = turn * 2;
@@ -283,7 +350,7 @@ export class WayFinder {
       if (arriving !== undefined) turns = axis !== arriving ? 1 : (arriving === 0 ? dy : dx) > 0 ? 2 : 0;
       else if (dx > 0 && dy > 0) turns = 1;
       else if (axis === 0 ? dy > 0 : dx > 0) turns = 1;
-      return (this.hasty ? HASTE : 1) * (dx + dy + turns * COST.bend);
+      return (this.mood === 'hasty' ? HASTE : 1) * (dx + dy + turns * COST.bend);
     };
   }
 
@@ -326,3 +393,14 @@ export class WayFinder {
 
 /** How many ends a side of a box has already. */
 export type SideCrowd = (rect: Rect, side: AttachSide) => number;
+
+/** The side a line leaves a box by that sets off from `at` toward `next`. */
+function sideToward(at: Point, next: Point): AttachSide {
+  if (Math.abs(next.x - at.x) >= Math.abs(next.y - at.y)) return next.x >= at.x ? 'right' : 'left';
+  return next.y >= at.y ? 'bottom' : 'top';
+}
+
+function nearest(values: Float64Array, value: number): number {
+  const after = Math.min(values.length - 1, above(values, value));
+  return after > 0 && value - values[after - 1]! < values[after]! - value ? after - 1 : after;
+}

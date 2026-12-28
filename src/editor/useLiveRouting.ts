@@ -89,6 +89,9 @@ export function useLiveRouting({
         // is load-bearing: a route this pass preserves but the preview reroutes
         // would snap BACK when the mouse comes up.
         manualRouteIds(diagram),
+        // The lines nobody touched stay where the reader knows them. The preview asks the
+        // same, or the drop would not be what it showed.
+        true,
       ).then(
         (result) => {
           if (cancelled) return;

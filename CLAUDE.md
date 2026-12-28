@@ -462,6 +462,7 @@ src/layout/       Where things end up: tidy, ELK, the line router and its worker
                                       `ways` one line's cheapest way · `order` who
                                       lies left of whom on a shared track · `lanes`
                                       and `settle` every run's place in its channel ·
+                                      `straighten` steps too small to say anything ·
                                       `tuning` what a good route is, in one place
                     routerTransport   the same pass in a worker, or on this thread
                     routeOnly         a view's lines through the router, and its

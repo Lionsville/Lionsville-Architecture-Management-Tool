@@ -70,6 +70,10 @@ export function routeLines(input: RouterInput, options: RouteOptions = {}): Rout
   };
 }
 
+const finite = (points: readonly Point[]): boolean => points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+const square = (points: readonly Point[]): boolean =>
+  points.every((p, i) => i === 0 || Math.abs(p.x - points[i - 1]!.x) < 0.5 || Math.abs(p.y - points[i - 1]!.y) < 0.5);
+
 interface Board {
   nodes: RouterNode[];
   byId: ReadonlyMap<string, RouterNode>;
@@ -77,28 +81,34 @@ interface Board {
   lines: RouterConnection[];
   kept: Path[];
   keptLines: Point[][];
+  /** The lines to route that had a way before, as they were drawn. */
+  courses: Map<string, Point[]>;
   unsafe: string[];
 }
 
-function readBoard(input: RouterInput, { only, keep }: RouteOptions): Board {
+function readBoard(input: RouterInput, { only, keep, before }: RouteOptions): Board {
   const nodes = input.nodes.filter((n) => isSafe(n.rect)).sort((a, b) => compareText(a.id, b.id));
   const groups = input.groups.filter(isSafe).sort((a, b) => compareText(a.id, b.id) || a.x - b.x || a.y - b.y);
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const known = new Set(input.nodes.map((n) => n.id));
-  const board: Board = { nodes, byId, groups, lines: [], kept: [], keptLines: [], unsafe: [] };
+  const board: Board = { nodes, byId, groups, lines: [], kept: [], keptLines: [], courses: new Map(), unsafe: [] };
   for (const line of [...input.connections].sort((a, b) => compareText(a.id, b.id))) {
     if (line.sourceId === line.targetId || !known.has(line.sourceId) || !known.has(line.targetId)) continue;
     const source = byId.get(line.sourceId);
     const target = byId.get(line.targetId);
     const waypoints = keep?.get(line.id);
     if (waypoints) {
-      if (!source || !target || !waypoints.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) continue;
+      if (!source || !target || !finite(waypoints)) continue;
       const drawn = drawnLine(waypoints, source.rect, target.rect, line);
       board.keptLines.push(drawn);
       board.kept.push(...fixedPaths(line.id, drawn));
     } else if (!only || only.has(line.id)) {
-      if (source && target) board.lines.push(line);
-      else board.unsafe.push(line.id);
+      if (!source || !target) { board.unsafe.push(line.id); continue; }
+      board.lines.push(line);
+      const course = before?.get(line.id);
+      const drawn = course && finite(course) ? drawnLine(course, source.rect, target.rect, line) : undefined;
+      // A box that moved out from under its line leaves it at an angle: that course is gone.
+      if (drawn && square(drawn)) board.courses.set(line.id, drawn);
     }
   }
   return board;
@@ -116,18 +126,32 @@ function searchAll(board: Board, workLimit: number): Path[] {
   trips.sort((a, b) => reach(a) - reach(b) || compareText(a.id, b.id));
   const siblingsOf = siblingFinder(trips);
   const ways = new Map<string, Way>();
+  const put = (trip: Trip, way: Way) => {
+    search.mark(way, 1);
+    crowd.add(trip, way, 1);
+    ways.set(trip.id, way);
+  };
+  /** Takes a line off, looks for a better way with the others in place, and lays that or the one it had. */
   const lay = (trip: Trip, hasty: boolean): boolean => {
     const before = ways.get(trip.id);
     if (before) { search.mark(before, -1); crowd.add(trip, before, -1); }
     const siblings = siblingsOf(trip).flatMap((id) => ways.get(id) ?? []);
-    const way = search.among(siblings, () => search.find(trip, (rect, side) => crowd.at(rect, side), hasty));
-    if (!way) return false;
-    search.mark(way, 1);
-    crowd.add(trip, way, 1);
-    ways.set(trip.id, way);
-    return !before || !sameWay(before, way);
+    const way = search.among(siblings, () => {
+      const at = (rect: Rect, side: AttachSide) => crowd.at(rect, side);
+      const found = search.find(trip, at, hasty);
+      const stays = before && (!found || search.price(trip, before, at) - found.cost <= (board.courses.has(trip.id) ? COST.habit : 0.01));
+      return stays ? before : found;
+    });
+    if (way) put(trip, way);
+    return way !== before;
   };
-  for (const trip of trips) lay(trip, search.steps >= workLimit * 0.6);
+  // A line that had a course takes it up again before anybody looks for a new one.
+  for (const trip of trips) {
+    const course = board.courses.get(trip.id);
+    const way = course && search.follow(trip, course);
+    if (way) put(trip, way);
+  }
+  for (const trip of trips) if (!ways.has(trip.id)) lay(trip, search.steps >= workLimit * 0.6);
   for (let round = 1; round < COST.rounds; round++) {
     let changed = false;
     for (const trip of trips) {
@@ -141,10 +165,6 @@ function searchAll(board: Board, workLimit: number): Path[] {
     return way ? [pathOf(trip, way, search)] : [];
   });
 }
-
-const sameWay = (a: Way, b: Way): boolean =>
-  a.startSide === b.startSide && a.endSide === b.endSide && a.vertices.length === b.vertices.length
-  && a.vertices.every((v, i) => v === b.vertices[i]);
 
 /** How many ends each side of each box has. */
 class Crowd {

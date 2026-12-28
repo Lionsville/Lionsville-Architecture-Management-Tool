@@ -53,6 +53,8 @@ export const COST = {
    * search cannot see.
    */
   sibling: 0.3,
+  /** How much better another way has to be for a line to leave the course it had: more than one crossing. */
+  habit: 200,
   /** Times every line is taken off the board and looked at again. */
   rounds: 4,
 } as const;

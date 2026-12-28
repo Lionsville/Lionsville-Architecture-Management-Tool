@@ -13,7 +13,7 @@ import type {
 } from '../model/types';
 import { containerBoxes, placedNodes, placementSize } from '../model/placement';
 import { nodeFigure } from '../model/kinds';
-import { edgeRoutesOf, routeSides } from '../model/routes';
+import { edgeRoutesOf, isAutoRoute, routeSides } from '../model/routes';
 import { edgeLabelSize } from './edgeLabelSize';
 import { drawnLine, type RouterGroup, type RouterNode } from './router';
 import { routeBoard } from './routerTransport';
@@ -74,6 +74,11 @@ export type DeclinedPolicy = 'keep-stored' | 'clear';
  * (`RouteOptions.keep`), so the lines routed now cross it as little as they can and
  * never lie on it, however far a person dragged it from where a router would put it.
  * So are the lines this pass does not own whose own two ends stay put.
+ *
+ * `steady` is for a pass nobody asked for, after a card moved and while it is moving: a
+ * line the router drew before keeps its course unless another is clearly better
+ * (`RouteOptions.before`), so the rest of the board does not shift under the reader. A
+ * pass somebody pressed for routes for the best.
  */
 export async function routeDiagramEdges(
   model: DesignModel,
@@ -81,6 +86,7 @@ export async function routeDiagramEdges(
   whenDeclined: DeclinedPolicy = 'keep-stored',
   routeOnlyBetween?: ReadonlySet<ElementId>,
   preserveRoutesFor?: ReadonlySet<string>,
+  steady = false,
 ): Promise<TidyResult> {
   const { rectById, nodes, routerGroups } = boxesOf(model, diagram);
   const storedRoutes = new Map(edgeRoutesOf(diagram).map((r) => [r.relationId, r] as const));
@@ -101,7 +107,7 @@ export async function routeDiagramEdges(
       targetId: c.targetId,
       ...routeSides(storedRoutes.get(c.id)),
     })),
-  }, { only: new Set(owned.map((c) => c.id)), keep });
+  }, { only: new Set(owned.map((c) => c.id)), keep, ...(steady ? { before: coursesOf(storedRoutes) } : {}) });
 
   // Every line as it is drawn, for the labels to stay on their own and off the others.
   const drawn = new Map<string, Point[]>();
@@ -223,6 +229,11 @@ function boxesOf(model: DesignModel, diagram: DesignDiagram) {
   const nodes: RouterNode[] = [...rectById].filter(([id]) => id !== boundaryId)
     .map(([id, rect]) => ({ id, rect, group: groupContaining(routerGroups, rect)?.id }));
   return { rectById, nodes, routerGroups };
+}
+
+/** Where the router drew each line last. A line with no bends stored has no course: straight is what it finds again by itself. */
+function coursesOf(stored: ReadonlyMap<string, EdgeRoute>): Map<string, Point[]> {
+  return new Map([...stored].filter(([, row]) => isAutoRoute(row) && row.waypoints.length > 0).map(([id, row]) => [id, row.waypoints]));
 }
 
 /** The lines this pass leaves alone, with the waypoints they are drawn by. */

@@ -6,6 +6,7 @@ import { cornerOf } from './grid';
 import { orderOf } from './order';
 import { cornerAt, type Axis, type Path } from './paths';
 import { settle, type Gap, type Slot } from './settle';
+import { straighten } from './straighten';
 import { CLEARANCE, GROUP_CLEARANCE, LANE, LANE_REACH } from './tuning';
 
 /**
@@ -34,10 +35,14 @@ export interface Boxes {
 }
 
 export function assignLanes(paths: readonly Path[], boxes: Boxes): void {
-  for (let round = 0; round < ROUNDS; round++) {
-    placeRuns(paths, boxes, 1);
-    placeRuns(paths, boxes, 0);
-  }
+  const place = (rounds: number) => {
+    for (let round = 0; round < rounds; round++) {
+      placeRuns(paths, boxes, 1);
+      placeRuns(paths, boxes, 0);
+    }
+  };
+  place(ROUNDS);
+  if (straighten(paths, boxes.nodes, boxes.rectOf)) place(ROUNDS - 1);
 }
 
 function placeRuns(paths: readonly Path[], boxes: Boxes, axis: Axis): void {
