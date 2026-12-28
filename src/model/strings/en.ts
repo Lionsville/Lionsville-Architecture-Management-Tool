@@ -294,6 +294,7 @@ export const EN = {
   'command.titleEmpty': 'A principle needs a title.',
   'command.sharpenNote': 'An accepted principle\'s statement or aspects changed: say in a note why it was sharpened, so citations made before can say they predate it.',
   'command.badGroups': 'Every group of principles needs a name, and each group is listed once.',
+  'command.badLayers': 'Only an application or a container has layers, each named once and in a row.',
   'command.badScale': 'A scale needs a name and whole numbers with the lowest below the highest, and a rating is a whole number on a function.',
   'command.notCitable': 'A record of this kind does not cite a principle so: a decision supports or departs, a design, a plan or a solution supports, and an observation holds, chafes or was missing.',
   'command.reasonMissing': 'A departure from a principle says why.',

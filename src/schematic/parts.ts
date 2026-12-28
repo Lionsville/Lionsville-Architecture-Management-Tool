@@ -5,11 +5,12 @@
  * What the view holds, sorted into the bands of a schematic, before anything is
  * known about which stands over which.
  *
- * Nothing is asked of anybody: a band is a part's category up to the middle dot and
- * a block what follows it ("Planning · Forecast"), a landscape's blocks are its
+ * Nothing is asked of anybody: a band is a part's category up to the chevron and
+ * a block what follows it ("Planning > Forecast"), a landscape's blocks are its
  * groups, and what is outside is what the view already draws outside.
  */
 import type { Translate } from '../i18n/strings'
+import { asCategory, blockOf, layerOf, layersOf, placesLayers, type LayerPlan } from '../model/categories'
 import { hoistedEnd, landedInterfaces } from '../model/containerDiagram'
 import { isGoneOn, phaseAt } from '../model/lifecycle'
 import { livenessOf } from '../model/liveness'
@@ -124,10 +125,9 @@ function tileOf({ element }: Part, reading: Reading): SchematicTile {
   }
 }
 
-/** "Planning · Forecast" is the block Forecast of the band Planning. */
+/** "Planning > Forecast" is the block Forecast of the band Planning. */
 export function bandAndBlock(category: string | undefined): { band?: string; block?: string } {
-  const [band, ...rest] = (category ?? '').split('·').map((one) => one.trim())
-  const block = rest.filter((one) => one !== '').join(' · ')
+  const [band, block] = [layerOf(category ?? ''), blockOf(category ?? '')]
   return { ...(band ? { band } : {}), ...(block ? { block } : {}) }
 }
 
@@ -158,14 +158,42 @@ function bandOf(reading: Reading, id: string, place: BandPlace, name: string, gr
   return { id, place, name, blocks }
 }
 
-/** The bands categories make: one per word before the dot, with a block per word after it. */
+/**
+ * The bands an application placed (`model/categories.ts`). A layer with a row to itself is
+ * a band with its blocks where they were put; the ones that share a row are one band, a
+ * block each, so they stand side by side and an arrow ends at the one it is for.
+ */
+function placedBands(reading: Reading, owner: DesignElement, parts: readonly Part[]): SchematicBand[] {
+  const layers = layersOf(owner, parts.map((part) => part.element.category))
+  const inCategory = (category: string) => parts.filter((part) => asCategory(part.element.category ?? '') === category)
+  const inLayer = (layer: LayerPlan) => (layer.blocks.length > 0 ? layer.blocks.flatMap((block) => inCategory(block.category)) : inCategory(layer.name))
+  const block = (id: string, name: string | undefined, row: number, held: readonly Part[]): SchematicBlock =>
+    ({ id: `block:${id}`, ...(name !== undefined ? { name } : {}), row, tiles: held.map((part) => tileOf(part, reading)) })
+  const other = reading.t('schematic.other')
+  return [...new Set(layers.map((layer) => layer.row))].flatMap((row): SchematicBand[] => {
+    const held = layers.filter((layer) => layer.row === row && inLayer(layer).length > 0)
+    if (held.length === 0) return []
+    const [only] = held
+    if (held.length > 1) {
+      return [{ id: `band:row ${row}`, place: 'inside', name: '', placed: true, blocks: held.map((layer) => block(layer.name, layer.name || other, 0, inLayer(layer))) }]
+    }
+    const blocks = only.blocks.filter((one) => inCategory(one.category).length > 0)
+    return [{
+      id: `band:${only.name}`, place: 'inside', name: only.name || other, placed: true,
+      blocks: blocks.length > 0 ? blocks.map((one) => block(`${only.name}/${one.name ?? ''}`, one.name ?? other, one.row, inCategory(one.category))) : [block(only.name, undefined, 0, inLayer(only))],
+    }]
+  })
+}
+
+/** The bands categories make: one per word before the chevron, with a block per word after it. */
 function categoryBands(reading: Reading, parts: readonly Part[]): SchematicBand[] {
+  if (reading.subject && placesLayers(reading.subject)) return placedBands(reading, reading.subject, parts)
   const said = (part: Part) => bandAndBlock(part.element.category)
   return grouped(parts, (part) => said(part).band).map(({ word, parts: held }) => {
     const blocks = grouped(held, (part) => said(part).block)
     // One block and nothing beside it is a band with a longer name.
     const only = blocks.length === 1 ? blocks[0].word : undefined
-    const name = word === undefined ? reading.t('schematic.other') : only ? `${word} · ${only}` : word
+    const name = word === undefined ? reading.t('schematic.other') : only ? `${word} > ${only}` : word
     return bandOf(reading, `band:${word ?? ''}`, 'inside', name, blocks)
   })
 }

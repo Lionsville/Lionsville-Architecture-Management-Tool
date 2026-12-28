@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
+import { categoryOrder, placesLayers } from '../model/categories';
 import { MarkerType, type Edge } from '../flow';
 import type { DesignDiagram, DesignElement, DesignModel, EdgeRoute, ElementId, Rect } from '../model/types';
 import type { ElementNode, ElementNodeData, StandInNote } from './nodes/nodeData';
@@ -215,8 +216,12 @@ function insidesOf(model: DesignModel, open: (id: ElementId) => boolean): Map<El
     if (list) list.push(element);
     else held.set(element.parentId, [element]);
   }
-  const order = (a: string | undefined, b: string | undefined) => (a ?? '\uffff').localeCompare(b ?? '\uffff');
-  return new Map([...held].map(([id, list]) => [id, [...list].sort((a, b) => order(a.category, b.category)).map((one) => one.name)]));
+  const owners = new Map(model.elements.flatMap((element) => (placesLayers(element) ? [[element.id, element] as const] : [])));
+  return new Map([...held].map(([id, list]) => {
+    // The order its layers were put in, or else by the alphabet, with the ones that say none last.
+    const order = categoryOrder(owners.get(id), list.map((one) => one.category));
+    return [id, [...list].sort((a, b) => order(a.category) - order(b.category)).map((one) => one.name)];
+  }));
 }
 
 /** The count a card says, and the names it shows from close by, as one string so a derive compares it cheaply. */

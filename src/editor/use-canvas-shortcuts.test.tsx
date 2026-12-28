@@ -75,6 +75,7 @@ function stubActions(): EditorActions {
     setRouteSource: vi.fn(),
     resetEdgeRoute: vi.fn(),
     setRouteSides: vi.fn(),
+    setLayers: vi.fn(),
     setZoneSize: vi.fn(),
     setCanvasSize: vi.fn(),
     resizePlacement: vi.fn(),

@@ -290,7 +290,7 @@ const ELEMENT_FIELDS = {
   name: { type: 'string', description: 'The name.' },
   certainty: CERTAINTY_ARGUMENT,
   description: { type: 'string', description: 'The documentation, as markdown. The first paragraph is drawn on the card.' },
-  category: { type: 'string', description: 'A business category or capability.' },
+  category: { type: 'string', description: 'A business category or capability; a container\'s Layer, or Layer > Block.' },
   vendor: { type: 'string', description: 'Who makes it.' },
   technology: { type: 'string', description: 'What it is built on.' },
   platformArchetype: { type: 'string', description: 'A platform: place (hosts things), service (default) or network (ADR-0014).', enum: PLATFORM_ARCHETYPES },
@@ -1501,6 +1501,14 @@ const SPECS = [
       properties: {
         id: ID('element'),
         ...ELEMENT_FIELDS,
+        categories: {
+          type: 'array',
+          description: 'An application\'s layers and blocks and where each stands, whole; one row is side by side, in this order. Null: by its lines.',
+          items: {
+            type: 'object', description: 'A layer, or a block in one.', required: ['name', 'row'], additionalProperties: false,
+            properties: { name: { type: 'string', description: 'Layer, or Layer > Block.' }, row: { type: 'integer', description: 'From 0 at the top; a block\'s is in its layer.' } },
+          },
+        },
         parentId: { type: 'string', description: 'What contains it now: a component\'s application, a function\'s area or grouping, a step\'s phase, an actor\'s group, a unit\'s parent unit anywhere in the organisation. Null makes it a root — a unit at the top.' },
       },
       required: ['id'],
@@ -4093,6 +4101,7 @@ export const REFUSAL_SENTENCE: Record<AgentRefusal, string> = {
   'command.titleEmpty': 'A principle needs a title.',
   'command.sharpenNote': 'Changing an accepted principle\'s statement or aspects sharpens it: pass note, saying why, with the change.',
   'command.badGroups': 'Every group needs a name, and each is listed once.',
+  'command.badLayers': 'Only an application or a container has layers: each named once, `Layer` or `Layer > Block`, with a whole row from 0.',
   'command.badScale': 'A scale needs a name and whole numbers with the lowest below the highest, each aspect listed once; a rating is a whole number on a function.',
   'command.notCitable': 'Which kinds cite with which stances: decision supports or deviates; element, plan (transition) and solution support; observation holds, chafes or missing.',
   'command.reasonMissing': 'stance deviates needs reason: why this record departs from the principle.',

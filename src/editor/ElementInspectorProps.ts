@@ -100,6 +100,8 @@ export interface ElementInspectorProps {
    * Absent where the host cannot, and under `readOnly`.
    */
   onCreateContainer?(elementId: ElementId): void;
+  /** Arrange the layers inside this application or container. The row that offers it is not there under `readOnly`. */
+  onEditLayers?(elementId: ElementId): void;
   /**
    * Make a drawing anchored to this element. Offered beside the container
    * button, on any element: a double-click only opens one (`doubleClick.ts`).

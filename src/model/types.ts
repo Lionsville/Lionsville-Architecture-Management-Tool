@@ -204,6 +204,17 @@ export type UnitReportingLine = {
  */
 export type NodeIconSize = 'small' | 'large';
 
+/**
+ * Where a layer stands inside the application it is a layer of, or a block inside its
+ * layer: the row, from the top. Those in one row stand side by side, in the order they
+ * are listed.
+ */
+export interface CategoryPlace {
+  /** `Serving`, or `Serving > Search` for a block in it. */
+  name: string;
+  row: number;
+}
+
 export interface DesignElement {
   id: ElementId;
   kind: ElementKind;
@@ -260,7 +271,10 @@ export interface DesignElement {
    */
   lane?: ElementId;
   name: string;
+  /** What it belongs to: a layer, or a layer and a block in it (`Serving > Search`, `model/categories.ts`). */
   category?: string;
+  /** An application's or a container's own layers and blocks, and where each stands inside it (ADR-0053). */
+  categories?: CategoryPlace[];
   vendor?: string;
   technology?: string;
   /**

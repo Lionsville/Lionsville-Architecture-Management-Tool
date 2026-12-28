@@ -23,10 +23,16 @@ The board, its layout and its lines no longer run on third-party libraries.
   to drag.
 - **Schematic.** Any board can be read as a schematic: layers, blocks and the main flows
   between them. It is made from the model each time, and exports as an SVG.
+- **Layers you arrange.** *Edit layers…* under *Arrange*, on the schematic and on an application
+  lists its layers and the blocks in them in one table: add, rename and remove them, move
+  containers between them, and put layers side by side. The board and the schematic follow. In a
+  container's *Category* a block is typed as `Layer > Block`.
 - **Components.** A container can have a diagram of its own, with the components in it.
   Close to a card with a view under it, the board offers to open it.
 
-Nothing changes in how work is saved, and a board stays as it is until you press *Tidy*.
+A board stays as it is until you press *Tidy*. **Saved work is brought to format 20**, which adds
+where an application's layers stand: a build older than this one refuses a folder or a working file
+saved by it, rather than lose them.
 
 **For who automates the app:** the canvas's class names are `lv-flow__*`, where they were
 `react-flow__*`.

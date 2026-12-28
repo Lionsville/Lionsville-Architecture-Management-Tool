@@ -7,6 +7,7 @@
  * same patch an update would lay over it.
  */
 import { tileLeft, transaction, placeOn } from '../../model/commands'
+import { asCategory } from '../../model/categories'
 import type { Command } from '../../model/commands'
 import type { Diagram } from '../../model/normalised'
 import { rolesOf, toArrays, unitTypesOf } from '../../model/normalised'
@@ -15,7 +16,7 @@ import { isDay } from '../../model/lifecycle'
 import { isPlatformArchetype } from '../../model/relations'
 import { isServable } from '../../model/serving'
 import { wouldCycle } from '../../business/tree'
-import type { AspectStatus, DesignElement, ElementId, ElementKind } from '../../model/types'
+import type { CategoryPlace, AspectStatus, DesignElement, ElementId, ElementKind } from '../../model/types'
 import { isUnit } from '../../model/units'
 import { unitFits, unitMove } from '../../model/unitMove'
 import type { ReadView } from '../answer'
@@ -183,6 +184,11 @@ const words: FieldReader = (args, _held, view, patch) => {
   for (const key of ['description', 'category', 'vendor', 'technology'] as const) {
     if (cleared(args[key])) patch[key] = undefined
     else if (typeof args[key] === 'string') patch[key] = args[key]
+  }
+  if (args.categories === null) patch.categories = undefined
+  else if (Array.isArray(args.categories)) {
+    const places = (args.categories as CategoryPlace[]).map(({ name, row }) => ({ name: asCategory(name), row }))
+    patch.categories = places.length > 0 ? places : undefined
   }
   // A person from the register by id, or text (ADR-0036 §8).
   if (cleared(args.owner)) patch.owner = undefined

@@ -1335,3 +1335,13 @@ describe('a band an agent fills', () => {
     }
   })
 })
+
+describe('the layers of an application', () => {
+  it('are written whole, one way of naming each, and taken off with null', () => {
+    const model = fromArrays(host)
+    const id = model.order.elements.find((one) => model.elements[one].kind === 'application' && !model.elements[one].ref)!
+    const after = roundTrip(model, commandFor('element.update', { id, categories: [{ name: 'API', row: 0 }, { name: 'Data>Raw', row: 1 }] }, view(model)))
+    expect(after.elements[id].categories).toEqual([{ name: 'API', row: 0 }, { name: 'Data > Raw', row: 1 }])
+    expect(roundTrip(after, commandFor('element.update', { id, categories: null }, view(after))).elements[id].categories).toBeUndefined()
+  })
+})

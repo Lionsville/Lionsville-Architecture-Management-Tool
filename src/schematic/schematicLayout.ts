@@ -248,11 +248,12 @@ function blockRow(blocks: readonly SchematicBlock[], place: BandPlace, at: Span 
 }
 
 function richBand(band: SchematicBand, at: Span & { y: number }, arrows: ReadonlySet<string>, context: Context): BandBox {
-  const nameLines = wrapped(band.name, at.width - 2 * BLOCK_PAD, TYPE.band)
-  const name = textBox(at.x + BLOCK_PAD + 4, at.y + 10, Math.max(...nameLines.map((line) => textWidth(line, TYPE.band))), nameLines, TYPE.band)
+  // Layers that share a row are a band with no name of its own: each says its own.
+  const nameLines = band.name ? wrapped(band.name, at.width - 2 * BLOCK_PAD, TYPE.band) : []
+  const name = textBox(at.x + BLOCK_PAD + 4, at.y + 10, Math.max(0, ...nameLines.map((line) => textWidth(line, TYPE.band))), nameLines, TYPE.band)
   const rows = [...new Set(band.blocks.map((block) => block.row))].map((row) => band.blocks.filter((block) => block.row === row))
   const blocks: BlockBox[] = []
-  let y = name.y + name.height + 8
+  let y = nameLines.length > 0 ? name.y + name.height + 8 : at.y + BLOCK_PAD
   rows.forEach((row, index) => {
     if (index > 0) {
       const crossed = rows[index - 1].some((above) => row.some((below) => arrows.has(`${above.id}>${below.id}`)))

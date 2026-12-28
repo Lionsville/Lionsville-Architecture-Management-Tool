@@ -5,6 +5,7 @@
 export const EN = {
   'schematic.people': 'People',
   'schematic.other': 'Other',
+  'schematic.editLayers': 'Edit layers…',
   'schematic.applications': 'Applications',
   'schematic.outside': 'Outside systems',
   'schematic.around': 'Works with',

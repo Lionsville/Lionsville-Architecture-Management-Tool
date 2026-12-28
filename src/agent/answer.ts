@@ -957,6 +957,7 @@ function elementLine(element: DesignElement) {
     kind: element.kind,
     lifecycle: element.lifecycle,
     category: element.category,
+    ...(element.categories !== undefined ? { categories: element.categories } : {}),
     vendor: element.vendor,
     technology: element.technology,
     platformArchetype: element.platformArchetype,

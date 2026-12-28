@@ -44,6 +44,8 @@ export type SchematicBand = {
   id: string
   place: BandPlace
   name: string
+  /** Somebody said where it and its blocks stand, so neither is ordered by its lines. */
+  placed?: true
   /** One unnamed block, or several named ones in reading order: rows top down, left to right in a row. */
   blocks: SchematicBlock[]
 }

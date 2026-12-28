@@ -12,6 +12,7 @@
  * - clusters stand on shelves (`shelves.ts`), and the boxes that stand free
  *   beside the cluster they talk to most;
  * - clusters that name a band stand in one (`bands.ts`);
+ * - clusters that say where they stand, stand there (`placed.ts`);
  * - boxes that stand before or after the rest are rows ahead of it and behind.
  *
  * The best few then have their boxes traded between places over the whole
@@ -21,6 +22,7 @@
  */
 import { alignColumns, levelNeighbours, linesOf } from './align';
 import { bandGrids } from './bands';
+import { placedGrids } from './placed';
 import { boxGrids, copied, gridOf, lay, NO_PAD, sizeOf, tidied, tracksOf, trimmed, type Grid, type Laid, type Sizes } from './grid';
 import { latticeOf, type Start } from './lattice';
 import { FINISHING, FREE, problemOf, type Problem } from './problem';
@@ -89,6 +91,7 @@ function insides(cluster: string, problem: Problem): Grid[] {
   const boxes = (problem.members.get(cluster) ?? []).filter((node) => problem.sideOf[node] === undefined);
   if (children.length === 0) return boxes.length === 0 ? [] : boxGridsOf(boxes, cluster, problem);
   if (boxes.length === 0 && children.length === 1 && cluster === FREE) return insides(children[0], problem);
+  if (children.some((id) => problem.clusters.get(id)?.place !== undefined)) return placedGrids(cluster, problem);
   if (children.some((id) => problem.clusters.get(id)?.band !== undefined)) return bandGrids(cluster, children, problem);
   const blocks: Block[] = children.map((id) => ({
     nodes: problem.members.get(id) ?? [],
@@ -227,7 +230,8 @@ function framed(mains: readonly Grid[], problem: Problem): Grid[] {
 function sideGrid(nodes: readonly number[], main: Grid | undefined, laid: Laid | undefined, problem: Problem): Grid {
   const { sizes, gap } = problem;
   const wide = Math.max(...nodes.map((node) => sizes.width[node])) + gap;
-  const lefts = main ? alignColumns(linesOf(main), sizes).map((start) => start + main.pad.left) : [];
+  // What was placed has columns of its own in every part, and none that run through it.
+  const lefts = main && !main.placed ? alignColumns(linesOf(main), sizes).map((start) => start + main.pad.left) : [];
   const steps = lefts.slice(1).map((left, index) => left - lefts[index]);
   const onColumns = steps.every((step) => step >= wide) && lefts.length > 0;
   const room = onColumns ? lefts.length : Math.floor(((laid?.width ?? 0) + gap) / wide);
@@ -239,8 +243,12 @@ function sideGrid(nodes: readonly number[], main: Grid | undefined, laid: Laid |
   const lines = Math.ceil(order.length / columns);
   const rows = Array.from({ length: lines }, (_, line) => order.filter((__, index) => index % lines === line));
   const grid = gridOf(rows, { x: gap, y: gap });
-  if (!laid || lefts.length === 0) return grid;
+  if (!laid) return grid;
   const middle = order.reduce((sum, node) => sum + (wanted.get(node) ?? 0), 0) / order.length;
+  if (lefts.length === 0) {
+    const { width } = sizeOf(grid, sizes);
+    return { ...grid, pad: { ...NO_PAD, left: Math.max(0, Math.min(middle - width / 2, laid.width - width)) } };
+  }
   if (!onColumns || columns > lefts.length) {
     const spare = Math.max(0, laid.width - sizeOf(grid, sizes).width);
     return { ...grid, pad: { ...NO_PAD, left: Math.min(lefts[0], spare) } };

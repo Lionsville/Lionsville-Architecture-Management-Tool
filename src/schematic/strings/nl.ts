@@ -7,6 +7,7 @@ import type { EN } from './en'
 export const NL: Record<keyof typeof EN, string> = {
   'schematic.people': 'Mensen',
   'schematic.other': 'Overig',
+  'schematic.editLayers': 'Lagen bewerken…',
   'schematic.applications': 'Applicaties',
   'schematic.outside': 'Systemen van buiten',
   'schematic.around': 'Werkt samen met',

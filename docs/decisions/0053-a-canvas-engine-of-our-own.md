@@ -100,6 +100,15 @@ what they meant, and a hand-drawn route is still never replaced by a pass.
   Past 100% words grow slower than the box they are in, so coming closer makes room to say more.
 - **A label with no room between two cards says its number** until it is pointed at or picked,
   rather than lie over what the cards say.
+- **An application says where its layers stand** (`model/categories.ts`): `categories` on the
+  element, a name and a row each. A container's category stays what says which it is in: a layer,
+  or a layer and a block in it, `Serving > Search`. Layers in one row stand side by side, so a
+  foundation can have three serving layers on top of it, and blocks are placed in their layer the
+  same way. Tidy, the bands on the board, the schematic and the names on a card all read the one
+  list. It is changed in the board's place, over the whole viewing area: one table with a picture
+  beside it to drag them in, each change a step, and the board laid out by them on closing. An application that says nothing is laid out by its lines, as before. In the schematic
+  the layers of a shared row show their parts without their blocks. It is format 20: an older
+  build would drop the list on its way back, so it refuses the folder.
 - **A band grows with what is in it** (`model/bandRoom.ts`): eight to a row or a column, the
   board growing along with it that far, and a next one past that. What stands beside a band that
   grew moves over by as much. Adding, the agent's tools and Tidy keep to the one rule.

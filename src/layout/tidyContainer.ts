@@ -10,7 +10,8 @@ import { nodeFigure } from '../model/kinds';
 import { containerBoxSize, placedNodes, placementSize } from '../model/placement';
 import type { DesignDiagram, DesignElement, DesignModel, ElementId, PlacedNode } from '../model/types';
 import { arrange, type ArrangeBox, type ArrangeCluster, type ArrangeLink, type ArrangeOptions } from './arrange';
-import { LAYER_NAME_ROOM, layerOf } from './categoryLayers';
+import { asCategory, layerOf, layersOf, placesLayers } from '../model/categories';
+import { LAYER_NAME_ROOM, PLACED_PAD } from './categoryLayers';
 
 /**
  * What the boundary keeps round its containers: what it is drawn with at the
@@ -59,7 +60,8 @@ export function layOutContainers(task: ContainerTask): PlacedNode[] {
   if (!boundary) boxes.push(...contents.map(({ element, placement }) => drawnBox(element, placement)));
   else if (contentsWhole) boxes.push({ id: boundary.id, ...placementSize('application', boundary) });
   else {
-    const held = contentsOf(boundary.id, contents, options.direction !== 'across');
+    const owner = elements.get(boundary.id);
+    const held = placesLayers(owner) && contents.length > 0 ? placedContents(owner as DesignElement, contents) : contentsOf(boundary.id, contents, options.direction !== 'across');
     boxes.push(...held.boxes);
     clusters.push(...held.clusters);
     banded = held.banded;
@@ -67,7 +69,8 @@ export function layOutContainers(task: ContainerTask): PlacedNode[] {
   const laid = arrange({ boxes, clusters, links: contentsWhole && boundary ? liftedTo(boundary.id, task.links, inside) : task.links }, {
     ...options,
     // Bands are rows, and the reading is from the people down, unless a person asked for another.
-    direction: banded && options.direction === 'either' ? 'down' : options.direction,
+    // Layers somebody put in rows are rows, whichever way the rest of the reading runs.
+    direction: (banded && options.direction === 'either') || clusters.some((cluster) => cluster.place) ? 'down' : options.direction,
   });
 
   const rect = boundary && (laid.clusters.get(boundary.id) ?? { ...(laid.boxes.get(boundary.id) ?? boundary), ...placementSize('application', boundary) });
@@ -93,6 +96,27 @@ function liftedTo(boundary: ElementId, links: readonly ArrangeLink[], inside: (i
   return links.map((link) => ({ ...link, source: end(link.source), target: end(link.target) }));
 }
 
+/** What stands inside the boundary of an application that says where its layers are: a cluster each, and one for each block in them. */
+function placedContents(owner: DesignElement, contents: readonly { placement: PlacedNode; element: DesignElement }[]): { boxes: ArrangeBox[]; clusters: ArrangeCluster[]; banded: boolean } {
+  const layers = layersOf(owner, contents.map(({ element }) => element.category));
+  const blocky = new Set(layers.filter((layer) => layer.blocks.length > 0).map((layer) => layer.name));
+  const placeIn = <T extends { row: number }>(items: readonly T[], item: T) => ({ row: item.row, at: items.filter((other) => other.row === item.row).indexOf(item) });
+  return {
+    banded: true,
+    boxes: contents.map(({ element, placement }) => {
+      const category = asCategory(element.category ?? '');
+      return { ...drawnBox(element, placement), cluster: blocky.has(layerOf(category)) ? `block:${category}` : `layer:${category}` };
+    }),
+    clusters: [
+      { id: owner.id, padding: BOUNDARY_PAD },
+      ...layers.flatMap((layer): ArrangeCluster[] => [
+        { id: `layer:${layer.name}`, parent: owner.id, padding: PLACED_PAD.layer, place: placeIn(layers, layer) },
+        ...layer.blocks.map((block) => ({ id: `block:${block.category}`, parent: `layer:${layer.name}`, padding: PLACED_PAD.block, place: placeIn(layer.blocks, block) })),
+      ]),
+    ],
+  };
+}
+
 /**
  * What stands inside the boundary. A cluster per category, in the band of its
  * layer, once two categories have members and at least half of the containers
@@ -103,7 +127,7 @@ function contentsOf(
   boundary: ElementId, contents: readonly { placement: PlacedNode; element: DesignElement }[], named: boolean,
 ): { boxes: ArrangeBox[]; clusters: ArrangeCluster[]; banded: boolean } {
   if (contents.length === 0) return { boxes: [{ id: EMPTY_ID, ...EMPTY, cluster: boundary }], clusters: [{ id: boundary, padding: BOUNDARY_PAD }], banded: false };
-  const categoryOf = (element: DesignElement) => element.category?.trim() ?? '';
+  const categoryOf = (element: DesignElement) => asCategory(element.category ?? '');
   const layers = new Set(contents.flatMap(({ element }) => (categoryOf(element) ? [layerOf(categoryOf(element))] : [])));
   const say = contents.filter(({ element }) => categoryOf(element)).length;
   const categories = new Set(contents.map(({ element }) => categoryOf(element)));

@@ -24,7 +24,7 @@ describe('categoryBands', () => {
   });
 
   it('draws one band for a layer whose blocks stand side by side in it', () => {
-    const bands = categoryBands([box('a', 0, 0, 'Services · One'), box('b', 200, 10, 'Services · Two'), box('c', 0, 100, 'Data')]);
+    const bands = categoryBands([box('a', 0, 0, 'Services > One'), box('b', 200, 10, 'Services > Two'), box('c', 0, 100, 'Data')]);
     expect(bands.map((band) => band.category)).toEqual(['Services', 'Data']);
   });
 

@@ -59,6 +59,9 @@ function ArrangeBar({ props }: { props: EditorToolbarProps }) {
           {props.onLayersByCategory && (
             <ViewBarAct data-testid="arrange-layers" label={t('bar.layers')} says={t('bar.layersSays')} onClick={() => { close(); props.onLayersByCategory?.(); }} />
           )}
+          {props.onEditLayers && (
+            <ViewBarAct data-testid="arrange-edit-layers" label={t('bar.editLayers')} says={t('bar.editLayersSays')} onClick={() => { close(); props.onEditLayers?.(); }} />
+          )}
           <ViewBarAct data-testid="arrange-route" label={t('bar.route')} says={t('bar.routeSays')} onClick={() => { close(); props.onRouteEdges(); }} />
           {props.onRouteEdgesAll && (
             <ViewBarAct label={t('bar.routeAll')} says={t('bar.routeAllSays')} onClick={() => { close(); props.onRouteEdgesAll?.(); }} />

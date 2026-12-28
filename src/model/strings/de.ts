@@ -287,6 +287,7 @@ export const DE: Record<keyof typeof EN, string> = {
   'command.titleEmpty': 'Ein Prinzip braucht einen Titel.',
   'command.sharpenNote': 'Aussage oder Aspekte eines angenommenen Prinzips wurden geändert: Sagen Sie in einer Notiz, warum es geschärft wurde, damit frühere Verweise sagen können, dass sie älter sind.',
   'command.badGroups': 'Jede Gruppe von Prinzipien braucht einen Namen, und jede Gruppe steht nur einmal in der Liste.',
+  'command.badLayers': 'Nur eine Anwendung oder ein Container hat Schichten, jede einmal genannt und in einer Reihe.',
   'command.badScale': 'Eine Skala braucht einen Namen und ganze Zahlen, die niedrigste unter der höchsten, und eine Bewertung ist eine ganze Zahl auf einer Funktion.',
   'command.notCitable': 'Ein Eintrag dieser Art zitiert ein Prinzip nicht so: Eine Entscheidung stützt oder weicht ab, ein Entwurf, ein Plan oder eine Lösung stützt, und eine Beobachtung hält, reibt oder hat es vermisst.',
   'command.reasonMissing': 'Eine Abweichung von einem Prinzip sagt, warum.',

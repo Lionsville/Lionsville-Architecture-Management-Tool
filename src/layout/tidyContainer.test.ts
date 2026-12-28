@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { laidOut } from '../model/testFixtures';
 import { containerBoxSize } from '../model/placement';
 import type { DesignDiagram, DesignElement, DesignModel, PlacedNode, Rect } from '../model/types';
-import { categoryBands } from './categoryLayers';
+import { categoryBands, placedBands } from './categoryLayers';
 import { shuffled } from './arrange/testing/madeUp';
 import { LayoutRefused } from './layoutRefusal';
 import { DEFAULT_TIDY_OPTIONS, layersByCategory, MAX_TIDY_NODES, tidyContainer, tidyLayer7, type TidyOptions, type TidyResult } from './tidy';
@@ -18,8 +18,8 @@ import { DEFAULT_TIDY_OPTIONS, layersByCategory, MAX_TIDY_NODES, tidyContainer, 
 const LAYERS: Record<string, string[]> = {
   'Data': ['orders-db', 'stock-db', 'files'],
   'Channels': ['web', 'mobile', 'desk'],
-  'Services · Orders': ['order-api', 'pricing', 'basket', 'returns', 'promises'],
-  'Services · Stock': ['stock-api', 'picking', 'counting'],
+  'Services > Orders': ['order-api', 'pricing', 'basket', 'returns', 'promises'],
+  'Services > Stock': ['stock-api', 'picking', 'counting'],
 };
 const LINES = ('clerk>desk customer>web customer>mobile web>order-api mobile>order-api desk>stock-api order-api>pricing order-api>basket '
   + 'basket>stock-api returns>stock-api promises>pricing order-api>orders-db pricing>orders-db returns>orders-db stock-api>stock-db '
@@ -98,7 +98,7 @@ describe('tidyContainer — with its layers named', () => {
       const y = Math.min(...rects.map((one) => one.y));
       return { x, y, width: Math.max(...rects.map((one) => one.x + one.width)) - x, height: Math.max(...rects.map((one) => one.y + one.height)) - y };
     };
-    const [orders, stock] = [around(LAYERS['Services · Orders']), around(LAYERS['Services · Stock'])];
+    const [orders, stock] = [around(LAYERS['Services > Orders']), around(LAYERS['Services > Stock'])];
     expect(meet(orders, stock)).toBe(false);
     expect(orders.y).toBe(stock.y);
   });
@@ -177,5 +177,45 @@ describe('the size a Tidy takes', () => {
   it.each([['layer7', tidyLayer7], ['container', tidyContainer]] as const)('refuses a %s board past it, and says by how much', async (kind, tidy) => {
     const { model, diagram } = crowd(kind, MAX_TIDY_NODES + 1);
     await expect(tidy(model, diagram)).rejects.toMatchObject({ reason: 'tooLarge', count: MAX_TIDY_NODES + 1, limit: MAX_TIDY_NODES } satisfies Partial<LayoutRefused>);
+  });
+});
+
+describe('tidyContainer — with its layers placed by the application', () => {
+  const places = [
+    { name: 'Channels', row: 0 }, { name: 'Services', row: 0 }, { name: 'Data', row: 1 },
+    { name: 'Services > Stock', row: 0 }, { name: 'Services > Orders', row: 1 },
+  ];
+  const placed = () => {
+    const { model, diagram } = shop();
+    return { diagram, model: { ...model, elements: model.elements.map((one) => (one.id === 'shop' ? { ...one, categories: places } : one)) } };
+  };
+  const bandsOf = (model: DesignModel, boxes: Map<string, Rect>) => placedBands({ categories: places }, model.elements.filter((one) => one.kind === 'component')
+    .map((one) => ({ id: one.id, category: one.category, ...boxes.get(one.id)! })));
+
+  it.each([['Tidy', tidyContainer], ['Layers', layersByCategory]] as const)('%s stands two layers side by side on a third, their blocks in rows', async (_, pass) => {
+    const { model, diagram } = placed();
+    const { boxes, boundary } = drawn(model, await pass(model, diagram));
+    const bands = new Map(bandsOf(model, boxes).map((band) => [band.category, band.rect]));
+    expect([...bands.keys()].sort()).toEqual(['Channels', 'Data', 'Orders', 'Services', 'Stock']);
+    const [channels, services, data, orders, stock] = ['Channels', 'Services', 'Data', 'Orders', 'Stock'].map((name) => bands.get(name)!);
+    expect(channels.x + channels.width).toBeLessThan(services.x);
+    expect([channels.y, channels.height]).toEqual([services.y, services.height]);
+    expect(data.y).toBeGreaterThan(services.y + services.height);
+    // The one with a row to itself is as wide as the two over it.
+    expect([data.x, data.x + data.width]).toEqual([channels.x, services.x + services.width]);
+    expect(stock.y + stock.height).toBeLessThanOrEqual(orders.y);
+    for (const block of [orders, stock]) expect(inside(services, block)).toBe(true);
+    for (const band of bands.values()) expect(inside(boundary, band)).toBe(true);
+    const all = [...boxes.values()];
+    expect(all.some((one, index) => all.slice(index + 1).some((other) => meet(one, other)))).toBe(false);
+  });
+
+  it('comes out the same whatever order the members come in, and draws no bands once one was dragged into another', async () => {
+    const { model, diagram } = placed();
+    const first = drawn(model, await tidyContainer(model, diagram)).boxes;
+    const turned = { ...diagram, members: shuffled(diagram.members ?? [], 3) };
+    const again = drawn(model, await tidyContainer({ ...model, elements: shuffled(model.elements, 5), diagrams: [turned] }, turned)).boxes;
+    expect(new Map([...again].sort())).toEqual(new Map([...first].sort()));
+    expect(bandsOf(model, new Map(first).set('web', first.get('files')!))).toEqual([]);
   });
 });

@@ -3,6 +3,7 @@
 
 import type { DesignDiagram, DesignElement, DesignModel, DomainGroupRect, EdgeRoute, ElementId, Layer7Zone, PlacedNode, Point, Rect, ResizableZone } from '../model/types';
 import { containerBoxSize, domainGroupForPoint, domainGroupRectMap, memberOf, nodeGeometryOf, placedNodes, placementRect, placementSize, unionRects } from '../model/placement';
+import { placesLayers } from '../model/categories';
 import { nodeFigure } from '../model/kinds';
 import { BAND_AXIS, boardForDepth, RESIZABLE_ZONES } from '../model/zones';
 import { bandBoardOf, growBands, type BandGrowth } from '../model/bandRoom';
@@ -500,6 +501,8 @@ export async function tidyContainer(
  */
 export async function layersByCategory(model: DesignModel, diagram: DesignDiagram): Promise<TidyResult> {
   const byId = new Map(model.elements.map((element) => [element.id, element]));
+  // An application that says where its layers stand has them there, however the board is now.
+  if (placesLayers(byId.get(diagram.applicationElementId ?? ''))) return tidyContainer(model, diagram, { ...DEFAULT_TIDY_OPTIONS, pinAnchorPoints: false });
   const moves = new Map(categoryLayerMoves(placedNodes(diagram).flatMap((placement) => {
     const element = byId.get(placement.id);
     if (element?.kind !== 'component') return [];

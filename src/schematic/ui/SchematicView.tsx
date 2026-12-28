@@ -47,6 +47,8 @@ export type SchematicViewProps = {
   onOpen?: (elementId: ElementId) => void
   /** The board this is read from, with these on it to look at. */
   onOpenDetailed?: (focus?: ElementId[]) => void
+  /** What it is read from: the layers and blocks of the application it is of. */
+  onEditLayers?: () => void
 }
 
 const RANGE: ZoomRange = { floor: 0.05, ceiling: 4, stops: [0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4] }
@@ -178,7 +180,7 @@ function partsIn(schematic: Schematic): Map<string, ElementId[]> {
 
 type DrawingProps = SchematicViewProps & { schematic: Schematic; layout: SchematicLayout; onAsk: (asked: LinesAsked) => void }
 
-function Drawing({ schematic, layout, selectedIds = NOTHING, onSelect, onOpen, level, onLevel, onAsk }: DrawingProps) {
+function Drawing({ schematic, layout, selectedIds = NOTHING, onSelect, onOpen, onEditLayers, level, onLevel, onAsk }: DrawingProps) {
   const { t } = useStrings()
   const [pointed, setPointed] = useState<string>()
   const container = useRef<HTMLDivElement | null>(null)
@@ -212,6 +214,7 @@ function Drawing({ schematic, layout, selectedIds = NOTHING, onSelect, onOpen, l
           options={LEVELS.map((one) => ({ value: `${one}`, label: t(LEVEL_KEYS[one]) }))}
           onChange={(value) => onLevel(Number(value) as SchematicLevel)}
         />
+        {onEditLayers && <Button variant="quiet" onClick={onEditLayers} data-testid="schematic-edit-layers">{t('schematic.editLayers')}</Button>}
         <span className="lv-schematic__spring" />
         {hidden > 0 && (
           <Button

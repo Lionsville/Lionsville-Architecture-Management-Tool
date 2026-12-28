@@ -26,6 +26,7 @@ import { useBoardCapture, useExportDialog, usePictureUnpicked } from './useExpor
 import { useDoubleClicks, useEditorHandle } from './useEditorHandle';
 import { EditorDialogs, EditorLateDialogs, useEditorDialogs } from './EditorDialogs';
 import { InsideChoice } from './InsideChoice';
+import { BoardLayers, useBoardLayers } from './layers/BoardLayers';
 import { EditorDocumentationPage } from './EditorDocumentationPage';
 import { BoardToolbar, newViewProps } from './EditorBoardToolbar';
 import { AddPicker, useAddRequests } from './AddPicker';
@@ -96,8 +97,10 @@ function NoView({ props, readOnly }: { props: SolutionDesignEditorProps; readOnl
   );
 }
 
-/** A board in detail, or read as a schematic (ADR-0053). */
+/** A board in detail, or read as a schematic, or the layers they are both drawn by (ADR-0053). */
 function BoardBody({ parts, diagram }: { parts: EditorParts; diagram: DesignDiagram }) {
+  const layers = useBoardLayers(parts, diagram);
+  if (layers) return <BoardLayers {...layers} />;
   return parts.board.schematic ? <BoardSchematic parts={parts} diagram={diagram} /> : <BoardCanvas parts={parts} diagram={diagram} />;
 }
 
@@ -161,7 +164,7 @@ function EditorBody(props: SolutionDesignEditorProps) {
       <BoardToolbar parts={parts} diagram={activeDiagram} laidOut={body !== 'board'} onPageBar={setPageBar} />
       {/* A look is a state of the window: nothing else about the board may read as the live one (decision 4). */}
       <Box data-look-edge={parts.looking ? '' : undefined} data-testid="look-edge" sx={{ display: 'flex', flex: 1, minHeight: 0 }}>
-        {!readOnly && docks.palette && !parts.board.schematic && <PaletteDock parts={parts} diagram={activeDiagram} />}
+        {!readOnly && docks.palette && !parts.board.schematic && !parts.dialogs.layersOf && <PaletteDock parts={parts} diagram={activeDiagram} />}
         {body === 'board' ? <BoardBody parts={parts} diagram={shown} /> : <LaidOutView parts={parts} diagram={shown} pageBar={pageBar} onDock={setDockShown} />}
         {docks.inspector && dockShown && <InspectorDock parts={parts} diagram={activeDiagram} />}
       </Box>

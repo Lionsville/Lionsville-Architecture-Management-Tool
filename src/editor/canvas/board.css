@@ -271,6 +271,10 @@
 /* A row per category, under the containers. */
 .lv-layer { position: absolute; z-index: -5; box-sizing: border-box; border: calc(1px / var(--canvas-zoom, 1)) solid var(--line); border-radius: var(--r-2); background: var(--surface); pointer-events: none; }
 .lv-layer__name { position: absolute; top: 50%; left: 8px; color: var(--ink-2); font-size: calc(var(--canvas-t-sm) / var(--canvas-zoom, 1)); font-weight: var(--fw-strong); line-height: var(--lh-tight); transform: translateY(-50%); }
+/* Where somebody placed the layers, each says its name over what it holds, and its blocks stand in it a step deeper. */
+.lv-layer[data-placed] .lv-layer__name { top: 8px; right: 8px; left: 14px; overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; transform: none; }
+.lv-layer[data-placed='block'] { z-index: -4; border-color: var(--line); background: var(--surface-raised); }
+.lv-layer[data-placed='block'] .lv-layer__name { top: 6px; left: 10px; color: var(--ink-2); font-size: calc(var(--canvas-t-xs) / var(--canvas-zoom, 1)); }
 
 
 .lv-crossing { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2); border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface-raised); box-shadow: var(--shadow); color: var(--ink-2); font-size: var(--canvas-t-sm); }

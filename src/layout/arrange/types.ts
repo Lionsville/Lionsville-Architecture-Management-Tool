@@ -28,6 +28,8 @@ export interface ArrangeCluster {
   padding: Insets;
   /** Clusters with the same band stand side by side, and the bands stand in the order of the flow. */
   band?: string;
+  /** Where it stands in its parent, where somebody has said: the row, and its place in it. Its siblings all say it, or none. */
+  place?: { row: number; at: number };
 }
 
 export interface ArrangeLink {

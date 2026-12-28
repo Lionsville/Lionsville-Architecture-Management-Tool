@@ -152,6 +152,7 @@ function SelectedElementInspector({ parts, diagram }: { parts: EditorParts; diag
       unitSection={element.kind === 'actor' ? ownership?.unitSection?.(element, !parts.writable) : undefined}
       answeredBy={ownership?.answeredBy?.(element)}
       showOnTechnology={props.diagrams.showOnTechnology}
+      onEditLayers={parts.dialogs.setLayersOf}
       onCreateContainer={readOnly ? undefined : props.diagrams.onCreateContainer}
       onCreateDrawing={readOnly ? undefined : props.diagrams.onCreateDrawingFor}
       onOpenDrawing={props.diagrams.onOpenDrawing}

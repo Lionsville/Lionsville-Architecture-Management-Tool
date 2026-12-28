@@ -19,11 +19,13 @@ import type { BoardView } from './useBoardView';
 import type { EditorDialogState } from './EditorDialogs';
 import type { EditorParts } from './editorParts';
 import { exportSchematic } from './EditorSchematic';
+import { layersOwner } from './layers/BoardLayers';
 
 export function BoardToolbar({ parts, diagram, laidOut, onPageBar }: { parts: EditorParts; diagram: DesignDiagram; laidOut: boolean; onPageBar?: (node: HTMLElement | null) => void }) {
   const { props, state, writable, looking, view, board, layout, exports, dialogs } = parts;
   const { t } = useStrings();
   const add = useBoardAdd(parts, diagram);
+  const owner = layersOwner(state.model, diagram);
   return (
     <EditorToolbar
       model={state.model}
@@ -31,9 +33,10 @@ export function BoardToolbar({ parts, diagram, laidOut, onPageBar }: { parts: Ed
       readOnly={!writable}
       looking={looking}
       {...(parts.cameFrom ? { cameFrom: parts.cameFrom } : {})}
-      {...(isBoardKind(diagram.kind) ? { schematic: { on: board.schematic, onChange: board.readAs } } : {})}
+      {...(isBoardKind(diagram.kind) ? { schematic: { on: board.schematic, onChange: (reading) => { dialogs.setLayersOf(undefined); board.readAs(reading); } } } : {})}
       busy={layout.busy}
-      laidOut={laidOut}
+      // With its layers in its place there is no board to add to or to arrange.
+      laidOut={laidOut || dialogs.layersOf !== undefined}
       {...(onPageBar ? { onPageBar } : {})}
       dated={isDated(diagram.kind)}
       {...diagramMenus(props, dialogs)}
@@ -47,6 +50,7 @@ export function BoardToolbar({ parts, diagram, laidOut, onPageBar }: { parts: Ed
       onTidyOptionsChange={view.setTidyOptions}
       onRouteEdges={() => void layout.handleRouteEdges()}
       {...(diagram.kind === 'container' && writable ? { onLayersByCategory: () => void layout.handleLayers() } : {})}
+      {...(owner && writable ? { onEditLayers: () => dialogs.setLayersOf(owner.id) } : {})}
       onRouteEdgesAll={() => void layout.handleRouteEdgesAll()}
       {...(add ? { add } : {})}
       show={{

@@ -11,6 +11,7 @@
  * field in `model/ownerField`, the dates in `model/lifecycle`, where it runs in
  * `model/hosting`. What is here is which row asks what.
  */
+import { layersOf } from '../../model/categories';
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import type { CitationsSection as CitationsSectionShape } from '../../principles/ui/CitationsSection';
@@ -200,7 +201,12 @@ function lifecycleRow(ctx: Ctx): RowSpec {
 function categoryRow(ctx: Ctx): RowSpec {
   const { field: { element, model, owned, update }, t } = ctx;
   const label = t('field.category');
-  const known = [...new Set(model.elements.map((one) => one.category).filter((one): one is string => Boolean(one)))];
+  // A container is in a layer of the application it is in, and is offered those; an application's category is anybody's.
+  const owner = element.kind === 'component' ? model.elements.find((one) => one.id === element.parentId) : undefined;
+  const near = model.elements.filter((one) => (owner ? one.parentId === owner.id : one.kind !== 'component')).map((one) => one.category);
+  const known = owner
+    ? [...new Set(layersOf(owner, near).flatMap((layer) => [layer.name, ...layer.blocks.map((block) => block.category)]).filter(Boolean))]
+    : [...new Set(near.filter((one): one is string => Boolean(one)))];
   return always('category', label, () => (
     <PropertyRow
       label={label} data-testid="element-category" value={element.category ?? ''} empty={DASH} readOnly={owned('category')}
@@ -567,6 +573,18 @@ function insideRows(ctx: Ctx): RowSpec[] {
         label={label} data-testid="element-container" value={container?.name ?? ''} empty={t('common.none')}
         {...(offer ? { action: { label: t('inspector.create'), always: true, onPress: () => offer(element.id) } } : {})}
         {...(container && props.onOpenView ? { display: <PanelLink onPress={() => props.onOpenView?.(container.id)}>{container.name}</PanelLink> } : {})}
+      />
+    )));
+  }
+  const parts = model.elements.filter((one) => one.kind === 'component' && one.parentId === element.id);
+  if ((element.kind === 'application' || element.kind === 'component') && parts.length > 0) {
+    const label = t('inspector.layers');
+    const layers = layersOf(element, parts.map((one) => one.category)).flatMap((layer) => layer.name || []);
+    const edit = readOnly || element.ref !== undefined ? undefined : props.onEditLayers;
+    rows.push(always('layers', label, () => (
+      <PropertyRow
+        label={label} data-testid="element-layers" value={layers.join(', ')} empty={t('common.none')}
+        {...(edit ? { action: { label: t('inspector.editLayers'), always: true, onPress: () => edit(element.id) } } : {})}
       />
     )));
   }

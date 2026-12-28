@@ -289,8 +289,13 @@ export { SCOPE_FORMAT_VERSION }
  * `_operating/roles.json`, each absent where nothing is said. An 18 is a 19
  * that says none of them, so the pass rewrites the headers and nothing else;
  * an 18 reader would drop them on its way back, so it refuses a 19.
+ *
+ * **20 adds where an application's layers stand** (ADR-0053): `categories` on an
+ * element in `model.json`, a name and a row each, absent where nobody has said. A
+ * 19 is a 20 that says none, so the pass rewrites the headers and nothing else; a
+ * 19 reader would drop them on its way back, so it refuses a 20.
  */
-const READABLE_SCOPE_VERSIONS: readonly number[] = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+const READABLE_SCOPE_VERSIONS: readonly number[] = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 
 /**
  * The second half of a view's pair of files: where it ended up.

@@ -141,6 +141,7 @@ export const CHAPTERS: readonly HelpChapterOutline[] = [
       { id: 'board.day', controls: ['board.day'], seeAlso: ['board.makeDay', 'board.duplicateAsOf'] },
       { id: 'board.makeDay', minor: true, controls: ['board.look'], writes: true, seeAlso: ['board.day'] },
       { id: 'board.arrange', controls: ['board.arrange'], writes: true, seeAlso: ['board.lineRoute', 'board.tidyGroup'] },
+      { id: 'board.layers', controls: ['board.arrange', 'board.inspector'], writes: true, seeAlso: ['board.arrange'] },
       { id: 'board.tidyGroup', minor: true, writes: true, seeAlso: ['board.arrange', 'board.domainGroup'] },
       { id: 'board.domainGroup', writes: true, seeAlso: ['board.moveZone'] },
       { id: 'board.moveZone', minor: true, writes: true, seeAlso: ['board.domainGroup'] },

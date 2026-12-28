@@ -38,7 +38,7 @@ import type { DesignElement } from './types'
  */
 export const OWNER_DETAIL = [
   'lifecycle', 'lifecycleDates', 'successorId', 'owner', 'outside', 'partyId',
-  'category', 'vendor', 'technology', 'platformArchetype', 'shared', 'aspects', 'isManaged', 'scopes',
+  'category', 'categories', 'vendor', 'technology', 'platformArchetype', 'shared', 'aspects', 'isManaged', 'scopes',
   'unitTypeId', 'extraSlots', 'reportingLines', 'ratings', 'certainty',
 ] as const satisfies readonly (keyof DesignElement)[]
 

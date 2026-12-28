@@ -287,6 +287,7 @@ export const NL: Record<keyof typeof EN, string> = {
   'command.titleEmpty': 'Een principe heeft een titel nodig.',
   'command.sharpenNote': 'De uitspraak of de aspecten van een aanvaard principe zijn gewijzigd: zeg in een notitie waarom het is aangescherpt, zodat eerdere verwijzingen kunnen zeggen dat ze van daarvoor zijn.',
   'command.badGroups': 'Elke groep principes heeft een naam nodig, en elke groep staat er één keer in.',
+  'command.badLayers': 'Alleen een applicatie of een container heeft lagen, elk één keer genoemd en in een rij.',
   'command.badScale': 'Een schaal heeft een naam en hele getallen nodig met de laagste onder de hoogste, en een waardering is een heel getal op een functie.',
   'command.notCitable': 'Een record van deze soort haalt een principe niet zo aan: een besluit ondersteunt of wijkt af, een ontwerp, plan of oplossing ondersteunt, en een waarneming houdt, schuurt of miste het.',
   'command.reasonMissing': 'Een afwijking van een principe zegt waarom.',

@@ -16,12 +16,14 @@ import type { Translate } from '../i18n/strings';
 import type { EditorParts } from './editorParts';
 import { downloadBlob } from './useExport';
 import { EMPTY_SELECTION } from './useEditorState';
+import { layersOwner } from './layers/BoardLayers';
 import './canvas/board.css';
 
 const SchematicView = lazy(async () => ({ default: (await import('../schematic/ui/SchematicView')).SchematicView }));
 
 export function BoardSchematic({ parts, diagram }: { parts: EditorParts; diagram: DesignDiagram }) {
   const { state, board, view, panel } = parts;
+  const owner = layersOwner(state.model, diagram);
   const selected = useMemo(() => new Set(state.selection.elementIds), [state.selection.elementIds]);
   return (
     <div className="lv-board-schematic" data-testid="board-schematic">
@@ -38,6 +40,7 @@ export function BoardSchematic({ parts, diagram }: { parts: EditorParts; diagram
             const under = findContainerDiagram(state.model, elementId);
             if (under && under.id !== diagram.id) parts.props.document.onActiveDiagramChange(under.id);
           }}
+          {...(owner && !parts.readOnly ? { onEditLayers: () => parts.dialogs.setLayersOf(owner.id) } : {})}
           onOpenDetailed={(focus) => {
             if (focus && focus.length > 0) panel.choose({ ...EMPTY_SELECTION, elementIds: focus });
             board.readAs('detailed');

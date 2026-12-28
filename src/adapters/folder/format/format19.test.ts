@@ -76,10 +76,8 @@ function organisation(): ScopeSnapshot {
 const rolesText = (files: readonly FolderFile[]) => textOf(files.find((file) => file.path === ROLES_FILE)!)
 
 describe('format 19', () => {
-  it('is what a scope is written at now, one past 18', () => {
-    expect(SCOPE_FORMAT_VERSION).toBe(18 + 1)
-    const header = scopeFiles(organisation()).find((file) => file.path === SCOPE_FILE)!
-    expect(JSON.parse(textOf(header)).version).toBe(19)
+  it('is read as it was written', () => {
+    expect(scopeFromFolder(scopeFiles(organisation()).map((file) => at(19, file)), '')!.model.roles).toEqual(said.roles)
   })
 
   it('reads back as written, through the folder and the working file, and is written the same again', () => {

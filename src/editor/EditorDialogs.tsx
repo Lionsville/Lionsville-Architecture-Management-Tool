@@ -58,6 +58,8 @@ export function useEditorDialogs(hostSheet?: () => void) {
   // change lands on the host.
   const [settingsDiagramId, setSettingsDiagramId] = useState<string | undefined>(undefined);
   const [renameDiagramTarget, setRenameDiagramTarget] = useState<{ id: string; name: string } | undefined>(undefined);
+  // The application whose layers are up in the board's place.
+  const [layersOf, setLayersOf] = useState<string | undefined>(undefined);
   // *This view*, in the panel: pressing the name of the view that is up.
   const [thisViewOpen, setThisViewOpen] = useState(false);
   const [thisViewTab, setThisViewTab] = useState<ThisViewTab>('properties');
@@ -67,7 +69,7 @@ export function useEditorDialogs(hostSheet?: () => void) {
   return {
     helpOpen, setHelpOpen, openHelp, searchOpen, setSearchOpen, openSearch, found, setFound,
     settingsDiagramId, setSettingsDiagramId, renameDiagramTarget, setRenameDiagramTarget,
-    thisViewOpen, setThisViewOpen, thisViewTab, setThisViewTab,
+    thisViewOpen, setThisViewOpen, thisViewTab, setThisViewTab, layersOf, setLayersOf,
   };
 }
 

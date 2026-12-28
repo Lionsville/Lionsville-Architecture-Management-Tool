@@ -7,6 +7,7 @@ import { claimKey } from '../model/keys';
 import { placeOn, transaction } from '../model/commands';
 import { isLaidOutKind, memberOf, nodeGeometryOf, placedNode, slotObstaclesOn } from '../model/placement';
 import { drawOn } from '../model/bandRoom';
+import { layersCommand, type LayersDraft } from '../model/categories';
 import type { CanvasKind } from '../model/placement';
 import type { DesignConnection, DesignDiagram, DesignElement, DesignModel, DiagramGroup, PlacedNode, EdgeRoute, EdgeRouteSource, ElementId, ElementKind, Layer7Zone, NodeIconSize, NodeShapeVariant, Point, Rect, Relation, ResizableZone } from '../model/types';
 import type { SolutionDesignEditorProps } from './props';
@@ -396,6 +397,8 @@ export interface EditorActions {
    * the caller runs no pass for a no-op.
    */
   setRouteSides(relationId: string, sides: AttachSidesPatch): CommitToken | undefined;
+  /** An application's layers as they were drafted, with the containers whose category changed, in one step (`model/categories.ts`). */
+  setLayers(ownerId: ElementId, draft: LayersDraft): void;
   /** Resize one zone band (persists via layoutConfig). */
   setZoneSize(zone: ResizableZone, size: number): void;
   /** Grow/shrink the Layer 7 board (persists via layoutConfig, clamped). */
@@ -699,8 +702,7 @@ export function useEditorState(props: SolutionDesignEditorProps): EditorState {
           defaultElementName(seed.kind, translator(propsRef.current.language?.value ?? 'en'));
         const id = ids.element(name);
         const element: DesignElement = {
-          id,
-          kind: seed.kind,
+          id, kind: seed.kind,
           ...(seed.outside ? { outside: seed.outside } : {}),
           name,
           lifecycle: 'live',
@@ -723,8 +725,7 @@ export function useEditorState(props: SolutionDesignEditorProps): EditorState {
           setSelection(selectElement(id));
           return;
         }
-        // What each card in the band is drawn as, so the free slot is measured against
-        // the rects that are really there, clear of the lines and the groups' edges.
+        // What each card in the band is drawn as, so a free slot is measured against what is really there.
         const elementsById = new Map(currentModel().elements.map((e) => [e.id, e]));
         const figureOf = (other: string, zone: Layer7Zone | undefined) => { const held = elementsById.get(other); return held ? nodeFigure(held, zone) : undefined; };
         const drawn = drawOn(seed, diagram, id, figureOf, slotObstaclesOn(diagram, currentModel().relations, figureOf, seed.clearOf));
@@ -1302,7 +1303,7 @@ export function useEditorState(props: SolutionDesignEditorProps): EditorState {
         // the plain change hands it the token to fold into.
         return routesItself(diagram) ? geometry(command) : dispatch(command);
       },
-
+      setLayers(ownerId, draft) { const command = layersCommand(ownerId, currentModel().elements, draft); if (command) dispatch(command); },
       setZoneSize(zone, size) {
         const diagram = currentDiagram();
         if (!diagram || diagram.kind !== 'layer7') return;

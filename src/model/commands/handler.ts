@@ -99,6 +99,8 @@ export type CommandRefusal =
   | 'command.badGroups'
   /** A scale that does not hold together, or a rating on something that takes none (ADR-0046). */
   | 'command.badScale'
+  /** An element says where its layers stand and has none, lists one twice, or puts one in no row (`model/categories.ts`). */
+  | 'command.badLayers'
   /** A kind that does not cite, or a stance it may not take (ADR-0041 §7, `model/citable.ts`). */
   | 'command.notCitable'
   /** A departure from a principle without its reason (ADR-0041 §7). */
@@ -162,6 +164,7 @@ const COMMAND_REFUSALS: Record<CommandRefusal, true> = {
   'command.sharpenNote': true,
   'command.badGroups': true,
   'command.badScale': true,
+  'command.badLayers': true,
   'command.notCitable': true,
   'command.reasonMissing': true,
   'command.badBlock': true,

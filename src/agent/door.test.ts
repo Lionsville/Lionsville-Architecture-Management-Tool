@@ -48,7 +48,7 @@ import type { JsonRpcResponse, Relay } from './mcpProtocol'
  * `roles.list`; when to use them is `rules.read`'s.
  */
 export const CEILINGS = {
-  toolsList: 210_058,
+  toolsList: 210_600,
   instructions: 9_850,
 } as const
 
@@ -60,7 +60,7 @@ export const CEILINGS = {
  */
 export const CODE_CEILINGS = {
   code: { toolsList: 4_089, instructions: 10_502 },
-  both: { toolsList: 214_136, instructions: 10_216 },
+  both: { toolsList: 214_678, instructions: 10_216 },
 } as const
 
 const server = { name: 'Lionsville Architect', version: 'test' }

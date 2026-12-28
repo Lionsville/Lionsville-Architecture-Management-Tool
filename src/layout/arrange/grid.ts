@@ -17,6 +17,8 @@ export interface Grid {
   pad: Insets;
   /** A band to a row: its columns line up from one band to the next. */
   banded?: boolean;
+  /** Its parts stand where somebody put them, each with columns of its own. */
+  placed?: boolean;
   /** Boxes ahead of the drawing or behind it: how many columns in it starts, where it stands on the drawing's own. */
   startsAt?: number;
   rows: (Part | undefined)[][];

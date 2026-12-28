@@ -61,6 +61,8 @@ export interface EditorToolbarProps {
   schematic?: { on: boolean; onChange(reading: 'detailed' | 'schematic'): void };
   /** A container diagram with categories: a row per category, then the lines. */
   onLayersByCategory?(): void;
+  /** Name the layers of the application this is the inside of, and say where each stands. */
+  onEditLayers?(): void;
   busy?: LayoutAction;
   onActiveDiagramChange(diagramId: string): void;
   /** The view that is up was pressed: its own panel. Absent, nothing happens. */

@@ -50,7 +50,7 @@ export function ContainerCanvas(
     <ContainerBoardContext.Provider value={board}>
     <DiagramCanvas {...props} onAddByDrop={onAddByDrop}>
       <LabelSpread />
-      <CategoryBands />
+      <CategoryBands owner={props.model.elements.find((element) => element.id === diagram.applicationElementId)} />
       {!props.readOnly && props.onRouteLines && (
         <LinesCrossing onRoute={props.onRouteLines} onMoveClear={(moves) => actions.movePlacements([...moves])} boundary={diagram.applicationElementId} />
       )}

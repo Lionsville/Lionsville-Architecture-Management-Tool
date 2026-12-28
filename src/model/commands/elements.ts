@@ -10,6 +10,7 @@ import { assignmentsOf, routesOf } from '../normalised'
 import { datesInOrder } from '../lifecycle'
 import { blockRefusal } from '../buildingBlock'
 import { ratingsRefusal, withRating } from '../aspectScale'
+import { categoriesRefusal } from '../categories'
 import { ownerFieldNamed, withOneOwner } from '../ownerField'
 import type { DesignElement, ElementId } from '../types'
 import { gone, ok, outOfOrder, taken } from './handler'
@@ -22,7 +23,7 @@ import { patchWrites } from './writes'
 /** Every field of an element but its id: what `element.update` may name. */
 const ELEMENT_FIELDS: PatchKeys<'element.update'> = {
   kind: true, ref: true, parentId: true, order: true, lane: true, name: true,
-  category: true, vendor: true, technology: true, platformArchetype: true, shared: true,
+  category: true, categories: true, vendor: true, technology: true, platformArchetype: true, shared: true,
   description: true, outside: true, partyId: true, scopes: true, unitTypeId: true, extraSlots: true, reportingLines: true,
   lifecycle: true, lifecycleDates: true, successorId: true, owner: true, isManaged: true, aspects: true,
   ratings: true, certainty: true,
@@ -32,6 +33,7 @@ const ELEMENT_FIELDS: PatchKeys<'element.update'> = {
 
 const badBlock = { ok: false, reason: 'command.badBlock' } as const
 const badScale = { ok: false, reason: 'command.badScale' } as const
+const badLayers = { ok: false, reason: 'command.badLayers' } as const
 
 export const ELEMENT_COMMANDS = {
   'element.create': {
@@ -42,6 +44,7 @@ export const ELEMENT_COMMANDS = {
       if (element.id in model.elements) return taken
       if (blockRefusal(element)) return badBlock
       if (ratingsRefusal(element)) return badScale
+      if (categoriesRefusal(element)) return badLayers
       const rows = put(model.elements, model.order.elements, element.id, element, at)
       return ok(withRows(model, 'elements', rows), { type: 'element.delete', id: element.id }, meta)
     },
@@ -71,6 +74,7 @@ export const ELEMENT_COMMANDS = {
       // A building block's fields hold together, and only a building block has them (ADR-0043 §2, §3).
       if (blockRefusal(row)) return badBlock
       if (ratingsRefusal(row)) return badScale
+      if (categoriesRefusal(row)) return badLayers
       const rows = put(model.elements, model.order.elements, command.id, row)
       return ok(withRows(model, 'elements', rows), { type: 'element.update', id: command.id, patch: inverse }, meta)
     },

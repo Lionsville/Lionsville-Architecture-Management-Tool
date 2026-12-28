@@ -2,11 +2,16 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useNodes, ViewportPortal } from '../../flow';
-import { categoryBands, LAYER_NAME_ROOM, type CategoryBox } from '../../layout/categoryLayers';
+import { categoryBands, LAYER_NAME_ROOM, placedBands, type CategoryBox } from '../../layout/categoryLayers';
+import { placesLayers } from '../../model/categories';
+import type { DesignElement } from '../../model/types';
 import type { ElementNodeData } from '../nodes/nodeData';
 
-/** A row per category behind the containers, measured off the live nodes as the deployment boxes are. */
-export function CategoryBands() {
+/**
+ * The layers behind the containers, measured off the live nodes as the deployment boxes
+ * are: where the application put them, with their blocks, or else a row per category.
+ */
+export function CategoryBands({ owner }: { owner?: DesignElement }) {
   const nodes = useNodes();
   const boxes: CategoryBox[] = [];
   for (const node of nodes) {
@@ -21,18 +26,19 @@ export function CategoryBands() {
       ...(element.category ? { category: element.category } : {}),
     });
   }
-  const bands = categoryBands(boxes);
+  const bands = owner && placesLayers(owner) ? placedBands(owner, boxes) : categoryBands(boxes);
   if (bands.length === 0) return null;
   return (
     <ViewportPortal>
       {bands.map((band) => (
         <div
-          key={band.category}
+          key={`${band.placed ?? ''}${band.category}${band.rect.x}:${band.rect.y}`}
           className="lv-layer"
-          data-testid="category-band"
+          data-testid={band.placed === 'block' ? 'category-block' : 'category-band'}
+          data-placed={band.placed}
           style={{ left: band.rect.x, top: band.rect.y, width: band.rect.width, height: band.rect.height }}
         >
-          <span className="lv-layer__name" style={{ width: LAYER_NAME_ROOM - 28 }}>{band.category}</span>
+          <span className="lv-layer__name" style={band.placed ? undefined : { width: LAYER_NAME_ROOM - 28 }}>{band.category}</span>
         </div>
       ))}
     </ViewportPortal>

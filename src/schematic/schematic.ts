@@ -49,7 +49,7 @@ function cutIntoRows(blocks: readonly SchematicBlock[]): SchematicBlock[][] {
  * them where it reads from below, over them where it answers what is above.
  */
 function inRows(band: SchematicBand, links: Links, sides: { up: Links; down: Links }): SchematicBand {
-  if (!hasBlocks(band)) return band
+  if (!hasBlocks(band) || band.placed) return band
   const { blocks } = band
   const byId = new Map(blocks.map((block) => [block.id, block]))
   const inOrder = (held: readonly SchematicBlock[]) => orderRow(held.map((block) => block.id), links).flatMap((id) => byId.get(id) ?? [])
@@ -109,7 +109,7 @@ function arranged(reading: Reading, held: Bands, lines: readonly DrawnLine[]): {
   const bandLinks = linksOf(first.filter((line) => line.from.block && line.to.block).map((line) => [line.from.band, line.to.band]))
   const other = 'band:'
   const named = inside.filter((band) => band.id !== other)
-  const ordered = [...orderBands(named.map((band) => band.id), bandLinks, held.people?.id, held.outside?.id), other]
+  const ordered = inside.some((band) => band.placed) ? inside : [...orderBands(named.map((band) => band.id), bandLinks, held.people?.id, held.outside?.id), other]
     .flatMap((id) => inside.find((band) => band.id === id) ?? [])
   const sequence = [...(held.people ? [held.people] : []), ...above, ...ordered, ...(held.outside ? [held.outside] : [])]
   const at = new Map(sequence.map((band, index) => [band.id, index]))

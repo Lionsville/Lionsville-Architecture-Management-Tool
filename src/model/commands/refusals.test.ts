@@ -34,6 +34,7 @@ const EVERY_REFUSAL: Record<CommandRefusal, true> = {
   'command.sharpenNote': true,
   'command.badGroups': true,
   'command.badScale': true,
+  'command.badLayers': true,
   'command.notCitable': true,
   'command.reasonMissing': true,
   'command.badBlock': true,
