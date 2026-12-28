@@ -1,6 +1,10 @@
-# 0053 — A canvas engine of our own, and three depths of zoom
+# ADR-0053 — A canvas engine of our own, and three depths of zoom
 
-Status: accepted, 28 December 2026; not yet built
+* Status: accepted, 28 December 2026; implemented, 28 December 2026 (not yet released)
+* Date: 2026-12-28
+* Deciders: Wouter Simons
+* Extends: ADR-0013 (the way down from a landscape), ADR-0016 (a view is a tab) and
+  ADR-0045 (the canvas's libraries stay: no longer)
 
 ## Why
 
@@ -69,3 +73,24 @@ Where two cross, the horizontal one hops over the other in a half arc.
 
 The file. Placements, routes, attach sides, pins, label positions and who drew a route mean
 what they meant, and a hand-drawn route is still never replaced by a pass.
+
+## As built, 28 December 2026
+
+- **The canvas** (`src/flow/`) keeps the shape of the calls the editor made. Its class
+  names are its own, `lv-flow__*`: a suite outside this tree that reached for the old
+  ones has to follow.
+- **The layout** (`src/layout/arrange/`) draws an application's inside as layers where its
+  containers carry a category: `Layer` or `Layer · Block`. People stand over it and what is
+  outside under it. *Mixed* reads as *Auto* there, since it is about groups side by side.
+- **A hand-drawn route is left alone, with one exception**: where a Tidy of the whole board
+  leaves a bend more than 120 px outside everything on it, there is nothing left for the
+  bend to go round, and the line is routed. A pinned one never is.
+- **Only drawn lines are routed.** A row that hosts, and an interface that landed, used to
+  take a lane nobody saw. A line that ends at an application's boundary is routed too.
+- **A label never leaves its own line.** Where it would cover a card or another label it
+  slides along the line; it used to move up or down until it was clear.
+- **Distances on a board**: from 150% a card shows the names of what is inside it; from 70%
+  what it is and does; from 55% its name and its state; from 30% its name alone; and under
+  that the names of the bands, groups and layers.
+- **Schematic** is chosen on the bar beside *Detailed*. It is the reader's, in this window,
+  and nothing about the view. Export saves it as an SVG.

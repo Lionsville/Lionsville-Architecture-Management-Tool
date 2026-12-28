@@ -67,11 +67,12 @@ export function MiniMap<N extends Node = Node>({
   const { element, frame, mask } = useFrame(map)
   const { press, key } = useMapGestures(map, element)
 
-  // How tall the map is, on the canvas, for what else stands in its corner.
+  // How large the map is, on the canvas, for what else stands in its corner.
   useLayoutEffect(() => {
     root?.style.setProperty('--lv-flow-map-height', `${map.height}px`)
-    return () => { root?.style.removeProperty('--lv-flow-map-height') }
-  }, [root, map.height])
+    root?.style.setProperty('--lv-flow-map-width', `${map.width}px`)
+    return () => { root?.style.removeProperty('--lv-flow-map-height'); root?.style.removeProperty('--lv-flow-map-width') }
+  }, [root, map.height, map.width])
 
   return (
     <Panel position={position} className={classes('lv-flow__minimap', className)} style={{ background: bgColor, ...style }} data-testid="rf__minimap">

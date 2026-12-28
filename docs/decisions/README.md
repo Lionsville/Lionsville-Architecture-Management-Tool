@@ -130,3 +130,4 @@ now, with their words unchanged.
 | [0050](0050-every-kind-of-record-is-described-once.md) | Every kind of record is described once | 2026-11-22 | — |
 | [0051](0051-an-agent-writes-a-script.md) | An agent writes a script: read in one call, tried before it lands | 2026-11-22 | — |
 | [0052](0052-a-role-is-described-and-a-duty-says-where-it-was-read.md) | A role is described, and a duty says who does the work and where it was read | 2026-11-24 | — |
+| [0053](0053-a-canvas-engine-of-our-own.md) | A canvas engine of our own, and three depths of zoom | 2026-12-28 | — |

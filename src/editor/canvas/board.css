@@ -152,7 +152,7 @@
 }
 .lv-board:not([data-kind='container']):not([data-distance='far']) .lv-tile:not(.lv-tile--low):is(.lv-board[data-hide-descriptions] *, :not(:has(.lv-tile__description))) .kit-card__head { flex: 0 1 auto; }
 
-/* A container diagram: boxes say what they are at every distance, and the context recedes. */
+/* A container diagram: boxes say what they are from 70%, where the line for it fits under a name of two; further off the key does. The context recedes. */
 .lv-board[data-kind='container'] .lv-tile { text-align: center; }
 .lv-board[data-kind='container'] .lv-tile:not([data-context]) { background: var(--c4-container-fill); border-color: var(--c4-container-line); }
 .lv-board[data-kind='container'] .lv-tile[data-context] { background: var(--c4-context-fill); border-color: var(--line-strong); border-style: dashed; }
@@ -169,8 +169,6 @@
   border-radius: var(--r-2);
   background: var(--canvas-ground);
 }
-.lv-board[data-kind='container'][data-distance='far'] .lv-tile .kit-card__sub { display: block; }
-.lv-board[data-kind='container'][data-distance='far'] .lv-tile__description { display: none; }
 /* The cylinder: a lid on the box and a curve at its foot, in the box's own edge. */
 .lv-tile[data-store] {
   --lv-lid: calc(9px / var(--canvas-zoom, 1));
@@ -473,8 +471,14 @@
 .lv-board { container-type: inline-size; }
 .lv-board .lv-flow__panel.right .kit-key { max-width: max(240px, calc(100cqw - 400px)); }
 
-/* With the map up, the key stands over the map rather than on it (the map says how tall it is, in its corner). */
-.lv-board:has(.lv-flow__minimap) .lv-flow__panel.bottom.right:has(.kit-key) { bottom: calc(var(--lv-flow-map-height, 150px) + 15px); }
+/*
+ * With the map up, the key stands beside it, on the board's foot: over it, the two took a third of
+ * the height off what Fit frames. Where the board is too narrow for that it goes over the map.
+ */
+.lv-board:has(.lv-flow__minimap) .lv-flow__panel.bottom.right:has(.kit-key) { right: calc(var(--lv-flow-map-width, 240px) + 15px); max-width: calc(100cqw - 640px); }
+@container (max-width: 1100px) {
+  .lv-board:has(.lv-flow__minimap) .lv-flow__panel.bottom.right:has(.kit-key) { right: 0; max-width: none; bottom: calc(var(--lv-flow-map-height, 150px) + 15px); }
+}
 
 /*
  * A key folded into its Key button stands over the dock, at the left, rather than in the right corner:

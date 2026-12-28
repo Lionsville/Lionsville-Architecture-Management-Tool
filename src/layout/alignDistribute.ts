@@ -7,7 +7,7 @@ import type { ElementId } from '../model/types';
  * ALIGN & DISTRIBUTE (U4a) — pure geometry.
  * -----------------------------------------
  * Operates on node bounds ({x,y,width,height}). The canvas feeds it the
- * measured sizes from the React Flow layer, which is where real sizes exist;
+ * measured sizes from the canvas layer, which is where real sizes exist;
  * the agent's relational moves (ADR-0007) feed it the canonical sizes from
  * `model/placement.ts`, which is why this lives in `layout/` and not beside
  * the canvas. Callers turn the returned positions into one `placement.set`.

@@ -2,3 +2,25 @@
 
 *What has landed on `main` since 4.2.0 that a user would notice, in the user's
 words. Pasted into the GitHub release when it is cut, and emptied then.*
+
+## The canvas is our own
+
+The board, its layout and its lines no longer run on third-party libraries.
+
+- **Zoom out as far as you like.** A board zooms from 5% to 400% and *Fit* always shows
+  all of it. Cards say less as they get smaller, so names stay readable.
+- **Tidy uses the space.** Boards come out two to six times smaller. A container diagram
+  whose containers have a category is laid out in layers: people above, the outside below.
+- **Cleaner lines.** Lines go round boxes, keep to lanes of their own, and hop over each
+  other in a half arc where they cross. A label never leaves its line.
+- **A map that works.** It always shows the whole board, and your window as a frame on it
+  to drag.
+- **Schematic.** Any board can be read as a schematic: layers, blocks and the main flows
+  between them. It is made from the model each time, and exports as an SVG.
+- **Components.** A container can have a diagram of its own, with the components in it.
+  Close to a card with a view under it, the board offers to open it.
+
+Nothing changes in how work is saved, and a board stays as it is until you press *Tidy*.
+
+**For who automates the app:** the canvas's class names are `lv-flow__*`, where they were
+`react-flow__*`.
