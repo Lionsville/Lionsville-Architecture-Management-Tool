@@ -84,6 +84,7 @@
     "mermaid": {
       "elkjs": "$elkjs"
     },
-    "lodash-es": "^4.18.1"
+    "lodash-es": "^4.18.1",
+    "tar": "^8.2.3"
   }
 }

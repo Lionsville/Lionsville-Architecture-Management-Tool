@@ -41,7 +41,7 @@ which is the safe direction for a notice to be wrong in.
 - @emotion/use-insertion-effect-with-fallbacks 1.2.0 — MIT
 - @emotion/utils 1.4.2 — MIT
 - @emotion/weak-memoize 0.4.0 — MIT
-- @hono/node-server 2.1.5 — MIT
+- @hono/node-server 2.2.0 — MIT
 - @iconify/types 2.0.0 — MIT
 - @iconify/utils 3.1.7 — MIT
 - @jitl/quickjs-ffi-types 0.32.0 — MIT
@@ -69,7 +69,7 @@ which is the safe direction for a notice to be wrong in.
 - babel-plugin-macros 3.1.0 — MIT
 - bail 2.0.2 — MIT
 - body-parser 2.4.0 — MIT
-- builder-util-runtime 9.7.0 — MIT
+- builder-util-runtime 9.7.1 — MIT
 - bytes 3.1.2 — MIT
 - call-bind-apply-helpers 1.0.2 — MIT
 - call-bound 1.0.4 — MIT
@@ -91,7 +91,7 @@ which is the safe direction for a notice to be wrong in.
 - cors 2.8.6 — MIT
 - cose-base 1.0.3 — MIT
 - cosmiconfig 7.1.0 — MIT
-- cross-spawn 7.0.6 — MIT
+- cross-spawn 7.1.2 — MIT
 - csstype 3.2.3 — MIT
 - cytoscape 3.34.4 — MIT
 - cytoscape-cose-bilkent 4.1.0 — MIT
@@ -137,17 +137,17 @@ which is the safe direction for a notice to be wrong in.
 - dequal 2.0.3 — MIT
 - devlop 1.1.0 — MIT
 - dom-helpers 5.2.1 — MIT
-- dompurify 3.4.17 — (MPL-2.0 OR Apache-2.0)
+- dompurify 3.5.2 — (MPL-2.0 OR Apache-2.0)
 - dunder-proto 1.0.1 — MIT
 - ee-first 1.1.1 — MIT
-- electron-updater 6.8.11 — MIT
+- electron-updater 6.8.12 — MIT
 - elkjs 0.12.0 — EPL-2.0 OR GPL-3.0-or-later
 - encodeurl 2.0.0 — MIT
 - error-ex 1.3.4 — MIT
 - es-define-property 1.0.1 — MIT
 - es-errors 1.3.0 — MIT
 - es-object-atoms 1.1.2 — MIT
-- es-toolkit 1.53.0 — MIT
+- es-toolkit 1.54.0 — MIT
 - escape-html 1.0.3 — MIT
 - escape-string-regexp 4.0.0 — MIT
 - estree-util-is-identifier-name 3.0.0 — MIT
@@ -176,7 +176,7 @@ which is the safe direction for a notice to be wrong in.
 - hast-util-to-jsx-runtime 2.3.6 — MIT
 - hast-util-whitespace 3.0.0 — MIT
 - hoist-non-react-statics 3.3.2 — BSD-3-Clause
-- hono 4.13.14 — MIT
+- hono 4.13.28 — MIT
 - html-to-image 1.11.13 — MIT
 - html-url-attributes 3.0.1 — MIT
 - http-errors 2.0.1 — MIT
@@ -311,9 +311,9 @@ which is the safe direction for a notice to be wrong in.
 - router 2.2.0 — MIT
 - rw 1.3.3 — BSD-3-Clause
 - safer-buffer 2.1.2 — MIT
-- sax 1.6.1 — BlueOak-1.0.0
+- sax 1.8.1 — BlueOak-1.0.0
 - scheduler 0.28.0 — MIT
-- semver 6.3.1 — ISC
+- semver 6.3.2 — ISC
 - send 1.2.1 — MIT
 - serve-static 2.2.1 — MIT
 - setprototypeof 1.2.0 — ISC
@@ -2202,7 +2202,7 @@ SOFTWARE.
 
 ---
 
-## @hono/node-server 2.1.5
+## @hono/node-server 2.2.0
 
 Licence: MIT
 
@@ -3291,7 +3291,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ---
 
-## builder-util-runtime 9.7.0
+## builder-util-runtime 9.7.1
 
 Licence: MIT
 
@@ -4125,7 +4125,7 @@ SOFTWARE.
 
 ---
 
-## cross-spawn 7.0.6
+## cross-spawn 7.1.2
 
 Licence: MIT
 
@@ -5306,7 +5306,7 @@ SOFTWARE.
 
 ---
 
-## dompurify 3.4.17
+## dompurify 3.5.2
 
 Licence: (MPL-2.0 OR Apache-2.0)
 
@@ -5578,7 +5578,7 @@ THE SOFTWARE.
 
 ---
 
-## electron-updater 6.8.11
+## electron-updater 6.8.12
 
 Licence: MIT
 
@@ -6031,7 +6031,7 @@ SOFTWARE.
 
 ---
 
-## es-toolkit 1.53.0
+## es-toolkit 1.54.0
 
 Licence: MIT
 
@@ -6894,7 +6894,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## hono 4.13.14
+## hono 4.13.28
 
 Licence: MIT
 
@@ -11065,7 +11065,7 @@ SOFTWARE.
 
 ---
 
-## sax 1.6.1
+## sax 1.8.1
 
 Licence: BlueOak-1.0.0
 
@@ -11159,7 +11159,7 @@ SOFTWARE.
 
 ---
 
-## semver 6.3.1
+## semver 6.3.2
 
 Licence: ISC
 
