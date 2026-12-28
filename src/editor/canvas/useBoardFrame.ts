@@ -130,8 +130,10 @@ export function useReadingDistance(container: RefObject<HTMLDivElement | null>, 
       element.dataset.distance = said['data-distance'];
       element.dataset.labels = said['data-labels'];
       element.toggleAttribute('data-overview', said['data-overview']);
+      element.toggleAttribute('data-names', said['data-names']);
       element.toggleAttribute('data-close', said['data-close']);
       element.style.setProperty('--canvas-zoom', said.style['--canvas-zoom']);
+      element.style.setProperty('--word-zoom', said.style['--word-zoom']);
       element.style.setProperty('--region-zoom', said.style['--region-zoom']);
     };
     apply(flow.getState().transform[2]);
@@ -147,24 +149,23 @@ export function atFullSize(element: Element | null | undefined): () => void {
   const canvas = element?.closest<HTMLElement>('[data-distance]');
   if (!canvas) return () => undefined;
   const { distance, labels } = canvas.dataset;
-  const overview = canvas.hasAttribute('data-overview');
-  const close = canvas.hasAttribute('data-close');
+  const looks = ['data-overview', 'data-names', 'data-close'].filter((look) => canvas.hasAttribute(look));
   const zoom = canvas.style.getPropertyValue('--canvas-zoom');
   const region = canvas.style.getPropertyValue('--region-zoom');
   canvas.dataset.capturing = 'true';
   canvas.dataset.distance = 'middle';
   canvas.dataset.labels = 'words';
-  canvas.removeAttribute('data-overview');
-  canvas.removeAttribute('data-close');
+  for (const look of looks) canvas.removeAttribute(look);
   canvas.style.setProperty('--canvas-zoom', '1');
+  canvas.style.setProperty('--word-zoom', '1');
   canvas.style.setProperty('--region-zoom', '1');
   return () => {
     delete canvas.dataset.capturing;
     if (distance) canvas.dataset.distance = distance;
     if (labels) canvas.dataset.labels = labels;
-    canvas.toggleAttribute('data-overview', overview);
-    canvas.toggleAttribute('data-close', close);
+    for (const look of looks) canvas.toggleAttribute(look, true);
     canvas.style.setProperty('--canvas-zoom', zoom);
+    canvas.style.setProperty('--word-zoom', zoom);
     canvas.style.setProperty('--region-zoom', region);
   };
 }

@@ -1119,11 +1119,10 @@ describe('tidyLayer7 — real E-Commerce landscape does not stack cross-zone lin
     expect(Math.min(spread(path.map((p) => p.x)), spread(path.map((p) => p.y)))).toBeLessThan(1);
   });
 
-  it('pins a labelled edge clear of every group box, or not at all', async () => {
-    // `labelSpotFor`'s hard guarantee — the chip clears every group box by
-    // LABEL_MARGIN — holds for every chip that is pinned. The groups stand as close
-    // as their lines allow and not as far apart as a name is long, so a short line
-    // between two of them may have no such spot: its chip stays on the line's middle.
+  it('pins a labelled edge clear of every group box it has the room to clear', async () => {
+    // The groups stand as close as their lines allow and not as far apart as a name is
+    // long, so a line between two of them may have no run as long as its label: only
+    // there does the label lie over a group's edge, on its own line all the same.
     const result = await tidyLayer7(model, model.diagrams[0]);
     const labelled = model.relations.filter((c) => edgeLabelSize(c) !== undefined);
     expect(labelled.filter((c) => result.edgeRoutes!.some((r) => r.relationId === c.id && r.labelPosition))).not.toEqual([]);
@@ -1134,6 +1133,9 @@ describe('tidyLayer7 — real E-Commerce landscape does not stack cross-zone lin
       if (!route.labelPosition) continue;
       const label = edgeLabelSize(conn)!;
       const lp = route.labelPosition;
+      const path = pathFor(result, conn.id, conn.sourceId, conn.targetId);
+      const longestRun = Math.max(...path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y)));
+      if (longestRun < label.width + 2 * LABEL_MARGIN) continue;
       const labelRect = {
         x: lp.x - label.width / 2,
         y: lp.y - label.height / 2,

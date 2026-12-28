@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useNodes, ViewportPortal } from '../../flow';
-import { categoryBands, type CategoryBox } from '../../layout/categoryLayers';
+import { categoryBands, LAYER_NAME_ROOM, type CategoryBox } from '../../layout/categoryLayers';
 import type { ElementNodeData } from '../nodes/nodeData';
 
 /** A row per category behind the containers, measured off the live nodes as the deployment boxes are. */
@@ -32,7 +32,7 @@ export function CategoryBands() {
           data-testid="category-band"
           style={{ left: band.rect.x, top: band.rect.y, width: band.rect.width, height: band.rect.height }}
         >
-          <span className="lv-layer__name">{band.category}</span>
+          <span className="lv-layer__name" style={{ width: LAYER_NAME_ROOM - 28 }}>{band.category}</span>
         </div>
       ))}
     </ViewportPortal>

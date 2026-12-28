@@ -3,9 +3,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { containerBoxSize, placedNodes, rectsIntersect } from '../model/placement';
+import { diagramWithRoutes } from '../model/routes';
 import { laidOut } from '../model/testFixtures';
 import { DEFAULT_TIDY_OPTIONS, tidyContainer, tidyLayer7, type TidyOptions } from './tidy';
-import type { DesignModel, PlacedNode } from '../model/types';
+import type { DesignModel, EdgeRoute, PlacedNode } from '../model/types';
 
 /**
  * The four cells of box-position × member-layout (feedback item 2).
@@ -287,5 +288,29 @@ describe('Tidy — hybrid direction', () => {
     for (const placement of result.placements) {
       expect(placement.zone ?? 'landscape').toBe('landscape');
     }
+  });
+});
+
+describe('Tidy — the bends a person placed', () => {
+  const withRoute = (route: Record<string, unknown>): DesignModel => {
+    const model = landscape();
+    const [diagram] = model.diagrams;
+    return { ...model, diagrams: [diagramWithRoutes(diagram, [{ relationId: 'a1-b1', source: 'manual', ...route } as EdgeRoute])] };
+  };
+  const routed = async (route: Record<string, unknown>) => {
+    const model = withRoute(route);
+    const result = await tidyLayer7(model, model.diagrams[0], options({ pinAnchorPoints: true }));
+    return result.edgeRoutes?.find((one) => one.relationId === 'a1-b1');
+  };
+
+  it('stay on the board they were placed on', async () => {
+    const near = [{ x: 600, y: 420 }];
+    expect(await routed({ waypoints: near })).toMatchObject({ waypoints: near, source: 'manual' });
+  });
+
+  it('are left behind where the tidied board ends long before them, unless the line was pinned', async () => {
+    const far = [{ x: 9000, y: 420 }];
+    expect((await routed({ waypoints: far }))?.source).toBe('auto');
+    expect(await routed({ waypoints: far, pinned: true })).toMatchObject({ waypoints: far, source: 'manual' });
   });
 });

@@ -33,8 +33,6 @@ type SharedProps = Omit<
   | 'children'
 >;
 
-/** A label further than this from its line no longer says which line it is of. */
-const LABEL_MOVE_AT_MOST = 64;
 
 /**
  * Layer 7 landscape: resizable zone bands + explicit domain-group rects.
@@ -213,7 +211,7 @@ export function Layer7Canvas(
       resolvePaneClick={resolvePaneClick}
       emptyFrame={canvasRect(geometry)}
     >
-      <LabelSpread maxMove={LABEL_MOVE_AT_MOST} />
+      <LabelSpread />
       <ZoneLayer
         geometry={geometry}
         readOnly={props.readOnly}

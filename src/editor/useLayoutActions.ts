@@ -172,6 +172,9 @@ function tidyBoard(model: DesignModel, diagram: DesignDiagram, options: TidyOpti
     : tidyContainer(model, diagram, options);
 }
 
+/** How long the cards of a pass may take to reach the canvas before the board is framed as it stands. */
+const MOVED_WITHIN_FRAMES = 12;
+
 function useFrameBoard() {
   const { fitView, getNodes, setViewport } = useFlow();
   const flow = useFlowStoreApi();
@@ -179,20 +182,27 @@ function useFrameBoard() {
   /**
    * Frame the whole board once the pass's placements are on the canvas.
    *
-   * Two frames, not one: the step lands on the model, the model renders the
-   * editor, and only the board's effect after that render hands the canvas
-   * the moved nodes. Then from the nodes' positions and declared sizes, the
+   * The step lands on the model, the model renders the editor, and only the
+   * board's effect after that render hands the canvas the moved nodes: a frame
+   * too soon frames the board as it was. So it waits until the canvas holds
+   * other cards than now, and a few frames at most, since a pass over a board
+   * already tidy moves none. Then from the nodes' positions and declared sizes, the
    * way the board's own first framing works (`viewportOverNodes`), in the room
    * the dock and the key leave. `fitView` stays as the answer only where there
    * is no pane size to work from: the canvas keeps it until there is.
    */
   return useCallback(() => {
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    const before = flow.getState().nodes;
+    let frames = 0;
+    const frame = () => {
+      frames += 1;
+      if (frames < 2 || (flow.getState().nodes === before && frames < MOVED_WITHIN_FRAMES)) { requestAnimationFrame(frame); return; }
       const { width, height, domNode } = flow.getState();
       const viewport = viewportOverNodes(getNodes(), width, height, domNode ? canvasRooms(domNode) : undefined, domNode ? sheetOf(domNode) : undefined);
       if (viewport) void setViewport(viewport, { duration: 300 });
       else void fitView({ ...FIT_ALL, duration: 300 });
-    }));
+    };
+    requestAnimationFrame(frame);
   }, [flow, getNodes, setViewport, fitView]);
 }
 

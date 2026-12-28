@@ -13,7 +13,7 @@ export type CategoryMove = { readonly id: string; readonly x: number; readonly y
 export type CategoryBand = { readonly category: string; readonly rect: Rect };
 
 /** Room at the head of a row for the category's name. */
-export const LAYER_NAME_ROOM = 120;
+export const LAYER_NAME_ROOM = 168;
 /** The layer a category is in: `Intelligence · Record` is the block Record of the layer Intelligence. */
 export function layerOf(category: string): string {
   return category.split(' · ')[0].trim();

@@ -257,7 +257,9 @@
 
 /* A row per category, under the containers. */
 .lv-layer { position: absolute; z-index: -5; box-sizing: border-box; border: calc(1px / var(--canvas-zoom, 1)) solid var(--line); border-radius: var(--r-2); background: var(--surface); pointer-events: none; }
-.lv-layer__name { position: absolute; top: 50%; left: calc(var(--s-2) / var(--canvas-zoom, 1)); color: var(--ink-2); font-size: calc(var(--canvas-t-xs) / var(--canvas-zoom, 1)); font-weight: var(--fw-strong); transform: translateY(-50%); }
+.lv-layer__name { position: absolute; top: 50%; left: 8px; color: var(--ink-2); font-size: calc(var(--canvas-t-sm) / var(--canvas-zoom, 1)); font-weight: var(--fw-strong); line-height: var(--lh-tight); transform: translateY(-50%); }
+/* It has the room its layer leaves before the first card: its words shrink with the cards' until those are gone, and then stand over them. */
+.lv-board:not([data-overview]) .lv-layer { --canvas-zoom: var(--word-zoom, 1); }
 
 .lv-crossing { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2); border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface-raised); box-shadow: var(--shadow); color: var(--ink-2); font-size: var(--canvas-t-sm); }
 /* Two notices at once stand one under the other. */
@@ -438,6 +440,22 @@
 
 /* Far off a small logo gives way to the name; a large one is what the tile leads with. */
 [data-distance='far'] .lv-tile__icon:not([data-large]) { display: none; }
+
+/*
+ * Under 55% there is room on a card for its name: three lines of it, and what a reader must
+ * not miss — a warning, a colour's number, a phase that is not simply planned, which the
+ * card's own dashed edge says. A line's number comes up under the pointer.
+ */
+.lv-board[data-names][data-distance='far'] .lv-tile .kit-card__sub,
+.lv-board[data-names][data-distance='far'] .lv-tile__under,
+.lv-board[data-names][data-distance='far'] .lv-life[data-phase='planned'],
+.lv-board[data-names][data-distance='far'] .lv-tile__doc,
+.lv-board[data-names][data-distance='far'] .lv-edge-chip:not([data-up]) { display: none; }
+.lv-board[data-names][data-distance='far'] .lv-tile .kit-card__name { -webkit-line-clamp: 3; }
+.lv-board[data-names][data-distance='far'] .lv-tile { padding-block: calc(2px / var(--canvas-zoom, 1)); }
+.lv-board[data-names][data-distance='far'] .lv-tile:is([data-context], .lv-tile--low:not([data-context]):not(.lv-board[data-kind='container'] *)) .kit-card__name { -webkit-line-clamp: 2; }
+.lv-board[data-names][data-distance='far'][data-kind='container'] .lv-tile { justify-content: center; }
+.lv-board[data-names][data-distance='far'][data-kind='container'] .lv-tile .kit-card__head { flex: 0 1 auto; }
 
 /* Board settings */
 .lv-settings__cards, .lv-settings__export { display: grid; gap: var(--s-3); padding-block-start: var(--s-3); }

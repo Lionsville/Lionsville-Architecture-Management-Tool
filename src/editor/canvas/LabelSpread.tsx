@@ -3,23 +3,19 @@
 
 import { useEffect } from 'react';
 import { useFlowStore, useFlowStoreApi } from '../../flow';
-import { slideAlong, spreadLabels } from '../../widgets/kit/labelSpread';
+import { standOnLines } from '../../widgets/kit/labelSpread';
 import { useRouteEditing } from './RouteEditingContext';
 
 /** After the zoom has settled, not at each step of it. */
 const SETTLE_MS = 80;
 
 /**
- * Keeps the labels on a canvas clear of each other and of its cards: measured, because how much a
- * label takes depends on its words, the language and the zoom, and written straight
- * on the label, so that moving them renders no line. A label a person placed is one
- * like any other: it moves off another only as far as it must.
+ * Keeps the labels on a canvas clear of each other and of its cards, each on its own line:
+ * measured, because how much a label takes depends on its words, the language and the
+ * zoom, and written straight on the label, so that moving them renders no line. A label a
+ * person placed is one like any other: it moves off another only as far as it must.
  */
-export function LabelSpread({ maxMove, alongLine = false }: {
-  /** On screen: how far from its line a label may go. */ maxMove?: number
-  /** A label that covers a box first slides along its own line to where it is clear, and only then spreads. */
-  alongLine?: boolean
-} = {}) {
+export function LabelSpread() {
   const flow = useFlowStoreApi();
   const edges = useFlowStore((state) => state.edges);
   // Turning the labels on adds them all with no line changing.
@@ -46,12 +42,9 @@ export function LabelSpread({ maxMove, alongLine = false }: {
         const box = pill.getBoundingClientRect();
         return { id: `pill${index}`, x: box.x, y: box.y, width: box.width, height: box.height };
       });
-      const slid = labels.map((label, index) => (alongLine ? slideAlong(unmoved[index], lineOf(root, label), cards) : undefined));
-      const boxes = unmoved.map((box, index) => ({ ...box, x: box.x + (slid[index]?.dx ?? 0), y: box.y + (slid[index]?.dy ?? 0) }));
-      const moved = spreadLabels(boxes, [...cards, ...pills], maxMove);
+      const moved = standOnLines(unmoved, (id) => lineOf(root, labels[Number(id)]), [...cards, ...pills]);
       labels.forEach((label, index) => {
-        const x = slid[index]?.dx ?? 0;
-        const y = (slid[index]?.dy ?? 0) + (moved.get(String(index)) ?? 0);
+        const { dx: x, dy: y } = moved.get(String(index)) ?? { dx: 0, dy: 0 };
         if (x === 0) label.style.removeProperty('--lv-nudge-x');
         else label.style.setProperty('--lv-nudge-x', `${x / zoom}px`);
         if (y === 0) label.style.removeProperty('--lv-nudge-y');
@@ -76,7 +69,7 @@ export function LabelSpread({ maxMove, alongLine = false }: {
     });
     if (root) watch?.observe(root, { childList: true, subtree: true });
     return () => { clearTimeout(timer); unsubscribe(); watch?.disconnect(); };
-  }, [flow, edges, showLabels, maxMove, alongLine]);
+  }, [flow, edges, showLabels]);
   return null;
 }
 

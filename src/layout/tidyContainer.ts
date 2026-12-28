@@ -34,6 +34,9 @@ export interface ContainerTask {
 
 export function layOutContainers(task: ContainerTask): PlacedNode[] {
   const { diagram, model, contentsWhole } = task;
+  // Mixed is groups across and what is in them down, and an application's inside has no
+  // groups to set side by side: it reads as it does when nobody has said (`auto`).
+  const options: ArrangeOptions = task.options.within ? { direction: 'either', gap: task.options.gap } : task.options;
   const elements = new Map(model.elements.map((element) => [element.id, element]));
   const placed = placedNodes(diagram);
   const boundary = placed.find((placement) => placement.id === diagram.applicationElementId);
@@ -56,15 +59,15 @@ export function layOutContainers(task: ContainerTask): PlacedNode[] {
   if (!boundary) boxes.push(...contents.map(({ element, placement }) => drawnBox(element, placement)));
   else if (contentsWhole) boxes.push({ id: boundary.id, ...placementSize('application', boundary) });
   else {
-    const held = contentsOf(boundary.id, contents, task.options.direction !== 'across');
+    const held = contentsOf(boundary.id, contents, options.direction !== 'across');
     boxes.push(...held.boxes);
     clusters.push(...held.clusters);
     banded = held.banded;
   }
   const laid = arrange({ boxes, clusters, links: contentsWhole && boundary ? liftedTo(boundary.id, task.links, inside) : task.links }, {
-    ...task.options,
+    ...options,
     // Bands are rows, and the reading is from the people down, unless a person asked for another.
-    direction: banded && task.options.direction === 'either' ? 'down' : task.options.direction,
+    direction: banded && options.direction === 'either' ? 'down' : options.direction,
   });
 
   const rect = boundary && (laid.clusters.get(boundary.id) ?? { ...(laid.boxes.get(boundary.id) ?? boundary), ...placementSize('application', boundary) });

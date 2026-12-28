@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import type { DesignDiagram, DesignElement, DesignModel, DomainGroupRect, EdgeRoute, Layer7Zone, PlacedNode, ResizableZone } from '../model/types';
-import { containerBoxSize, domainGroupForPoint, domainGroupRectMap, memberOf, nodeGeometryOf, placedNodes, placementSize } from '../model/placement';
+import type { DesignDiagram, DesignElement, DesignModel, DomainGroupRect, EdgeRoute, Layer7Zone, PlacedNode, Point, ResizableZone } from '../model/types';
+import { containerBoxSize, domainGroupForPoint, domainGroupRectMap, memberOf, nodeGeometryOf, placedNodes, placementRect, placementSize, unionRects } from '../model/placement';
 import { nodeFigure } from '../model/kinds';
 import { RESIZABLE_ZONES } from '../model/zones';
-import { manualRouteIds } from '../model/routes';
+import { edgeRoutesOf, manualRouteIds } from '../model/routes';
 import type { ArrangeOptions } from './arrange';
 import { BAND_AXIS, bandNeeds, bandTargets, flowBand } from './bandFlow';
 import { categoryLayerMoves } from './categoryLayers';
@@ -153,6 +153,29 @@ export const DEFAULT_TIDY_OPTIONS: TidyOptions = {
  * connections" protect, pinned rows included, so a Tidy with the box ticked can
  * never disagree with them about whose line a route is.
  */
+/**
+ * Of the routes a person placed, those a Tidy of the whole board has left behind: with a
+ * bend out past everything on the board as it now stands. A board half as wide as it was
+ * has nothing where such a bend was put round it, and keeping it drew the line out into
+ * the open and back. Those are routed as any other; one that was pinned never is.
+ */
+function leftBehind(diagram: DesignDiagram, board: DesignDiagram, model: DesignModel): ReadonlySet<string> {
+  const kinds = new Map(model.elements.map((element) => [element.id, element]));
+  const all = unionRects(placedNodes(board).flatMap((placement) => {
+    const element = kinds.get(placement.id);
+    return element ? [placementRect(nodeFigure(element, placement.zone), placement)] : [];
+  }));
+  if (!all) return new Set();
+  const out = ({ x, y }: Point) => x < all.x - PAST_THE_BOARD || y < all.y - PAST_THE_BOARD
+    || x > all.x + all.width + PAST_THE_BOARD || y > all.y + all.height + PAST_THE_BOARD;
+  return new Set(edgeRoutesOf(diagram).filter((route) => !route.pinned && route.waypoints.some(out)).map((route) => route.relationId));
+}
+
+/** A line may run round the outside of a board this far off and still be on it. */
+const PAST_THE_BOARD = 120;
+
+const without = (ids: ReadonlySet<string>, gone: ReadonlySet<string>): ReadonlySet<string> => new Set([...ids].filter((id) => !gone.has(id)));
+
 export function preservedRouteIds(
   diagram: Pick<DesignDiagram, 'lines' | 'geometry'>,
   pinAnchorPoints: boolean,
@@ -308,7 +331,8 @@ export async function tidyLayer7(
   // argument says what to do with the router's output, the other which routes are
   // not the router's to produce.
   const routed = await routeOrDegrade(
-    model, boardWith(diagram, placements, landscape), 'clear', undefined, preservedRouteIds(diagram, options.pinAnchorPoints),
+    model, boardWith(diagram, placements, landscape), 'clear', undefined,
+    without(preservedRouteIds(diagram, options.pinAnchorPoints), leftBehind(diagram, boardWith(diagram, placements, landscape), model)),
   );
   return { placements, domainGroups: landscape.domainGroups, canvas: landscape.canvas, ...routed };
 }
@@ -398,7 +422,8 @@ export async function tidyContainer(
   // `'clear'` for the same reason as layer7: this pass moved the components, so a
   // stored route for an edge the router declined is stale geometry.
   const routed = await routeOrDegrade(
-    model, boardWith(diagram, placements), 'clear', undefined, preservedRouteIds(diagram, options.pinAnchorPoints),
+    model, boardWith(diagram, placements), 'clear', undefined,
+    without(preservedRouteIds(diagram, options.pinAnchorPoints), leftBehind(diagram, boardWith(diagram, placements), model)),
   );
   return { placements, ...routed };
 }

@@ -163,7 +163,7 @@ function cornerMarks(data: ElementNodeProps['data'], t: Translate): ReactNode[] 
     );
   }
   if (hasDocumentation(shownDescription(data))) {
-    marks.push(<Tooltip key="doc" title={t('node.hasDocumentation')}><span role="img" data-testid="doc-glyph"><DocGlyph /></span></Tooltip>);
+    marks.push(<Tooltip key="doc" title={t('node.hasDocumentation')}><span role="img" className="lv-tile__doc" data-testid="doc-glyph"><DocGlyph /></span></Tooltip>);
   }
   return marks;
 }
