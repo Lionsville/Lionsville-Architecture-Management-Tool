@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { describe, expect, it, vi } from 'vitest'
-import { standOnLines } from './labelSpread'
+import { standOnLines, stillCovering } from './labelSpread'
 import type { LabelBox } from './labelSpread'
 
 const box = (id: string, x: number, y: number, width = 40, height = 20): LabelBox => ({ id, x, y, width, height })
@@ -35,5 +35,19 @@ describe('labels on their lines', () => {
     expect(standOnLines([box('a', 0, 0), box('b', 4, 0)], () => short).size).toBe(0)
     expect(standOnLines([box('a', 100, 0)], () => short, [box('card', 90, 0, 60, 60)]).get('a')).toEqual({ dx: -100, dy: 0 })
     expect(standOnLines([box('a', 100, 0)], () => [{ x: 120, y: 10 }], [box('card', 90, 0, 60, 60)]).size).toBe(0)
+  })
+})
+
+describe('a label with no room', () => {
+  const label = { id: 'l', x: 90, y: 40, width: 100, height: 20 }
+  const cards = [{ id: 'a', x: 0, y: 0, width: 110, height: 100 }, { id: 'b', x: 150, y: 0, width: 110, height: 100 }]
+
+  it('is the one that lies on a card where it ends up', () => {
+    expect([...stillCovering([label], new Map(), cards)]).toEqual(['l'])
+    expect([...stillCovering([label], new Map([['l', { dx: 0, dy: 90 }]]), cards)]).toEqual([])
+  })
+
+  it('may touch a card by its margin', () => {
+    expect([...stillCovering([{ ...label, x: 106, width: 48 }], new Map(), cards)]).toEqual([])
   })
 })

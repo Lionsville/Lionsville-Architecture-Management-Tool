@@ -11,6 +11,7 @@
  * what each tool refuses before the reducer sees anything.
  */
 import { describe, expect, it } from 'vitest'
+import { zoneRect } from '../model/zones'
 import { laidOut } from '../model/testFixtures';
 import { DEFAULT_TRANSLATE } from '../i18n/strings'
 import type { Adr } from '../model/adr'
@@ -1314,5 +1315,23 @@ describe('the physical view (ADR-0013)', () => {
     // one; `platform.report` answers the question instead.
     expect(commandFor('diagram.create', { kind: 'technology', platformId: 'esb' }, view(withPlatforms)))
       .toMatchObject({ refusal: 'agent.badArguments' })
+  })
+})
+
+describe('a band an agent fills', () => {
+  it('grows for the card past its last place, which lands inside it', () => {
+    let model = fromArrays(host)
+    for (let at = 0; at < 12; at += 1) {
+      const out = commandFor('element.add', { name: `Partner ${at}`, kind: 'application', outside: true }, view(model))
+      expect(answerOf(out)).toMatchObject({ zone: 'externalSystems' })
+      model = roundTrip(model, out)
+    }
+    const board = model.diagrams['l7']
+    const band = zoneRect('externalSystems', board)
+    expect(band.width).toBeGreaterThan(250)
+    const at = board.order.members.map((id) => placedOn(board, id)!).filter((one) => one.zone === 'externalSystems')
+    for (const { x, y } of at) {
+      expect(x >= band.x && x + 180 <= band.x + band.width && y >= band.y && y + 96 <= band.y + band.height).toBe(true)
+    }
   })
 })

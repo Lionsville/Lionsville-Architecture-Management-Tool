@@ -3,7 +3,7 @@
 
 import { useEffect } from 'react';
 import { useFlowStore, useFlowStoreApi } from '../../flow';
-import { standOnLines } from '../../widgets/kit/labelSpread';
+import { standOnLines, stillCovering } from '../../widgets/kit/labelSpread';
 import { useRouteEditing } from './RouteEditingContext';
 
 /** After the zoom has settled, not at each step of it. */
@@ -13,7 +13,8 @@ const SETTLE_MS = 80;
  * Keeps the labels on a canvas clear of each other and of its cards, each on its own line:
  * measured, because how much a label takes depends on its words, the language and the
  * zoom, and written straight on the label, so that moving them renders no line. A label a
- * person placed is one like any other: it moves off another only as far as it must.
+ * person placed is one like any other: it moves off another only as far as it must. One
+ * with no room between two cards says its number, where it has one, until it is pointed at.
  */
 export function LabelSpread() {
   const flow = useFlowStoreApi();
@@ -27,6 +28,8 @@ export function LabelSpread() {
       if (!root) return;
       // One the distance hides has no box to keep clear.
       const labels = [...root.querySelectorAll<HTMLElement>('.lv-edge-chip')].filter((label) => label.getClientRects().length > 0);
+      // Measured in words, whichever way each is said now.
+      for (const label of labels) delete label.dataset.tight;
       const zoom = flow.getState().transform[2] || 1;
       const nudged = (label: HTMLElement, axis: 'x' | 'y') => Number.parseFloat(label.style.getPropertyValue(`--lv-nudge-${axis}`)) || 0;
       const unmoved = labels.map((label, index) => {
@@ -43,7 +46,9 @@ export function LabelSpread() {
         return { id: `pill${index}`, x: box.x, y: box.y, width: box.width, height: box.height };
       });
       const moved = standOnLines(unmoved, (id) => lineOf(root, labels[Number(id)]), [...cards, ...pills]);
+      const tight = stillCovering(unmoved, moved, cards);
       labels.forEach((label, index) => {
+        if (tight.has(String(index))) label.dataset.tight = '';
         const { dx: x, dy: y } = moved.get(String(index)) ?? { dx: 0, dy: 0 };
         if (x === 0) label.style.removeProperty('--lv-nudge-x');
         else label.style.setProperty('--lv-nudge-x', `${x / zoom}px`);

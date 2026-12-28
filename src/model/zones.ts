@@ -109,6 +109,22 @@ const ZONE_MAX_FRACTION: Record<ResizableZone, number> = {
   externalSystems: 0.34,
 };
 
+/** Which way a band's members run: the ones over and under the landscape in rows, the ones beside it in columns. */
+export const BAND_AXIS: Record<ResizableZone, 'row' | 'column'> = {
+  actors: 'row', management: 'row', inputChannels: 'column', externalSystems: 'column',
+};
+/** The most of its members a band stands in one row or column before it starts a next one. */
+export const MOST_IN_LINE = 8;
+/** What a band's members keep from its ends, from each other, and from its long edges. */
+export const BAND_INSET = 28;
+export const BAND_GAP = 22;
+export const BAND_EDGE = 12;
+
+/** How large the board has to be, across the band, for a band this deep: the size {@link zoneSizeLimits} lets it be. */
+export function boardForDepth(zone: ResizableZone, depth: number): number {
+  return Math.ceil(depth / ZONE_MAX_FRACTION[zone]);
+}
+
 export function zoneSizeLimits(
   zone: ResizableZone,
   geometry?: BoardGeometry,

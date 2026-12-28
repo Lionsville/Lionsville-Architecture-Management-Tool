@@ -8,7 +8,7 @@ export const SECTIONS: SectionTexts = {
     'A scope\'s home under Views here, or the board\'s tab in the second row',
     ['Open the scope\'s home.', 'Press the board under Views here, or its tab when a board is already up.'],
     'Open Application landscape in Acme Logistics to see where Dispatch sits among the Order to delivery applications.'],
-  'board.distances': ['Read the board at three distances', 'Far off a card shows its name and status dots, closer what it does, close up its description. Fit always shows the whole board; from very far off you read the names of its bands and groups.',
+  'board.distances': ['Read the board from far off and close up', 'Far off a card shows its name and status dots, closer what it is, from 110% a short description, and from 150% what is inside it. Fit always shows the whole board; from very far off you read the names of its bands and groups.',
     'The canvas; zoom with the dock, {key:Mod+Plus} and {key:Mod+-}, the wheel or a pinch',
     ['Zoom out to see the whole landscape by name.', 'Zoom in to read descriptions and line labels.'],
     'Zoom in on Billing to read that Tariff Engine replaces Rating (legacy).',

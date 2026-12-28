@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BoardGeometry } from '../model/zones';
 import { claimKey } from '../model/keys';
 import { placeOn, transaction } from '../model/commands';
-import { isLaidOutKind, memberOf, nodeGeometryOf, placedNode, seedPlacement, slotObstaclesOn } from '../model/placement';
+import { isLaidOutKind, memberOf, nodeGeometryOf, placedNode, slotObstaclesOn } from '../model/placement';
+import { drawOn } from '../model/bandRoom';
 import type { CanvasKind } from '../model/placement';
 import type { DesignConnection, DesignDiagram, DesignElement, DesignModel, DiagramGroup, PlacedNode, EdgeRoute, EdgeRouteSource, ElementId, ElementKind, Layer7Zone, NodeIconSize, NodeShapeVariant, Point, Rect, Relation, ResizableZone } from '../model/types';
 import type { SolutionDesignEditorProps } from './props';
@@ -726,10 +727,10 @@ export function useEditorState(props: SolutionDesignEditorProps): EditorState {
         // the rects that are really there, clear of the lines and the groups' edges.
         const elementsById = new Map(currentModel().elements.map((e) => [e.id, e]));
         const figureOf = (other: string, zone: Layer7Zone | undefined) => { const held = elementsById.get(other); return held ? nodeFigure(held, zone) : undefined; };
-        const placement = seedPlacement(seed, diagram, id, figureOf, slotObstaclesOn(diagram, currentModel().relations, figureOf, seed.clearOf));
+        const drawn = drawOn(seed, diagram, id, figureOf, slotObstaclesOn(diagram, currentModel().relations, figureOf, seed.clearOf));
         geometry(transaction([
           { type: 'element.create', element },
-          placeOn(diagram.id, [placement]),
+          drawn,
           ...(seed.connectFrom ? [{
             type: 'relation.create' as const,
             relation: { id: ids.connection(), type: 'flow' as const, sourceId: seed.connectFrom, targetId: id, isBidirectional: false },
@@ -1527,7 +1528,7 @@ export function useEditorState(props: SolutionDesignEditorProps): EditorState {
  * disagree about what a pass leaves behind.
  */
 export function tidyCommands(diagram: DesignDiagram, result: TidyResult): Command[] {
-  const { placements, domainGroups, canvas, partial } = result;
+  const { placements, domainGroups, canvas, zones, partial } = result;
   const commands: Command[] = [];
   if (placements.length > 0) {
     commands.push(placeOn(diagram.id, placements));
@@ -1561,6 +1562,7 @@ export function tidyCommands(diagram: DesignDiagram, result: TidyResult): Comman
       commands.push({ type: 'box.set', diagramId: diagram.id, boxes: domainGroups });
     }
     if (canvas) board.canvas = canvas;
+    if (zones) board.zones = zones;
   }
   if (Object.keys(board).length > 0) commands.push({ type: 'board.set', diagramId: diagram.id, patch: board });
   // U-edge-2: Tidy carries the router's orthogonal edge routes, so

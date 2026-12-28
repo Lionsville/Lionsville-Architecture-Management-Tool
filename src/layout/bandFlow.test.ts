@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { zoneRect } from '../model/zones';
 import type { DesignElement, PlacedNode, ResizableZone } from '../model/types';
-import { bandNeeds, flowBand, type BandMembers, type BandTarget } from './bandFlow';
+import { bandDepth, bandNeeds, flowBand, type BandMembers, type BandTarget } from './bandFlow';
 
 /** Chips of 160 × 56 in the management band, 180 × 96 in the external one. */
 function band(zone: ResizableZone, count: number): BandMembers {
@@ -59,5 +59,18 @@ describe('flowBand', () => {
     const members = band('management', 3);
     const placed = flowBand(members, board(1200), new Map(members.members.map(({ id }) => [id, { centre, crossCentre: 0 }])));
     expect(placed[1].x + 80).toBe(centre);
+  });
+});
+
+describe('a band with more members than one line takes', () => {
+  it('stands in as many lines as it needs, eight to a line, on a board wide enough for one', () => {
+    expect(rows(flowBand(band('management', 8), board(3000), NOBODY))).toBe(1);
+    expect(rows(flowBand(band('management', 9), board(3000), NOBODY))).toBe(2);
+  });
+
+  it('asks for the depth those lines take, and for none where one line does', () => {
+    expect(bandDepth(band('externalSystems', 8))).toBe(0);
+    expect(bandDepth(band('externalSystems', 9))).toBe(2 * 12 + 2 * 180 + 22);
+    expect(bandDepth(band('management', 17))).toBe(2 * 12 + 3 * 56 + 2 * 22);
   });
 });

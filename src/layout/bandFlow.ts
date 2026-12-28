@@ -7,19 +7,12 @@
  */
 import { nodeFigure } from '../model/kinds';
 import { placementSize } from '../model/placement';
-import { CANVAS_SIZE_LIMITS, zoneRect, zoneSizes, type BoardGeometry } from '../model/zones';
+import { depthForCount } from '../model/bandRoom';
+import { BAND_AXIS, BAND_EDGE, BAND_GAP, BAND_INSET, CANVAS_SIZE_LIMITS, MOST_IN_LINE, zoneRect, zoneSizes, type BoardGeometry } from '../model/zones';
 import type { DesignElement, DesignModel, ElementId, PlacedNode, ResizableZone } from '../model/types';
 
-const BAND_INSET = 28;
 /** What a band's own name takes at its start: along a row beside it, and over a column. Its members begin after it. */
 const NAME_ROOM = { row: 208, column: 44 } as const;
-const BAND_GAP = 22;
-/** What a member keeps from the long edges of its band, once there is more than one row in it. */
-const BAND_EDGE = 12;
-
-export const BAND_AXIS: Record<ResizableZone, 'row' | 'column'> = {
-  actors: 'row', management: 'row', inputChannels: 'column', externalSystems: 'column',
-};
 
 /**
  * Where one band member wants to sit, derived from the LANDSCAPE nodes it connects
@@ -131,13 +124,22 @@ export function bandNeeds(band: BandMembers, geometry: BoardGeometry | undefined
   const sizes = sizesOf(band);
   if (sizes.size === 0) return 0;
   const smallest = { ...(geometry ?? {}), canvas: { width: CANVAS_SIZE_LIMITS.minWidth, height: CANVAS_SIZE_LIMITS.minHeight } };
-  return lengthIn(linesIn(zoneSizes(smallest)[band.zone], sizes), sizes, BAND_AXIS[band.zone]);
+  return lengthIn(Math.max(linesIn(zoneSizes(smallest)[band.zone], sizes), leastLines(sizes.size)), sizes, BAND_AXIS[band.zone]);
+}
+
+/** How many rows this many are in at least: a row is not made longer than {@link MOST_IN_LINE}. */
+const leastLines = (count: number) => Math.ceil(count / MOST_IN_LINE);
+
+/** How deep this band has to be for the rows its members come to; nothing where one will do. */
+export function bandDepth(band: BandMembers): number {
+  const sizes = sizesOf(band);
+  return depthForCount(sizes.size, Math.max(0, ...[...sizes.values()].map((size) => size.deep)));
 }
 
 /**
  * Where a band's members stand on this board.
  *
- * One row while they fit in one: each on the middle of what it talks to in the
+ * One row while they fit in one and are not too many for it: each on the middle of what it talks to in the
  * landscape, pushed off its neighbours no further than it has to be. More rows
  * where they do not, on one set of columns, in the same order. A member that
  * talks to nothing there follows the ones that do, in the order they stood, so
@@ -153,7 +155,7 @@ export function flowBand(band: BandMembers, geometry: BoardGeometry | undefined,
   const sizeOf = (placement: PlacedNode) => sizes.get(placement.id) as Size;
   const ordered = inOrder(band, sizes, targets, depthAt + depth / 2);
   const most = linesIn(depth, sizes);
-  let lines = 1;
+  let lines = Math.min(most, leastLines(members.length));
   while (lines < most && lengthIn(lines, sizes, BAND_AXIS[zone]) > length) lines += 1;
 
   const slotLength = Math.max(...[...sizes.values()].map((size) => size.along));

@@ -42,47 +42,6 @@
 .lv-board[data-overview] .kit-zone__head { font-size: min(calc(var(--t-canvas-name) / var(--canvas-zoom, 1)), 110px); }
 .lv-board[data-overview] .kit-zone__name { text-shadow: 0 0 calc(3px / var(--region-zoom, 1)) var(--canvas-ground); }
 
-/*
- * From close by, a card with a view under it shows what is inside: blocks over its lower
- * part, in the board's own units, so they grow as one comes nearer. The view they are of
- * is offered beside them (DepthHint), and opens on a press.
- */
-.lv-tile__inside { display: none; }
-.lv-board[data-close] .lv-tile__inside {
-  position: absolute;
-  inset: auto 6px 6px;
-  height: 62%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  gap: 3px;
-  padding: 3px;
-  border-radius: var(--r-1);
-  background: var(--canvas-ground);
-  pointer-events: none;
-}
-.lv-board[data-close] .lv-tile__inside[data-many] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.lv-tile__block {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 0 2px;
-  border: .5px solid var(--c4-container-line);
-  border-radius: 1.5px;
-  background: var(--c4-container-fill);
-  color: var(--ink);
-  font-size: calc(var(--canvas-t-xs) / 2.4);
-  font-weight: var(--fw-strong);
-  line-height: 1.1;
-  text-align: center;
-}
-.lv-tile__block::before { content: attr(data-name); }
-.lv-tile__block[data-more] { border-style: dashed; color: var(--ink-2); }
-.lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__sub,
-.lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__about,
-.lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__marks { display: none; }
-
 /* A board read as a schematic stands where the canvas does, all of it. */
 .lv-board-schematic { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
 .lv-board-schematic > * { flex: 1; min-width: 0; }
@@ -90,17 +49,94 @@
 /* Say it once for a tile: fills its stored box and never spills out of it. */
 .lv-tile { width: 100%; height: 100%; overflow: hidden; }
 .lv-tile--outside { border-style: dashed; }
-/* Two lines and an ellipsis: three ran into the status row under a name of two lines and were cut through the middle. */
-.lv-tile .kit-card__sub {
+/*
+ * What a tile says stands from its top left down, on every kind and at every distance: the
+ * name, what it is, what it is for, what is inside it; and its marks along the foot. Each
+ * keeps to whole lines. What there is no room for goes, and never stands cut through.
+ */
+.lv-tile { justify-content: flex-start; text-align: start; }
+.lv-tile .kit-card__head { flex: none; }
+.lv-tile .kit-card__name { -webkit-line-clamp: 2; }
+.lv-tile .kit-card__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-distance='far'] .lv-tile .kit-card__sub { display: none; }
+.lv-tile .kit-card__marks { flex: none; margin-top: auto; }
+/* The room between the name and the marks: the description's, and what is inside. */
+.lv-tile .kit-card__body { display: none; }
+.lv-board[data-says] .lv-tile .kit-card__body,
+.lv-board:not([data-hide-descriptions]):not([data-distance='far']) .lv-tile .kit-card__body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px / var(--canvas-zoom, 1));
+  min-height: 0;
+}
+/* As many whole lines as there is room for, the last one ending in "…" where there is more. */
+.lv-tile__says {
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+  font-size: calc(var(--canvas-t-xs) / var(--canvas-zoom, 1));
+  line-height: 1.3;
+}
+.lv-tile__description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  color: var(--ink-2);
+}
+@container (height < 5lh) { .lv-tile__description { -webkit-line-clamp: 4; } }
+@container (height < 4lh) { .lv-tile__description { -webkit-line-clamp: 3; } }
+@container (height < 3lh) { .lv-tile__description { -webkit-line-clamp: 2; } }
+@container (height < 2lh) { .lv-tile__description { -webkit-line-clamp: 1; } }
+@container (height < 1lh) { .lv-tile__description { display: none; } }
+/* A low box has room for one thing under its name, and what it is for says more than whose it is. */
+.lv-tile--low:has(.lv-tile__says) .kit-card__about { display: none; }
+/*
+ * From 150% a card with a view under it shows what is in it, under its name and a line or
+ * two of what it is for. The view itself is offered beside it (DepthHint), on a press.
+ */
+.lv-tile__inside { display: none; }
+.lv-board[data-close] .lv-tile[data-inside] :is(.kit-card__sub, .kit-card__about, .kit-card__marks) { display: none; }
+.lv-board[data-close] .lv-tile[data-inside] .kit-card__name { -webkit-line-clamp: 1; }
+.lv-board[data-close] .lv-tile[data-inside] .lv-tile__says { flex: none; container-type: normal; }
+.lv-board[data-close] .lv-tile[data-inside] .lv-tile__description { -webkit-line-clamp: 2; }
+.lv-board[data-close] .lv-tile__inside {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: calc(4px / var(--canvas-zoom, 1));
+  pointer-events: none;
+}
+.lv-board[data-close] .lv-tile__inside[data-many] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lv-tile__block {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 calc(3px / var(--canvas-zoom, 1));
+  border: calc(1px / var(--canvas-zoom, 1)) solid var(--c4-container-line);
+  border-radius: calc(3px / var(--canvas-zoom, 1));
+  background: var(--c4-container-fill);
+  color: var(--ink);
+  font-size: calc(var(--canvas-t-near) / var(--canvas-zoom, 1));
+  font-weight: var(--fw-strong);
+  line-height: 1.15;
+  text-align: center;
+}
+.lv-tile__block::before {
+  content: attr(data-name);
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-[data-distance='far'] .lv-tile .kit-card__sub { display: none; }
-.lv-tile .kit-card__head { flex: 1 1 auto; min-height: 0; overflow: hidden; }
-.lv-tile .kit-card__marks { flex: none; }
-.lv-board[data-hide-descriptions] .lv-tile__description { display: none; }
+/* Two lines of a name, or one: never one and a half. */
+@container (height < 2lh) { .lv-tile__block::before { -webkit-line-clamp: 1; } }
+.lv-tile__block[data-more] { border-style: dashed; color: var(--ink-2); }
 .lv-board[data-hide-status] .lv-statuses { display: none; }
 /*
  * A colour lens says its own key, and the status key gives way to it: the status dots
@@ -132,43 +168,18 @@
 }
 .lv-tile .kit-card__name { padding-right: calc(var(--lv-corner, 0) * 18px / var(--canvas-zoom, 1)); }
 /*
- * A band's low tile on a landscape says its name on two lines, as an application's
- * card does, and nothing else: set close and centred so two lines fit its box down to the floor
- * (56 px at 60% leaves 33 on screen). It once kept one line far off, and cut a
- * short name such as a role's to its first word.
+ * A band's low tile has room for its name alone, on two close lines, and says it in the
+ * middle of its height; with room for what it is for as well, both stand from the top.
  */
-.lv-board:not([data-kind='container']) .lv-tile--low { padding-block: calc(1px / var(--canvas-zoom, 1)); }
+.lv-board:not([data-kind='container']) .lv-tile--low { padding-block: calc(2px / var(--canvas-zoom, 1)); }
+.lv-board:not([data-kind='container']):not([data-says]) .lv-tile--low { justify-content: center; }
 .lv-board:not([data-kind='container']) .lv-tile--low .kit-card__head { align-items: center; }
-.lv-board:not([data-kind='container']) .lv-tile--low .kit-card__name { -webkit-line-clamp: 2; line-height: var(--lh-close); }
-/*
- * An application's card with no description to say keeps the height its layout gave it, and
- * its name and its marks stand together in the middle of it, the space shared above and below:
- * with the name at the top and the marks at the foot, a third of the card was an empty hole
- * between them at 100% and nearer. `safe` keeps the name in view where a card is too short.
- */
-.lv-board:not([data-kind='container']):not([data-distance='far']) .lv-tile:not(.lv-tile--low):is(.lv-board[data-hide-descriptions] *, :not(:has(.lv-tile__description))) {
-  justify-content: safe center;
-  gap: calc(var(--s-2) / var(--canvas-zoom, 1));
-}
-.lv-board:not([data-kind='container']):not([data-distance='far']) .lv-tile:not(.lv-tile--low):is(.lv-board[data-hide-descriptions] *, :not(:has(.lv-tile__description))) .kit-card__head { flex: 0 1 auto; }
+.lv-board:not([data-kind='container']) .lv-tile--low .kit-card__name { line-height: var(--lh-close); }
+.lv-board:not([data-kind='container'])[data-says] .lv-tile--low { padding-block: calc(5px / var(--canvas-zoom, 1)); }
 
 /* A container diagram: boxes say what they are from 70%, where the line for it fits under a name of two; further off the key does. The context recedes. */
-.lv-board[data-kind='container'] .lv-tile { text-align: center; }
 .lv-board[data-kind='container'] .lv-tile:not([data-context]) { background: var(--c4-container-fill); border-color: var(--c4-container-line); }
 .lv-board[data-kind='container'] .lv-tile[data-context] { background: var(--c4-context-fill); border-color: var(--line-strong); border-style: dashed; }
-.lv-board[data-kind='container'] .lv-tile .kit-card__head { justify-content: center; }
-.lv-board[data-kind='container'] .lv-tile .kit-card__name { padding-right: 0; -webkit-line-clamp: 2; }
-/*
- * A box's name is centred and as wide as the box, so a corner mark (a stand-in's ⚠, a
- * document) sits on the box's top edge, clear of it: inside the corner it lay over a
- * centred name such as a role's, and narrowing the name instead broke its word in two.
- */
-.lv-board[data-kind='container'] .lv-tile__corner {
-  top: calc(-1 * var(--s-2) / var(--canvas-zoom, 1));
-  padding-inline: 2px;
-  border-radius: var(--r-2);
-  background: var(--canvas-ground);
-}
 /* The cylinder: a lid on the box and a curve at its foot, in the box's own edge. */
 .lv-tile[data-store] {
   --lv-lid: calc(9px / var(--canvas-zoom, 1));
@@ -455,8 +466,6 @@
 .lv-board[data-names][data-distance='far'] .lv-tile .kit-card__name { -webkit-line-clamp: 3; }
 .lv-board[data-names][data-distance='far'] .lv-tile { padding-block: calc(2px / var(--canvas-zoom, 1)); }
 .lv-board[data-names][data-distance='far'] .lv-tile:is([data-context], .lv-tile--low:not(.lv-board[data-kind='container'] *)) .kit-card__name { -webkit-line-clamp: 2; font-size: calc(var(--canvas-t-label) / var(--canvas-zoom, 1)); }
-.lv-board[data-names][data-distance='far'][data-kind='container'] .lv-tile { justify-content: center; }
-.lv-board[data-names][data-distance='far'][data-kind='container'] .lv-tile .kit-card__head { flex: 0 1 auto; }
 
 /* Board settings */
 .lv-settings__cards, .lv-settings__export { display: grid; gap: var(--s-3); padding-block-start: var(--s-3); }

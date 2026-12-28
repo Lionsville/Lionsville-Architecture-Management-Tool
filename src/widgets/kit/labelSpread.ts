@@ -47,3 +47,18 @@ export function standOnLines(
   }
   return moved
 }
+
+/** How far a label may lie on a box before it covers what the box says: its own margin. */
+const ON_A_BOX = 6
+
+/** The labels that lie on a box even where they were moved to: there is no room for them between two that stand close. */
+export function stillCovering(
+  labels: readonly LabelBox[], moved: ReadonlyMap<string, { dx: number; dy: number }>, boxes: readonly LabelBox[],
+): ReadonlySet<string> {
+  return new Set(labels.filter((label) => {
+    const { dx, dy } = moved.get(label.id) ?? { dx: 0, dy: 0 }
+    const [x, y] = [label.x + dx, label.y + dy]
+    return boxes.some((box) => Math.min(x + label.width, box.x + box.width) - Math.max(x, box.x) > ON_A_BOX
+      && Math.min(y + label.height, box.y + box.height) - Math.max(y, box.y) > ON_A_BOX)
+  }).map((label) => label.id))
+}

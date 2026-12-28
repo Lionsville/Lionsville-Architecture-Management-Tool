@@ -304,7 +304,8 @@ describe('Tidy — the bends a person placed', () => {
   };
 
   it('stay on the board they were placed on', async () => {
-    const near = [{ x: 600, y: 420 }];
+    // Out between the two, square to neither: a slant somebody drew is theirs.
+    const near = [{ x: 600, y: 440 }];
     expect(await routed({ waypoints: near })).toMatchObject({ waypoints: near, source: 'manual' });
   });
 
@@ -312,5 +313,12 @@ describe('Tidy — the bends a person placed', () => {
     const far = [{ x: 9000, y: 420 }];
     expect((await routed({ waypoints: far }))?.source).toBe('auto');
     expect(await routed({ waypoints: far, pinned: true })).toMatchObject({ waypoints: far, source: 'manual' });
+  });
+
+  it('are left behind where the card they led square into has moved from in front of them', async () => {
+    // Under a1 and level with b1 as they stood; neither once the groups are packed.
+    const corner = [{ x: 245, y: 800 }, { x: 990, y: 800 }];
+    expect((await routed({ waypoints: corner }))?.source).toBe('auto');
+    expect(await routed({ waypoints: corner, pinned: true })).toMatchObject({ waypoints: corner, source: 'manual' });
   });
 });

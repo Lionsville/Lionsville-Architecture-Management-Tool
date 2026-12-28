@@ -751,7 +751,7 @@ export function slotObstaclesOn(
  * otherwise a count — a group's edge it crosses weighs more than any line,
  * then each line that runs through it. Zero is a place clear of everything.
  */
-function costOf(candidate: Rect, occupied: readonly Rect[], avoid: SlotObstacles | undefined): number {
+export function costOf(candidate: Rect, occupied: readonly Rect[], avoid: SlotObstacles | undefined): number {
   if (occupied.some((rect) => rectsIntersect(candidate, rect))) return Number.POSITIVE_INFINITY
   if (!avoid) return 0
   const wide: Rect = {

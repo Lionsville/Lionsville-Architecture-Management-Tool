@@ -14,6 +14,11 @@ The board, its layout and its lines no longer run on third-party libraries.
 - **Cleaner lines.** Lines go round boxes, keep to lanes of their own, and hop over each
   other in a half arc where they cross. A label never leaves its line. They follow a card you
   move; switch that off per board under *Arrange*, *Route after every move*.
+- **Cards that say more as you come closer.** Names stand at the top. From 110% a short
+  description comes under them, and from 150% the containers inside, with the name and two
+  lines of description kept above.
+- **Bands that make room.** Add a ninth person, channel, external system or management tool,
+  and its band starts a second row or column and grows. Everything beside it moves over.
 - **A map that works.** It always shows the whole board, and your window as a frame on it
   to drag.
 - **Schematic.** Any board can be read as a schematic: layers, blocks and the main flows

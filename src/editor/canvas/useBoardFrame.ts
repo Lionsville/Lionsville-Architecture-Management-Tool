@@ -131,6 +131,7 @@ export function useReadingDistance(container: RefObject<HTMLDivElement | null>, 
       element.dataset.labels = said['data-labels'];
       element.toggleAttribute('data-overview', said['data-overview']);
       element.toggleAttribute('data-names', said['data-names']);
+      element.toggleAttribute('data-says', said['data-says']);
       element.toggleAttribute('data-close', said['data-close']);
       element.style.setProperty('--canvas-zoom', said.style['--canvas-zoom']);
       element.style.setProperty('--region-zoom', said.style['--region-zoom']);
@@ -148,7 +149,7 @@ export function atFullSize(element: Element | null | undefined): () => void {
   const canvas = element?.closest<HTMLElement>('[data-distance]');
   if (!canvas) return () => undefined;
   const { distance, labels } = canvas.dataset;
-  const looks = ['data-overview', 'data-names', 'data-close'].filter((look) => canvas.hasAttribute(look));
+  const looks = ['data-overview', 'data-names', 'data-says', 'data-close'].filter((look) => canvas.hasAttribute(look));
   const zoom = canvas.style.getPropertyValue('--canvas-zoom');
   const region = canvas.style.getPropertyValue('--region-zoom');
   canvas.dataset.capturing = 'true';

@@ -8,7 +8,7 @@ export const SECTIONS: SectionTexts = {
     'Die Startseite eines Bereichs unter Ansichten hier oder der Reiter des Boards in der zweiten Zeile',
     ['Öffnen Sie die Startseite des Bereichs.', 'Klicken Sie auf das Board unter Ansichten hier oder seinen Reiter, wenn schon ein Board offen ist.'],
     'Öffnen Sie Application landscape in Acme Logistics, um zu sehen, wo Dispatch zwischen den Anwendungen von Order to delivery steht.'],
-  'board.distances': ['Das Board aus drei Entfernungen lesen', 'Aus der Ferne zeigt eine Karte ihren Namen und Statuspunkte, näher, was sie tut, ganz nah ihre Beschreibung. Einpassen zeigt immer das ganze Board; aus sehr weiter Ferne lesen Sie die Namen seiner Bänder und Gruppen.',
+  'board.distances': ['Das Board aus der Ferne und aus der Nähe lesen', 'Aus der Ferne zeigt eine Karte ihren Namen und Statuspunkte, näher, was sie ist, ab 110 % eine kurze Beschreibung und ab 150 %, was in ihr steckt. Einpassen zeigt immer das ganze Board; aus sehr weiter Ferne lesen Sie die Namen seiner Bänder und Gruppen.',
     'Die Zeichenfläche; zoomen mit dem Dock, {key:Mod+Plus} und {key:Mod+-}, dem Rad oder einer Zwei-Finger-Geste',
     ['Zoomen Sie heraus, um die ganze Landschaft nach Namen zu sehen.', 'Zoomen Sie hinein, um Beschreibungen und Linienbeschriftungen zu lesen.'],
     'Zoomen Sie auf Billing, um zu lesen, dass Tariff Engine Rating (legacy) ersetzt.',

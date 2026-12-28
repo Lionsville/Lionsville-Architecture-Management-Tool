@@ -7,10 +7,9 @@
  */
 import { nodeFigure } from '../model/kinds';
 import { domainGroupRectMap, placementSize } from '../model/placement';
-import { RESIZABLE_ZONES, zoneRect } from '../model/zones';
+import { BAND_AXIS, RESIZABLE_ZONES, zoneRect } from '../model/zones';
 import type { DesignElement, DomainGroupRect, ElementId, PlacedNode, Rect, ResizableZone } from '../model/types';
 import { arrange, type ArrangeAnchor, type ArrangeInput, type ArrangeLink, type ArrangeOptions, type Arrangement } from './arrange';
-import { BAND_AXIS } from './bandFlow';
 import { settleBoard, type BoardLayout } from './settleBoard';
 
 /**
@@ -32,6 +31,8 @@ export interface LandscapeTask {
   bands: ReadonlyMap<ElementId, ResizableZone>;
   /** The least the board may be for its bands to hold their members. */
   bandsNeed: { width: number; height: number };
+  /** The least the board may be for its bands to be as deep as their rows are. */
+  leastBoard: { width: number; height: number };
   options: ArrangeOptions;
 }
 
@@ -215,8 +216,8 @@ function insetsOf(task: LandscapeTask): Record<ResizableZone, number> {
 function boardFor(laid: Arrangement, task: LandscapeTask, path: string): { canvas: LandscapeResult['canvas']; offset: { x: number; y: number } } {
   const inset = insetsOf(task);
   const { canvas } = settleBoard((sizes) => ({
-    width: Math.max(task.bandsNeed.width, laid.width + inset.inputChannels + inset.externalSystems + sizes.inputChannels + sizes.externalSystems),
-    height: Math.max(task.bandsNeed.height + sizes.actors + sizes.management, laid.height + inset.actors + inset.management + sizes.actors + sizes.management),
+    width: Math.max(task.leastBoard.width, task.bandsNeed.width, laid.width + inset.inputChannels + inset.externalSystems + sizes.inputChannels + sizes.externalSystems),
+    height: Math.max(task.leastBoard.height, task.bandsNeed.height + sizes.actors + sizes.management, laid.height + inset.actors + inset.management + sizes.actors + sizes.management),
   }), task.geometry, path);
   const zone = zoneRect('landscape', { ...(task.geometry ?? {}), canvas });
   const within = (from: number, room: number, length: number, before: number, after: number) =>
@@ -235,7 +236,7 @@ function boardRound(placements: readonly PlacedNode[], groups: readonly DomainGr
   const inset = insetsOf(task);
   const all = boundsOf([...groups, ...placements.map((placement) => ({ x: placement.x, y: placement.y, ...boxOf(task, placement) }))]);
   return settleBoard((sizes) => ({
-    width: Math.max(task.bandsNeed.width, all ? all.x + all.width + sizes.externalSystems + inset.externalSystems : 0),
-    height: Math.max(task.bandsNeed.height + sizes.actors + sizes.management, all ? all.y + all.height + sizes.management + inset.management : 0),
+    width: Math.max(task.leastBoard.width, task.bandsNeed.width, all ? all.x + all.width + sizes.externalSystems + inset.externalSystems : 0),
+    height: Math.max(task.leastBoard.height, task.bandsNeed.height + sizes.actors + sizes.management, all ? all.y + all.height + sizes.management + inset.management : 0),
   }), task.geometry, path).canvas;
 }

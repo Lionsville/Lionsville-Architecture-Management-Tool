@@ -8,7 +8,7 @@ export const SECTIONS: SectionTexts = {
     'De startpagina van een scope onder Weergaven hier, of het tabblad van het bord in de tweede rij',
     ['Open de startpagina van de scope.', 'Klik op het bord onder Weergaven hier, of op het tabblad als er al een bord open is.'],
     'Open Application landscape in Acme Logistics om te zien waar Dispatch staat tussen de applicaties van Order to delivery.'],
-  'board.distances': ['Het bord op drie afstanden lezen', 'Van ver toont een kaart haar naam en statusstippen, dichterbij wat ze doet, van dichtbij haar beschrijving. Passend toont altijd het hele bord; van heel ver lees je de namen van de banden en groepen.',
+  'board.distances': ['Het bord van ver en van dichtbij lezen', 'Van ver toont een kaart haar naam en statusstippen, dichterbij wat ze is, vanaf 110% een korte beschrijving en vanaf 150% wat erin zit. Passend toont altijd het hele bord; van heel ver lees je de namen van de banden en groepen.',
     'Het canvas; zoom met het dok, {key:Mod+Plus} en {key:Mod+-}, het wieltje of knijpen',
     ['Zoom uit om het hele landschap op naam te zien.', 'Zoom in om beschrijvingen en lijnlabels te lezen.'],
     'Zoom in op Billing om te lezen dat Tariff Engine Rating (legacy) vervangt.',

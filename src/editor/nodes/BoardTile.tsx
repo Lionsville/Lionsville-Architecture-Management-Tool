@@ -18,8 +18,8 @@ import { shownDescription, type ElementNodeProps } from './nodeData';
 
 /**
  * Every kind on a board, drawn as one thing: the kit's Card, which says more as the
- * reader comes closer. Far off a name and its marks; from 70% what it does; from 120%
- * what it is made by. A neutral fill and edge, with colour only for status and the one
+ * reader comes closer, from its top left down. Far off a name; from 70% what it is; from
+ * 110% what it is for, in a few lines; from 150% what is inside it, under a line or two of that. A neutral fill and edge, with colour only for status and the one
  * lens that is up. What a person set by hand as its accent stays, as the thin rail.
  *
  * A kind differs by what it adds, not by what it looks like: its band says what it is.
@@ -49,6 +49,7 @@ export function BoardTile({ data, selected, shape, outside, sub, about, statuses
   const corner = cornerMarks(overlay ? data : { ...data, overlay: undefined }, t);
   const marks = tileMarks(data, phase, statuses === true, t);
   const type = sub ?? contextTile(data, t);
+  const inside = data.hasContainerDiagram && data.inside ? data.inside.split('\n') : undefined;
   const lens = overlay
     ? { '--lv-lens-wash': overlay.tint, '--lv-lens-ink': overlay.ink, '--lv-lens-on': overlay.on } as React.CSSProperties
     : undefined;
@@ -73,17 +74,13 @@ export function BoardTile({ data, selected, shape, outside, sub, about, statuses
         planned={phase === 'planned' && data.showLifecycle}
         {...(overlay ? { rail: overlay.ink } : element.accentColor ? { rail: element.accentColor } : {})}
         lead={tileLead(element, figure, large)}
-        sub={type || description ? (
-          <>
-            {type}
-            {description && <span className="lv-tile__description">{type ? ' ' : ''}{description}</span>}
-          </>
-        ) : undefined}
+        sub={type || undefined}
         about={about || note ? <>{note?.from}{note && about ? ' · ' : ''}{about}</> : undefined}
+        body={bodyOf(description, inside)}
         marks={marks}
+        data-inside={inside ? true : undefined}
         {...c4Attributes(data, shape)}
       />
-      {data.hasContainerDiagram && data.inside && <Inside names={data.inside.split('\n')} />}
       {corner.length > 0 && <span className="lv-tile__corner" style={lens}>{corner}</span>}
     </NodeShell>
   );
@@ -168,8 +165,19 @@ function cornerMarks(data: ElementNodeProps['data'], t: Translate): ReactNode[] 
   return marks;
 }
 
+/** What stands between a card's name and its marks: what it is for, and what is inside it. The board's distance says which show. */
+function bodyOf(description: string | undefined, inside: readonly string[] | undefined) {
+  if (!description && !inside) return undefined;
+  return (
+    <>
+      {description && <span className="lv-tile__says"><span className="lv-tile__description">{description}</span></span>}
+      {inside && <Inside names={inside} />}
+    </>
+  );
+}
+
 /** As many names as a card holds legibly; the rest are a number. */
-const INSIDE_MOST = 15;
+const INSIDE_MOST = 9;
 
 /**
  * What is inside a card, as blocks on it: seen from close by, where the view of them is

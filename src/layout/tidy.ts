@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import type { DesignDiagram, DesignElement, DesignModel, DomainGroupRect, EdgeRoute, Layer7Zone, PlacedNode, Point, ResizableZone } from '../model/types';
+import type { DesignDiagram, DesignElement, DesignModel, DomainGroupRect, EdgeRoute, ElementId, Layer7Zone, PlacedNode, Point, Rect, ResizableZone } from '../model/types';
 import { containerBoxSize, domainGroupForPoint, domainGroupRectMap, memberOf, nodeGeometryOf, placedNodes, placementRect, placementSize, unionRects } from '../model/placement';
 import { nodeFigure } from '../model/kinds';
-import { RESIZABLE_ZONES } from '../model/zones';
+import { BAND_AXIS, boardForDepth, RESIZABLE_ZONES } from '../model/zones';
+import { bandBoardOf, growBands, type BandGrowth } from '../model/bandRoom';
 import { edgeRoutesOf, manualRouteIds } from '../model/routes';
 import type { ArrangeOptions } from './arrange';
-import { BAND_AXIS, bandNeeds, bandTargets, flowBand } from './bandFlow';
+import { bandDepth, bandNeeds, bandTargets, flowBand, type BandMembers } from './bandFlow';
 import { categoryLayerMoves } from './categoryLayers';
 import { drawnLinks } from './drawnLinks';
 import { LayoutRefused } from './layoutRefusal';
@@ -157,19 +158,34 @@ export const DEFAULT_TIDY_OPTIONS: TidyOptions = {
  * Of the routes a person placed, those a Tidy of the whole board has left behind: with a
  * bend out past everything on the board as it now stands. A board half as wide as it was
  * has nothing where such a bend was put round it, and keeping it drew the line out into
- * the open and back. Those are routed as any other; one that was pinned never is.
+ * the open and back. And with a bend that led square into a card which has moved from in
+ * front of it: kept, it drew the line askew into the card's corner. Those are routed as any
+ * other; one that was pinned never is.
  */
 function leftBehind(diagram: DesignDiagram, board: DesignDiagram, model: DesignModel): ReadonlySet<string> {
   const kinds = new Map(model.elements.map((element) => [element.id, element]));
-  const all = unionRects(placedNodes(board).flatMap((placement) => {
+  const rectsOn = (view: DesignDiagram) => new Map(placedNodes(view).flatMap((placement) => {
     const element = kinds.get(placement.id);
-    return element ? [placementRect(nodeFigure(element, placement.zone), placement)] : [];
+    return element ? [[placement.id, placementRect(nodeFigure(element, placement.zone), placement)] as const] : [];
   }));
+  const [were, are] = [rectsOn(diagram), rectsOn(board)];
+  const all = unionRects([...are.values()]);
   if (!all) return new Set();
   const out = ({ x, y }: Point) => x < all.x - PAST_THE_BOARD || y < all.y - PAST_THE_BOARD
     || x > all.x + all.width + PAST_THE_BOARD || y > all.y + all.height + PAST_THE_BOARD;
-  return new Set(edgeRoutesOf(diagram).filter((route) => !route.pinned && route.waypoints.some(out)).map((route) => route.relationId));
+  const relations = new Map(model.relations.map((relation) => [relation.id, relation]));
+  const askew = ({ relationId, waypoints }: EdgeRoute) => {
+    const relation = relations.get(relationId);
+    if (!relation || waypoints.length === 0) return false;
+    return ([[relation.sourceId, waypoints[0]], [relation.targetId, waypoints[waypoints.length - 1]]] as const)
+      .some(([id, bend]) => facesSquarely(were.get(id), bend) && !facesSquarely(are.get(id), bend));
+  };
+  return new Set(edgeRoutesOf(diagram).filter((route) => !route.pinned && (route.waypoints.some(out) || askew(route))).map((route) => route.relationId));
 }
+
+/** Whether a line from this bend can enter the card straight up, down or across. */
+const facesSquarely = (rect: Rect | undefined, { x, y }: Point) => rect !== undefined
+  && ((x >= rect.x && x <= rect.x + rect.width) || (y >= rect.y && y <= rect.y + rect.height));
 
 /** A line may run round the outside of a board this far off and still be on it. */
 const PAST_THE_BOARD = 120;
@@ -216,6 +232,8 @@ export interface TidyResult {
    * than it was, within CANVAS_SIZE_LIMITS. Absent for container diagrams (no zones).
    */
   canvas?: { width: number; height: number };
+  /** Layer7 only: the band sizes, where a band had to grow for the rows its members come to. */
+  zones?: Partial<Record<ResizableZone, { size: number }>>;
   /**
    * The routed edges, in final flow coordinates: interior waypoints only
    * (FloatingEdge computes its own endpoint anchors) plus, for a labelled edge, the
@@ -286,10 +304,11 @@ async function routeOrDegrade(
 
 export async function tidyLayer7(
   model: DesignModel,
-  diagram: DesignDiagram,
+  given: DesignDiagram,
   options: TidyOptions = DEFAULT_TIDY_OPTIONS,
 ): Promise<TidyResult> {
   const elements = new Map(model.elements.map((element) => [element.id, element]));
+  const { diagram, zones } = withDeepBands(given, elements);
   const byZone = new Map<Layer7Zone, PlacedNode[]>();
   for (const placement of placedNodes(diagram)) {
     if (!elements.has(placement.id)) continue;
@@ -306,6 +325,7 @@ export async function tidyLayer7(
     placements: byZone.get('landscape') ?? [], elements, geometry, links,
     bands: new Map(bands.flatMap((band) => band.members.map((member) => [member.id, band.zone] as const))),
     bandsNeed: { width: Math.max(needs.actors, needs.management), height: Math.max(needs.inputChannels, needs.externalSystems) },
+    leastBoard: leastBoardFor(bands),
     options: arrangeOptions(options),
   }, options);
 
@@ -334,7 +354,53 @@ export async function tidyLayer7(
     model, boardWith(diagram, placements, landscape), 'clear', undefined,
     without(preservedRouteIds(diagram, options.pinAnchorPoints), leftBehind(diagram, boardWith(diagram, placements, landscape), model)),
   );
-  return { placements, domainGroups: landscape.domainGroups, canvas: landscape.canvas, ...routed };
+  return { placements, domainGroups: landscape.domainGroups, canvas: landscape.canvas, ...(zones ? { zones } : {}), ...routed };
+}
+
+/**
+ * The view with every band deep enough for the rows its members come to
+ * (`model/bandRoom.ts`). What is beside a band that grew has moved over by as
+ * much, so a landscape somebody pinned is still clear of it.
+ */
+function withDeepBands(diagram: DesignDiagram, elements: ReadonlyMap<ElementId, DesignElement>): { diagram: DesignDiagram; zones?: BandGrowth['zones'] } {
+  const board = bandBoardOf(diagram, (id, zone) => { const element = elements.get(id); return element && nodeFigure(element, zone); });
+  const growth = growBands(board, RESIZABLE_ZONES.map((zone) => ({
+    zone, depth: bandDepth({ zone, members: board.nodes.flatMap(({ placement }) => (placement.zone === zone ? [placement] : [])), elements }),
+  })));
+  if (!growth) return { diagram };
+  const nodes = new Map(growth.nodes.map((node) => [node.id, nodeGeometryOf(node)]));
+  const groups = new Map(growth.groups.map((group) => [group.id, group]));
+  const routes = new Map(growth.routes.map((route) => [route.relationId, route]));
+  const { geometry } = diagram;
+  return {
+    zones: growth.zones,
+    diagram: {
+      ...diagram,
+      geometry: {
+        ...geometry,
+        canvas: growth.canvas,
+        zones: growth.zones,
+        nodes: (geometry?.nodes ?? []).map((node) => nodes.get(node.id) ?? node),
+        ...(geometry?.groups ? { groups: geometry.groups.map((group) => groups.get(group.id) ?? group) } : {}),
+        ...(geometry?.routes ? {
+          routes: geometry.routes.map((route) => {
+            const moved = routes.get(route.relationId);
+            return moved ? { ...route, waypoints: moved.waypoints, ...(moved.labelPosition ? { labelPosition: moved.labelPosition } : {}) } : route;
+          }),
+        } : {}),
+      },
+    },
+  };
+}
+
+/** The least board on which every band may be as deep as its rows are. */
+function leastBoardFor(bands: readonly BandMembers[]): { width: number; height: number } {
+  const least = { width: 0, height: 0 };
+  for (const band of bands) {
+    const across = BAND_AXIS[band.zone] === 'row' ? 'height' : 'width';
+    least[across] = Math.max(least[across], boardForDepth(band.zone, bandDepth(band)));
+  }
+  return least;
 }
 
 /** Which cell of the matrix this pass is in (see `TidyOptions.pinGroupContents`). */

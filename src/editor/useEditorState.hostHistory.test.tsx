@@ -67,6 +67,21 @@ describe('useEditorState — the host owns the stack', () => {
       .toEqual(['element.create', 'transaction']);
   });
 
+  it('makes room in a full band in the step that adds to it, and one undo takes both back', () => {
+    const { result, host } = renderEditorState(model());
+    for (let at = 0; at < 12; at += 1) act(() => result.current.actions.addElement({ kind: 'application', outside: true, zone: 'externalSystems' }));
+
+    expect(host.current.commands).toHaveLength(12);
+    const { geometry, members } = result.current.model.diagrams[0];
+    expect(geometry?.zones?.externalSystems?.size).toBeGreaterThan(250);
+    expect(geometry?.canvas?.width).toBeGreaterThan(1680);
+    expect(members).toHaveLength(13);
+    const xs = new Set((geometry?.nodes ?? []).filter((node) => node.id !== 'billing').map((node) => node.x));
+    expect(xs.size).toBe(2);
+    // The one that is not in the band stands where it stood.
+    expect(geometry?.nodes.find((node) => node.id === 'billing')).toMatchObject({ x: 0, y: 0 });
+  });
+
   it('draws nothing for a kind a canvas does not hold', () => {
     // A record and a drawing are two acts (ADR-0012 §10), and a sheet is laid
     // out from the tree rather than dragged (§6) — so a function has no place

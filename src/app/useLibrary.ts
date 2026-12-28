@@ -19,8 +19,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Translate } from '../i18n'
 import type { Command, DesignElement, ElementId } from '../model'
-import { placeOn, transaction } from '../model/commands'
-import { seedPlacement } from '../model/placement'
+import { transaction } from '../model/commands'
+import { nodeFigure } from '../model/kinds'
+import { drawOn } from '../model/bandRoom'
 import { isLibraryRefusal, LIBRARY_REFUSAL, libraryRows, planFromLibrary, rowsToImport } from '../projects/library'
 import { chosenFor } from '../projects/chosenSolutions'
 import type { LibraryPlan, LibraryRow } from '../projects/library'
@@ -126,7 +127,8 @@ export function useLibrary(deps: {
       : band === undefined
         ? element
         : { ...element, zone: band === 'external' ? 'externalSystems' as const : 'landscape' as const }
-    const placement = seedPlacement(seed, diagram, element.id)
+    const held = new Map(session.current().elements.map((one) => [one.id, one]))
+    const drawn = drawOn(seed, diagram, element.id, (id, zone) => { const one = held.get(id); return one && nodeFigure(one, zone) })
     // A stand-in brings its interfaces: the flows the tree holds between it
     // and what this scope already has, so an overview joins its cards up the
     // way the landscapes beneath it did. A definition has none to bring.
@@ -135,7 +137,7 @@ export function useLibrary(deps: {
       : []
     const command: Command = transaction([
       ...(create ? [{ type: 'element.create' as const, element }] : []),
-      placeOn(diagram.id, [placement]),
+      drawn,
       ...rows.map((relation) => ({ type: 'relation.create' as const, relation })),
     ])
     setChoice(undefined)

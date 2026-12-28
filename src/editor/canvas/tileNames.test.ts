@@ -14,7 +14,8 @@ describe('a band chip says its whole name', () => {
   // lines fit is sums on the tokens. A chip once kept one line far off and cut a role's
   // name to "Wareh…" at the landscape's opening fit.
   it('wraps to two lines on a landscape, as an application card does', () => {
-    expect(css).toMatch(/\.lv-tile--low \.kit-card__name \{ -webkit-line-clamp: 2; line-height: var\(--lh-close\); \}/);
+    expect(css).toMatch(/\.lv-tile \.kit-card__name \{ -webkit-line-clamp: 2; \}/);
+    expect(css).toMatch(/\.lv-tile--low \.kit-card__name \{ line-height: var\(--lh-close\); \}/);
     expect(css).not.toMatch(/\.lv-tile--low \.kit-card__name \{ -webkit-line-clamp: 1;/);
   });
 

@@ -37,3 +37,7 @@
 [data-labels='numbers'] .kit-linelabel[data-numbered]:not([data-picked]) .kit-linelabel__words { display: none; }
 [data-labels='numbers'] .kit-linelabel[data-numbered]:not([data-picked]) .kit-linelabel__number { display: inline; }
 [data-labels='numbers'] .kit-linelabel:not([data-numbered]):not([data-picked]) { display: none; }
+/* The same for one whose words have no room between two cards that stand close: they would lie over what the cards say. */
+[data-tight]:not([data-up]) .kit-linelabel[data-numbered]:not([data-picked]) { border-radius: 50%; min-width: 18px; padding: 1px 3px; }
+[data-tight]:not([data-up]) .kit-linelabel[data-numbered]:not([data-picked]) .kit-linelabel__words { display: none; }
+[data-tight]:not([data-up]) .kit-linelabel[data-numbered]:not([data-picked]) .kit-linelabel__number { display: inline; }

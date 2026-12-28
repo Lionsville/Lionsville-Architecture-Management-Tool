@@ -132,6 +132,13 @@ describe('a board, read from further off than any other canvas (ADR-0053)', () =
     expect(onScreen(0.3)).toBeGreaterThan(0.7)
   })
 
+  it('says what a card is for from 110% and what is in it from 150%, in words that grow slower than it', () => {
+    expect([1, 1.1, 1.5].map((zoom) => boardZoomProps(zoom)['data-says'])).toEqual([false, true, true])
+    expect([1.1, 1.5].map((zoom) => boardZoomProps(zoom)['data-close'])).toEqual([false, true])
+    expect(Number(boardZoomProps(4).style['--canvas-zoom'])).toBe(2)
+    expect(boardZoomProps(1).style['--canvas-zoom']).toBe('1')
+  })
+
   it('is an overview under 30%, where what holds the cards keeps its name at its size', () => {
     expect(boardZoomProps(0.31)['data-overview']).toBe(false)
     expect(boardZoomProps(0.2)['data-overview']).toBe(true)

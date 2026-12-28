@@ -10,7 +10,8 @@ import type { Command } from '../../model/commands'
 import { transaction } from '../../model/commands'
 import { claimKey } from '../../model/keys'
 import type { Diagram, Model } from '../../model/normalised'
-import { boxesOf, groupList, placedOn } from '../../model/normalised'
+import { boxesOf, boxList, groupList, placedList, placedOn, routeList } from '../../model/normalised'
+import { growthCommands, roomInBand, type BandBoard } from '../../model/bandRoom'
 import {
   clampPlacementIntoZone, containerBoxes, defaultContainerPosition, defaultZonePosition, freeSlotIn, spotNear,
   groupRectAround, placementRect, rectsIntersect, unionRects,
@@ -79,6 +80,10 @@ function seedOnLandscape(
     ? []
     : [{ type: 'group.set', diagramId: diagram.id, groups: [{ id: groupId!, name }] }]
   const box = groupId === undefined ? undefined : groupBox(diagram, groupId)
+  if (!asked && zone !== 'landscape') {
+    const { position, growth } = roomInBand(bandBoard(model, diagram, elementId), zone, figure)
+    return { placement: { id: elementId, zone, ...position }, ...(growth ? { layout: transaction(growthCommands(diagram.id, growth)) } : {}) }
+  }
   const position = asked
     ?? (box ? freeSlotIn(box, figure, membersOf(model, diagram, groupId!).map(([, rect]) => rect))
       : defaultZonePosition(zone, figure, diagram.order.members.filter((id) => (placedOn(diagram, id)!.zone ?? 'landscape') === zone).length, diagram))
@@ -86,6 +91,19 @@ function seedOnLandscape(
   const kept = keptInBand(model, diagram, element, placement)
   const grown = groupId === undefined ? undefined : growGroup(diagram, groupId, placementRect(figure, kept))
   return { placement: kept, layout: transaction([...made, ...(grown ? [grown] : [])]) }
+}
+
+/** The landscape as the bands read it, off the model by id. */
+function bandBoard(model: Model, diagram: Diagram, except: ElementId): BandBoard {
+  return {
+    geometry: diagram,
+    nodes: placedList(diagram).flatMap((placement) => {
+      const element = model.elements[placement.id]
+      return element && placement.id !== except ? [{ placement, figure: nodeFigure(element, placement.zone) }] : []
+    }),
+    groups: boxList(diagram),
+    routes: routeList(diagram),
+  }
 }
 
 /** What a group is CALLED, for an answer a person reads. */

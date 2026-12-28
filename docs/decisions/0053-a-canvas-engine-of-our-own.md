@@ -92,8 +92,18 @@ what they meant, and a hand-drawn route is still never replaced by a pass.
   a slant. The lines beside them may shift a little to make room.
 - **A label never leaves its own line.** Where it would cover a card or another label it
   slides along the line; it used to move up or down until it was clear.
-- **Distances on a board**: from 150% a card shows the names of what is inside it; from 70%
-  what it is and does; from 55% its name and its state; from 30% its name alone; and under
-  that the names of the bands, groups and layers.
+- **Distances on a board**: from 150% a card shows the names of what is inside it, under its
+  own name and two lines of what it is for; from 110% what it is for, in as many whole lines as
+  fit, whether or not *Show* has descriptions up; from 70% what it is; from 55% its name and its
+  state; from 30% its name alone; and under that the names of the bands, groups and layers.
+- **What a box says stands from its top left down** on every kind, and its marks along its foot.
+  Past 100% words grow slower than the box they are in, so coming closer makes room to say more.
+- **A label with no room between two cards says its number** until it is pointed at or picked,
+  rather than lie over what the cards say.
+- **A band grows with what is in it** (`model/bandRoom.ts`): eight to a row or a column, the
+  board growing along with it that far, and a next one past that. What stands beside a band that
+  grew moves over by as much. Adding, the agent's tools and Tidy keep to the one rule.
+- **A bend a person placed is let go by a Tidy** where the card it led square into has moved from
+  in front of it. A pinned line never is.
 - **Schematic** is chosen on the bar beside *Detailed*. It is the reader's, in this window,
   and nothing about the view. Export saves it as an SVG.
