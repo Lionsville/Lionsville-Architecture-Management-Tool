@@ -44,6 +44,7 @@
  * | search: every kind re-indexed after one step | 4.2 ms | 20 ms |
  * | search: twenty scopes folded after the tree was read | 116 ms | 500 ms |
  * | search: one keystroke across twenty scopes, no early exit | 7.2 ms | 20 ms |
+ * | placing a board of 45 boxes, and of 400 (ADR-0053) | 30 ms, 340 ms | 200 ms, 1500 ms |
  *
  * The index row was measured 12 September 2026 (ADR-0012 §2), on the same
  * machine, over twenty copies of the `large` fixture under twenty paths.
@@ -78,6 +79,13 @@ export const BUDGET = {
   search: 20,
   /** One step of undo, or of redo. */
   undo: 5,
+  /**
+   * Placing a board of forty-five boxes (`layout/arrange/`, ADR-0053), and one of
+   * four hundred. On the thread the window is drawn on, with nothing to call it
+   * off, so the first has to pass unnoticed and the second to be a moment.
+   */
+  arrange: 200,
+  arrangeLarge: 1500,
   /** Writing one diagram's files out as text. */
   serialiseDiagram: 20,
   /** Nodes and edges for a 600-node board, re-derived after one element moved. */
