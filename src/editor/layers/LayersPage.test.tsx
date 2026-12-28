@@ -8,6 +8,7 @@ import { axeFindings } from '../../app/testing/axe';
 import { draftOf, layersCommand, placesOf, type LayersDraft } from '../../model/categories';
 import type { DesignElement, DesignModel } from '../../model/types';
 import { useState } from 'react';
+import { UnkeptContext } from '../../widgets/unkept';
 import { LayersPage } from './LayersPage';
 
 afterEach(cleanup);
@@ -108,5 +109,15 @@ describe('LayersPage', () => {
     expect(screen.getByTestId('layers-page').contains(document.activeElement)).toBe(true);
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('says why in place of the table where the source cannot keep it yet', () => {
+    render(
+      <UnkeptContext.Provider value={(part) => (part === 'element.categories' ? 'layers.empty' : undefined)}>
+        <LayersPage name="Shop" draft={draftOf(shop, model.elements)} nameOf={(id) => id} onChange={() => {}} onClose={() => {}} />
+      </UnkeptContext.Provider>,
+    );
+    expect(screen.getByTestId('layers-unkept').textContent).toBe('None yet');
+    expect(screen.queryByRole('table')).toBeNull();
   });
 });

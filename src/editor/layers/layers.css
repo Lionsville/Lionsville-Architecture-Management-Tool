@@ -7,6 +7,7 @@
 .lv-layers__title { margin: 0; font-size: var(--t-title); font-weight: var(--fw-strong); outline: none; }
 .lv-layers__says { margin: var(--s-1) 0 0; color: var(--ink-2); font-size: var(--t-small); }
 .lv-layers__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-5); align-items: start; padding: var(--s-4) var(--s-5) var(--s-6); }
+.lv-layers__unkept { margin: 0; padding: var(--s-5); color: var(--ink-2); }
 .lv-layers__list { min-width: 0; }
 .lv-layers__table { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
 .lv-layers__table th, .lv-layers__table td { padding: var(--s-1) var(--s-2) var(--s-1) 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; font-weight: var(--fw-regular); }

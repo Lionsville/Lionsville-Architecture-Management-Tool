@@ -19,6 +19,9 @@ import {
 import { Button, IconButton } from '../../widgets/kit/Button';
 import { TextInput } from '../../widgets/kit/Field';
 import { MenuButton, MoreMenu, type MenuEntry } from '../../widgets/kit/Menu';
+import { useUnkept } from '../../widgets/unkept';
+import type { StringKey } from '../../i18n/strings';
+import type { UnkeptPart } from '../../platform/sourceProvider';
 import { LayersPicture } from './LayersPicture';
 import '../../widgets/kit/hidden.css';
 import './layers.css';
@@ -32,6 +35,9 @@ export interface LayersPageProps {
   onClose(): void;
 }
 
+/** The field this is, as a source says it cannot keep it. */
+const PART: UnkeptPart = 'element.categories';
+
 const MOVES: readonly CategoryMove[] = ['besideAbove', 'besideBelow', 'left', 'right'];
 const MOVE_KEYS = {
   up: 'layers.up', down: 'layers.down', besideAbove: 'layers.besideAbove', besideBelow: 'layers.besideBelow', left: 'layers.left', right: 'layers.right',
@@ -40,6 +46,7 @@ const MOVE_KEYS = {
 export function LayersPage({ name, draft, nameOf, onChange, onClose }: LayersPageProps) {
   const { t } = useStrings();
   const [adding, setAdding] = useState('');
+  const unkept = useUnkept(PART);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
   // A row is a new one once it has another name, and what was focused on the old one is gone: back to
@@ -60,7 +67,7 @@ export function LayersPage({ name, draft, nameOf, onChange, onClose }: LayersPag
         </div>
         <Button variant="primary" onClick={onClose} data-testid="layers-close">{t('common.close')}</Button>
       </header>
-      <div className="lv-layers__body">
+      {unkept !== undefined ? <p className="lv-layers__unkept" data-testid="layers-unkept">{t(unkept as StringKey)}</p> : <div className="lv-layers__body">
         <LayersPicture draft={draft} onChange={onChange} nameOf={nameOf} />
         <div className="lv-layers__list">
           <table className="lv-layers__table">
@@ -80,7 +87,7 @@ export function LayersPage({ name, draft, nameOf, onChange, onClose }: LayersPag
             <Button onClick={add} disabled={adding.trim() === ''} data-testid="layers-add">{t('layers.add')}</Button>
           </div>
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

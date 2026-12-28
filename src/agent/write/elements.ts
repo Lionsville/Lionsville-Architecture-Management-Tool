@@ -7,6 +7,7 @@
  * same patch an update would lay over it.
  */
 import { tileLeft, transaction, placeOn } from '../../model/commands'
+import { notKept } from '../unkept'
 import { asCategory } from '../../model/categories'
 import type { Command } from '../../model/commands'
 import type { Diagram } from '../../model/normalised'
@@ -187,6 +188,8 @@ const words: FieldReader = (args, _held, view, patch) => {
   }
   if (args.categories === null) patch.categories = undefined
   else if (Array.isArray(args.categories)) {
+    const unkept = notKept(view, 'element.categories', 'categories')
+    if (unkept) return unkept
     const places = (args.categories as CategoryPlace[]).map(({ name, row }) => ({ name: asCategory(name), row }))
     patch.categories = places.length > 0 ? places : undefined
   }

@@ -1344,4 +1344,11 @@ describe('the layers of an application', () => {
     expect(after.elements[id].categories).toEqual([{ name: 'API', row: 0 }, { name: 'Data > Raw', row: 1 }])
     expect(roundTrip(after, commandFor('element.update', { id, categories: null }, view(after))).elements[id].categories).toBeUndefined()
   })
+
+  it('are refused in the source\'s words where it cannot keep them', () => {
+    const model = fromArrays(host)
+    const id = model.order.elements.find((one) => model.elements[one].kind === 'application' && !model.elements[one].ref)!
+    const out = commandFor('element.update', { id, categories: [{ name: 'API', row: 0 }] }, { ...view(model), unkept: (part) => (part === 'element.categories' ? 'Not here yet.' : undefined) })
+    expect(out).toMatchObject({ refusal: 'agent.notKeptHere' })
+  })
 })

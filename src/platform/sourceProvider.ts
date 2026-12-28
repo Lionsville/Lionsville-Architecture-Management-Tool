@@ -119,6 +119,7 @@ export type SourceFailure = (cause: unknown) => string | undefined
 export type UnkeptPart =
   | 'observation.about'
   | 'role.description' | 'duty.alsoResponsible' | 'duty.certainty' | 'duty.source'
+  | 'element.categories'
 
 /**
  * What a source cannot keep yet, asked a part at a time: the key of the
