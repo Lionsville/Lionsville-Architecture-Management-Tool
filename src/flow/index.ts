@@ -11,7 +11,7 @@
 export { getNodesBounds } from './bounds'
 export { applyEdgeChanges, applyNodeChanges } from './changes'
 export type { FlowInstance } from './instance'
-export { getBezierPath, getSmoothStepPath, getStraightPath } from './paths'
+export { getBezierPath, getSmoothStepPath, getStraightPath, stepPoints } from './paths'
 export type { FlowState } from './store'
 export { MarkerType, Position } from './types'
 export type {

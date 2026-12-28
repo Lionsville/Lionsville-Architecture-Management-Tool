@@ -5,10 +5,6 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   BaseEdge,
   EdgeLabelRenderer,
-  getBezierPath,
-  getSmoothStepPath,
-  getStraightPath,
-  Position,
   useInternalNode,
   useFlowStore,
   type Edge,
@@ -22,36 +18,21 @@ import type { AttachSide, EdgeLineStyle, EdgeRouteSource, EdgeRouting, Point, Re
 import {
   dragSegment,
   dragStraight,
-  drawnPolyline,
   legAxis,
   moveWaypoint,
-  roundedPolylinePath,
-  routeRadius,
   routeSides,
   type LegAxis,
 } from '../../model/routes';
 import { useLineDimmed, useLineInFocus } from '../canvas/boardFocus';
 import { useRouteEditing } from '../canvas/RouteEditingContext';
 import { usePointerDrag } from '../canvas/usePointerDrag';
-import { closestSides, type EdgeAnchors } from '../../model/floatingEdgeMath';
+import type { EdgeAnchors } from '../../model/floatingEdgeMath';
+import { pathWithJumps } from '../../layout/lineJumps';
+import { useLineJumps } from '../canvas/LineJumps';
+import { lineShape } from './lineShape';
 
-/**
- * A side becomes the canvas's `Position` here and nowhere else.
- *
- * The geometry that picks the side is pure and says `AttachSide` — the same
- * four strings this enum holds, which is why the mapping is an identity and why
- * it is worth having anyway: it is the one line that stops the canvas's enum
- * being imported by thirteen files in `model/` and `layout/` that draw nothing.
- */
-const POSITION_OF_SIDE: Record<AttachSide, Position> = {
-  top: Position.Top,
-  right: Position.Right,
-  bottom: Position.Bottom,
-  left: Position.Left,
-};
-const positionOfSide = (side: AttachSide): Position => POSITION_OF_SIDE[side];
 import { LineLabel } from '../../widgets/kit/Line';
-import { edgeDashArray, edgePathKind, resolveEdgeStroke } from './edgeStyle';
+import { edgeDashArray, resolveEdgeStroke } from './edgeStyle';
 
 export interface FloatingEdgeData extends Record<string, unknown> {
   label?: string;
@@ -137,27 +118,6 @@ function nodeRect(node: InternalNode): Rect {
     width: node.measured?.width ?? node.width ?? 0,
     height: node.measured?.height ?? node.height ?? 0,
   };
-}
-
-/** Point halfway along the polyline (by arc length) — label anchor. */
-function polylineMidpoint(points: Point[]): Point {
-  let total = 0;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    total += Math.hypot(points[i + 1].x - points[i].x, points[i + 1].y - points[i].y);
-  }
-  let remaining = total / 2;
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const length = Math.hypot(points[i + 1].x - points[i].x, points[i + 1].y - points[i].y);
-    if (length >= remaining && length > 0) {
-      const t = remaining / length;
-      return {
-        x: points[i].x + (points[i + 1].x - points[i].x) * t,
-        y: points[i].y + (points[i + 1].y - points[i].y) * t,
-      };
-    }
-    remaining -= length;
-  }
-  return points[Math.floor(points.length / 2)] ?? points[0];
 }
 
 /** Where a leg's handle sits: its midpoint, or a quarter along when the chip is in the way. */
@@ -531,6 +491,7 @@ export const FloatingEdge = memo(function FloatingEdge({
     setEditing(true);
   }, [editRequest, id, routeEditing.readOnly, labelForEdit]);
 
+  const jumps = useLineJumps(id);
   const sourceNode = useInternalNode(source);
   const targetNode = useInternalNode(target);
   if (!sourceNode || !targetNode) return null;
@@ -538,87 +499,12 @@ export const FloatingEdge = memo(function FloatingEdge({
   const waypoints = dragWaypoints ?? data?.waypoints ?? [];
   const sourceRect = nodeRect(sourceNode);
   const targetRect = nodeRect(targetNode);
-  // A drag in progress is a hand edit that has not committed yet, so it must
-  // already look manual — corners tight — rather than snapping from one
-  // treatment to the other on pointer-up.
-  const route = { source: dragWaypoints ? ('manual' as const) : data?.routeSource };
-  const kind = edgePathKind(data?.routing);
-  // The sides each end is told to attach to — constraints, honoured by both branches.
+  // A drag in progress is a hand edit that has not committed yet, and looks it (`byHand`).
+  const shape = lineShape(data, sourceRect, targetRect, waypoints, dragWaypoints !== null);
+  const { drawn, straightAxis, label: { x: labelX, y: labelY } } = shape;
   const fixedSides = routeSides(data);
-
-  let path: string;
-  let labelX: number;
-  let labelY: number;
-  // The line as drawn, for the handles: `[start, ...waypoints, end]` for a routed
-  // line, `[start, end]` for one without bends (its exit axis alongside, so a
-  // drag of its one segment knows which way the jog goes).
-  let drawn: Point[];
-  let straightAxis: 'horizontal' | 'vertical' | undefined;
-  if (waypoints.length === 0) {
-    // No manual waypoints: the path shape follows the stored routing token.
-    // Slotted anchors (U-edge-anchors) fan edges out across a node side; when
-    // absent, fall back to the live-rect closest-side midpoints.
-    const slotted = data?.anchors ?? closestSides(sourceRect, targetRect, fixedSides);
-    // Facing side CENTRES — used both to detect an axis-aligned pair and to draw
-    // the straight line through both centres, bypassing the slot fan. A tidied
-    // aligned edge (e.g. two apps on the same ELK row, or an app and its external
-    // system) must render dead straight through the centres; the slot fan would
-    // tilt it into a smooth-step S-curve entering off the side centre. This is how
-    // such an edge draws straight WITHOUT an injected waypoint. An explicit curved
-    // routing still arcs. A fixed side narrows the choice here too, so an aligned
-    // pair told to leave from the top does not snap back to its facing sides.
-    const centres = closestSides(sourceRect, targetRect, fixedSides);
-    const axisAligned =
-      Math.abs(centres.sourceX - centres.targetX) < 1 ||
-      Math.abs(centres.sourceY - centres.targetY) < 1;
-    const straight = kind === 'straight' || (kind !== 'curved' && axisAligned);
-    const sides = straight && axisAligned ? centres : slotted;
-    const common = {
-      sourceX: sides.sourceX,
-      sourceY: sides.sourceY,
-      sourcePosition: positionOfSide(sides.sourcePosition),
-      targetX: sides.targetX,
-      targetY: sides.targetY,
-      targetPosition: positionOfSide(sides.targetPosition),
-    };
-    if (straight) {
-      [path, labelX, labelY] = getStraightPath({
-        sourceX: common.sourceX,
-        sourceY: common.sourceY,
-        targetX: common.targetX,
-        targetY: common.targetY,
-      });
-    } else if (kind === 'curved') {
-      [path, labelX, labelY] = getBezierPath(common);
-    } else {
-      // 'smoothstep' (rounded, today's default) or 'orthogonal' (sharp corners).
-      [path, labelX, labelY] = getSmoothStepPath({
-        ...common,
-        borderRadius: kind === 'orthogonal' ? 0 : 8,
-      });
-    }
-    drawn = [
-      { x: common.sourceX, y: common.sourceY },
-      { x: common.targetX, y: common.targetY },
-    ];
-    straightAxis =
-      common.sourcePosition === Position.Left || common.sourcePosition === Position.Right
-        ? 'horizontal'
-        : 'vertical';
-  } else {
-    // Each end attaches where its adjacent waypoint's leg actually arrives — see
-    // `routeEndAnchor`. A side MIDPOINT here is what drew the diagonal tails. An
-    // end with a fixed side attaches on that side, with a stub bend when the leg
-    // cannot meet it square (`routeEndLeg`); the stubs are drawn — and grabbable
-    // — like any other leg, so a drag that touches them writes them into the route.
-    drawn = drawnPolyline(waypoints, sourceRect, targetRect, fixedSides);
-    // "Orthogonal" means sharp corners on a routed line too — the token used to be
-    // read only by the waypoint-less branch, so bends always drew rounded.
-    path = roundedPolylinePath(drawn, kind === 'orthogonal' ? 0 : routeRadius(route));
-    const mid = polylineMidpoint(drawn);
-    labelX = mid.x;
-    labelY = mid.y;
-  }
+  // Over the lines it crosses (`LineJumps`), except while it is in hand and moves under them.
+  const path = jumps.length > 0 && dragWaypoints === null ? pathWithJumps(shape.corners, shape.radius, jumps) : shape.path;
 
   // Resolve the custom colour, then let selection override it (thicker, primary)
   // so a coloured edge stays legible while selected.

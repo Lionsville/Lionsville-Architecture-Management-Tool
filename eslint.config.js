@@ -605,7 +605,7 @@ export const GROWN = {
   'src/editor/canvas/DomainGroupLayer.tsx': { lines: 188 },
   'src/editor/canvas/Layer7Canvas.tsx': { lines: 189 },
   'src/editor/canvas/ZoneLayer.tsx': { lines: 203 },
-  'src/editor/edges/FloatingEdge.tsx': { complexity: 57, lines: 471 },
+  'src/editor/edges/FloatingEdge.tsx': { complexity: 42, lines: 422 },
   'src/editor/graph.ts': { complexity: 37 },
   'src/editor/use-canvas-shortcuts.ts': { complexity: 33 },
   'src/editor/useEditorState.ts': { lines: 726 },

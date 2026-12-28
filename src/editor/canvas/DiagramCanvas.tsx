@@ -86,6 +86,7 @@ import { DENSE_LABEL_WORDS_FROM } from '../../widgets/kit/zoom';
 import { awaitsLayout } from '../useAutoLayout';
 import './board.css';
 import { DepthHint, type DepthsApi } from './DepthHint';
+import { LineJumps, LineJumpsProvider } from './LineJumps';
 import { useDragRoutePreview } from './useDragRoutePreview';
 import { NodeResizeContext, type NodeResizeApi } from './NodeResizeContext';
 import { RouteEditingContext, type RouteEditingApi } from './RouteEditingContext';
@@ -1656,7 +1657,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       }}
     >
       <BoardFocusSheet focus={focus} />
-      <BoardFocusProvider value={focus}>
+      <LineJumpsProvider><BoardFocusProvider value={focus}>
       <CanvasMenuContext.Provider value={canvasMenu}>
       <RouteEditingContext.Provider value={routeEditing}>
         <NodeResizeContext.Provider value={nodeResize}>
@@ -1731,7 +1732,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
               style={{ border: `1px solid ${tokens.card.border}`, borderRadius: 4 }}
             />
           )}
-          <DepthHint to={props.depths} />
+          <LineJumps /><DepthHint to={props.depths} />
           <BoardChrome diagram={props.diagram} readOnly={props.readOnly} view={props} startedFrom={connectFrom} />
           <HelperLines
             horizontal={helperLines.horizontal}
@@ -1746,7 +1747,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
         </NodeResizeContext.Provider>
       </RouteEditingContext.Provider>
       </CanvasMenuContext.Provider>
-      </BoardFocusProvider>
+      </BoardFocusProvider></LineJumpsProvider>
       {connectFrom !== null && (
         <Paper
           role="status"
