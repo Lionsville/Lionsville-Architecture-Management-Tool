@@ -30,7 +30,6 @@ export const EN = {
   'schematic.levelBands': 'Overview',
   'schematic.levelTiles': 'Parts',
   'schematic.levelDetail': 'Details',
-  'schematic.openDetailed': 'Open the full board',
   'schematic.showOnBoard': 'Show on the board',
   'schematic.opens': '{name}, has a view of its own',
   'schematic.holds': '{name}, with {count} inside',

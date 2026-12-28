@@ -32,7 +32,6 @@ export const DE: Record<keyof typeof EN, string> = {
   'schematic.levelBands': 'Überblick',
   'schematic.levelTiles': 'Bestandteile',
   'schematic.levelDetail': 'Einzelheiten',
-  'schematic.openDetailed': 'Das ganze Board öffnen',
   'schematic.showOnBoard': 'Auf dem Board zeigen',
   'schematic.opens': '{name}, hat eine eigene Ansicht',
   'schematic.holds': '{name}, mit {count} darin',

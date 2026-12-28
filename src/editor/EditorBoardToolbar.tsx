@@ -19,9 +19,11 @@ import { EMPTY_SELECTION } from './useEditorState';
 import type { BoardView } from './useBoardView';
 import type { EditorDialogState } from './EditorDialogs';
 import type { EditorParts } from './editorParts';
+import { exportSchematic } from './EditorSchematic';
 
 export function BoardToolbar({ parts, diagram, laidOut, onPageBar }: { parts: EditorParts; diagram: DesignDiagram; laidOut: boolean; onPageBar?: (node: HTMLElement | null) => void }) {
   const { props, state, writable, looking, view, board, layout, exports, dialogs } = parts;
+  const { t } = useStrings();
   const add = useBoardAdd(parts, diagram);
   return (
     <EditorToolbar
@@ -59,7 +61,7 @@ export function BoardToolbar({ parts, diagram, laidOut, onPageBar }: { parts: Ed
       autoRoute={layout.autoRoute}
       onToggleAutoRoute={layout.handleToggleAutoRoute}
       autoRouteNote={layout.autoRouteNote}
-      onExport={exports.openExport}
+      onExport={board.schematic ? () => exportSchematic(parts, board.shownDiagram ?? diagram, t) : exports.openExport}
       exportBusy={exports.exporting}
       onOpenHelp={dialogs.openHelp}
       showLifecycle={view.showLifecycle}

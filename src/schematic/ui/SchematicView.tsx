@@ -179,7 +179,7 @@ function partsIn(schematic: Schematic): Map<string, ElementId[]> {
 
 type DrawingProps = SchematicViewProps & { schematic: Schematic; layout: SchematicLayout; onAsk: (asked: LinesAsked) => void }
 
-function Drawing({ schematic, layout, selectedIds = NOTHING, onSelect, onOpen, onOpenDetailed, level, onLevel, onAsk }: DrawingProps) {
+function Drawing({ schematic, layout, selectedIds = NOTHING, onSelect, onOpen, level, onLevel, onAsk }: DrawingProps) {
   const { t } = useStrings()
   const [pointed, setPointed] = useState<string>()
   const container = useRef<HTMLDivElement | null>(null)
@@ -213,7 +213,6 @@ function Drawing({ schematic, layout, selectedIds = NOTHING, onSelect, onOpen, o
           options={LEVELS.map((one) => ({ value: `${one}`, label: t(LEVEL_KEYS[one]) }))}
           onChange={(value) => onLevel(Number(value) as SchematicLevel)}
         />
-        {onOpenDetailed && <Button variant="quiet" onClick={() => onOpenDetailed()}>{t('schematic.openDetailed')}</Button>}
         <span className="lv-schematic__spring" />
         {hidden > 0 && (
           <Button

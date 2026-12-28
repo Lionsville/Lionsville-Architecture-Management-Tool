@@ -280,7 +280,7 @@ export function BoardBar({ props, framed, pageBar, day, add, show }: {
         // A Conway map places no element of its own, so the board's find answered *no element matches* for every name on it.
         find: <ViewBarButton onClick={props.onOpenSearch} data-testid="board-find">{t('bar.find')}</ViewBarButton>,
       })}
-      {...(onCanvas ? {
+      {...(!props.laidOut ? {
         exportAs: (
           <ViewBarButton onClick={props.onExport} working={props.exportBusy === true} data-testid="board-export">
             {t('bar.export')}

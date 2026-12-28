@@ -32,7 +32,6 @@ export const NL: Record<keyof typeof EN, string> = {
   'schematic.levelBands': 'Overzicht',
   'schematic.levelTiles': 'Delen',
   'schematic.levelDetail': 'Details',
-  'schematic.openDetailed': 'Open het volledige bord',
   'schematic.showOnBoard': 'Toon op het bord',
   'schematic.opens': '{name}, heeft een eigen weergave',
   'schematic.holds': '{name}, met {count} erin',

@@ -35,6 +35,7 @@ import { InspectorDock } from './EditorInspectorDock';
 import { ArrangeSeatProvider } from './inspector/arrangeSeat';
 import type { ArrangeActs } from './inspector/arrangeSeat';
 import type { EditorParts } from './editorParts';
+import { BoardSchematic } from './EditorSchematic';
 import { levelIn, levelOut } from './levels';
 import { NewViewMenu } from './EditorToolbar';
 import { usePlaceHost } from '../widgets/kit/placeHost';
@@ -94,6 +95,11 @@ function NoView({ props, readOnly }: { props: SolutionDesignEditorProps; readOnl
       />
     </Box>
   );
+}
+
+/** A board in detail, or read as a schematic (ADR-0053). */
+function BoardBody({ parts, diagram }: { parts: EditorParts; diagram: DesignDiagram }) {
+  return parts.board.schematic ? <BoardSchematic parts={parts} diagram={diagram} /> : <BoardCanvas parts={parts} diagram={diagram} />;
 }
 
 /** Stable empty default — a fresh `[]` per render would re-run every consumer. */
@@ -156,8 +162,8 @@ function EditorBody(props: SolutionDesignEditorProps) {
       <BoardToolbar parts={parts} diagram={activeDiagram} laidOut={body !== 'board'} onPageBar={setPageBar} />
       {/* A look is a state of the window: nothing else about the board may read as the live one (decision 4). */}
       <Box data-look-edge={parts.looking ? '' : undefined} data-testid="look-edge" sx={{ display: 'flex', flex: 1, minHeight: 0 }}>
-        {!readOnly && docks.palette && <PaletteDock parts={parts} diagram={activeDiagram} />}
-        {body === 'board' ? <BoardCanvas parts={parts} diagram={shown} /> : <LaidOutView parts={parts} diagram={shown} pageBar={pageBar} onDock={setDockShown} />}
+        {!readOnly && docks.palette && !parts.board.schematic && <PaletteDock parts={parts} diagram={activeDiagram} />}
+        {body === 'board' ? <BoardBody parts={parts} diagram={shown} /> : <LaidOutView parts={parts} diagram={shown} pageBar={pageBar} onDock={setDockShown} />}
         {docks.inspector && dockShown && <InspectorDock parts={parts} diagram={activeDiagram} />}
       </Box>
       <EditorDialogs titleFrom={props.exportTitleBlock?.client} onSettingsChange={parts.readOnly ? undefined : props.diagrams.onSettingsChange} state={state} diagram={activeDiagram} deletes={parts.deletes} exports={parts.exports} dialogs={parts.dialogs} roles={props.ownership?.roles}
