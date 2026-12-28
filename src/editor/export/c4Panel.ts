@@ -46,7 +46,7 @@ export function c4PanelFor(
     || t('c4.containerDescription', { name });
   return {
     scope: `${model.name} · ${t('c4.applicationTag', { name })}`,
-    title: t('c4.containerTitle', { name }),
+    title: t(model.elements.find((one) => one.id === diagram.applicationElementId)?.kind === 'component' ? 'c4.componentTitle' : 'c4.containerTitle', { name }),
     description,
     date: formatDate(diagram.documentDate, language, today),
   };

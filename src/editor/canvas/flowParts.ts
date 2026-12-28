@@ -3,6 +3,7 @@
 
 /* What the canvas hands React Flow beside its cards and lines: which lines take a tab, the group a right-click selects, and the options. */
 import type { Edge } from '@xyflow/react';
+import type { DesignModel } from '../../model/types';
 import type { Selection } from '../useEditorState';
 
 /**
@@ -21,6 +22,20 @@ export function linesInTabOrder<E extends Pick<Edge, 'id' | 'source' | 'target' 
     const reached = lines.has(edge.id) || elements.has(edge.source) || elements.has(edge.target);
     return reached ? { ...edge, focusable: true } : edge;
   });
+}
+
+/**
+ * The ends of a line after one of them was dropped on another card. The end that stayed is
+ * the row's own and not the box it is drawn at: a component deep in the next container is
+ * drawn at that container (`hoistedEnd`), and would otherwise be moved up to it.
+ */
+export function reconnectedEnds(
+  model: Pick<DesignModel, 'relations'>, relationId: string, dragged: 'source' | 'target', drawn: { source: string; target: string },
+): { sourceId: string; targetId: string } {
+  const row = model.relations.find((one) => one.id === relationId);
+  return dragged === 'source'
+    ? { sourceId: drawn.source, targetId: row?.targetId ?? drawn.target }
+    : { sourceId: row?.sourceId ?? drawn.source, targetId: drawn.target };
 }
 
 /** One group selected, as a right-click on it selects it: the panel says what the menu acts on. */

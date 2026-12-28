@@ -46,10 +46,24 @@ export function isApplicationLine(relation: Pick<Relation, 'type' | 'sourceId' |
   return relation.type === 'flow' && !isContainerLine(relation, held)
 }
 
-/** The application an end belongs to: a component's parent, anything else itself. */
+/**
+ * What this end sits in, itself first: a component, the container holding it, the
+ * application holding that (ADR-0053). It ends at the first thing that is not a
+ * component, and at a loop, which a hand-edited file can hold.
+ */
+export function holdersOf(id: ElementId, held: Held): ElementId[] {
+  const chain = [id]
+  for (;;) {
+    const element = held(chain[chain.length - 1])
+    if (element?.kind !== 'component' || element.parentId === undefined || chain.includes(element.parentId)) return chain
+    chain.push(element.parentId)
+  }
+}
+
+/** The application an end belongs to: whatever a component sits in at last, anything else itself. */
 export function applicationOf(id: ElementId, held: Held): ElementId {
-  const element = held(id)
-  return element?.kind === 'component' && element.parentId !== undefined ? element.parentId : id
+  const chain = holdersOf(id, held)
+  return chain[chain.length - 1]
 }
 
 /** The container lines that say they are part of this interface, in order. */
@@ -95,11 +109,7 @@ export function refinementRefusal(
   held: Held,
 ): RefinementRefusal | undefined {
   if (refined.refines !== undefined) return 'level'
-  const under = (end: ElementId, over: ElementId) => {
-    if (end === over) return true
-    const element = held(end)
-    return element?.kind === 'component' && element.parentId === over
-  }
+  const under = (end: ElementId, over: ElementId) => holdersOf(end, held).includes(over)
   const sitsUnder = (source: ElementId, target: ElementId) =>
     under(refining.sourceId, source) && under(refining.targetId, target)
   if (sitsUnder(refined.sourceId, refined.targetId)) return undefined
@@ -156,6 +166,9 @@ export function landingGesture(
 ): LandingGesture {
   const subject = diagram.applicationElementId
   if (diagram.kind !== 'container' || subject === undefined) return { kind: 'reconnect' }
+  // Inside a container a line has no landing to make: it is one row at every depth, and
+  // taking its end from the container to a component in it says where it arrives (ADR-0053).
+  if (held(subject)?.kind === 'component') return { kind: 'reconnect' }
   const ordinary = { kind: 'reconnect' } as const
   if (relation.type !== 'flow') return ordinary
   const isOwnContainer = (id: ElementId) => {

@@ -558,8 +558,8 @@ function DerivedPlatform({ ctx }: { ctx: Ctx }) {
 function insideRows(ctx: Ctx): RowSpec[] {
   const { field: { element, model, readOnly }, t, props } = ctx;
   const rows: RowSpec[] = [];
-  if (element.kind === 'application') {
-    const label = t('inspector.containerView');
+  if (element.kind === 'application' || element.kind === 'component') {
+    const label = t(element.kind === 'component' ? 'inspector.componentView' : 'inspector.containerView');
     const container = model.diagrams.find((one) => one.kind === 'container' && one.applicationElementId === element.id);
     const offer = props.onCreateContainer && !readOnly && offersContainer(element, model) ? props.onCreateContainer : undefined;
     rows.push(always('container', label, () => (

@@ -191,7 +191,8 @@ describe('FloatingEdge — segment drag', () => {
     expect(screen.queryByTestId('segment-c1-1')).toBeNull();
     expect(screen.queryByTestId('waypoint-c1-0')).toBeNull();
 
-    drag(handle, FROM, { x: FROM.x + clientDelta({ x: 40, y: 0 }).x, y: FROM.y });
+    // Far enough to be a drag on this small pane, whose board stands at 5%.
+    drag(handle, FROM, { x: FROM.x + clientDelta({ x: 100, y: 0 }).x, y: FROM.y });
 
     expect(host.current.commands).toHaveLength(1);
     const route = lastRoute();

@@ -31,6 +31,7 @@ import { ancestorPlatforms } from './hosting'
 import type { PlatformTree } from './hosting'
 import { impliedInterfaces } from './implied'
 import { livenessOf } from './liveness'
+import { holdersOf } from './refines'
 import type { Liveness } from './liveness'
 import { isFlow, isTechnologyRelation } from './relations'
 import { addDays, isTransitionFinished } from './transition'
@@ -141,11 +142,7 @@ type Reading = {
  * refines are one interface said twice, and so are two landings of it.
  */
 function dependantsOf(element: DesignElement, gone: string, { byId, live, model }: Reading): number {
-  const ours = (id: ElementId) => {
-    if (id === element.id) return true
-    const held = byId.get(id)
-    return held?.kind === 'component' && held.parentId === element.id
-  }
+  const ours = (id: ElementId) => holdersOf(id, (one) => byId.get(one)).includes(element.id)
   const theDayBefore = addDays(gone, -1)
   const counted = new Set<string>()
   for (const relation of model.relations) {

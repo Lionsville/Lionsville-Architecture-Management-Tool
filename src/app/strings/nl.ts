@@ -129,6 +129,7 @@ export const NL: Record<keyof typeof EN, string> = {
   'shell.logoAdded': 'Logo “{name}” toegevoegd aan de eigen bibliotheek.',
   'shell.copyOf': '{name} (kopie)',
   'shell.containerDiagram': '{name} · containers',
+  'shell.componentDiagram': '{name} · componenten',
   'shell.chooseBoard': 'Welk bord?',
   'shell.chooseBoardHint': '{name} staat op meer dan één bord.',
   'shell.chooseBoardAsOf': 'Per {day}',

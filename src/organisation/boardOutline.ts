@@ -54,5 +54,13 @@ export function outlineBoards(boards: readonly DesignDiagram[]): BoardOutline {
     if (home) home.under.push(board)
     else loose.push(board)
   }
+  // A container's own diagram (ADR-0053) goes right after the one its container is on, wherever that is listed.
+  for (const board of [...loose]) {
+    const holds = (one: DesignDiagram) => one !== board && one.kind === 'container' && one.members.some((member) => member.id === board.applicationElementId)
+    const list = [...entries.map((entry) => entry.under), loose].find((under) => under.some(holds))
+    if (!list) continue
+    loose.splice(loose.indexOf(board), 1)
+    list.splice(list.findIndex(holds) + 1, 0, board)
+  }
   return { entries, loose }
 }

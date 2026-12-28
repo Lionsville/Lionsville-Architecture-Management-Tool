@@ -130,6 +130,7 @@ export const NL: Record<keyof typeof EN, string> = {
   'kit.dock.value': 'Gezoomd op {percent}%',
   'kit.dock.fit': 'Passend',
   'kit.dock.fitHint': 'Maak het passend in het venster, tot {percent}%',
+  'kit.dock.fitAllHint': 'Toon alles in het venster',
   'kit.dock.home': '100%',
   'kit.dock.homeHint': 'Terug naar 100%',
   'kit.dock.atFloor': 'Zoomen stopt bij {percent}%. Een groter canvas schuift.',

@@ -13,12 +13,12 @@
  * lets it go after a while, with what there is.
  *
  * The distance is written straight on the canvas's element, because a zoom must not
- * render the cards: Card, Zone and Line read it through CSS (`canvasZoomProps`).
+ * render the cards: Card, Zone and Line read it through CSS (`boardZoomProps`).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { useStoreApi, type Node, type Viewport } from '@xyflow/react';
-import { canvasZoomProps } from '../../widgets/kit/zoom';
+import { boardZoomProps } from '../../widgets/kit/zoom';
 import type { Rect } from '../../model/types';
 import { viewportOverNodes, viewportOverRect } from './fitAll';
 import { canvasRooms } from '../../widgets/kit/canvasRoom';
@@ -126,10 +126,12 @@ export function useReadingDistance(container: RefObject<HTMLDivElement | null>, 
       const element = container.current;
       if (!element || zoom === last || element.dataset.capturing) return;
       last = zoom;
-      const said = canvasZoomProps(zoom, wordsFrom, scale);
+      const said = boardZoomProps(zoom, wordsFrom, scale);
       element.dataset.distance = said['data-distance'];
       element.dataset.labels = said['data-labels'];
+      element.toggleAttribute('data-overview', said['data-overview']);
       element.style.setProperty('--canvas-zoom', said.style['--canvas-zoom']);
+      element.style.setProperty('--region-zoom', said.style['--region-zoom']);
     };
     apply(flow.getState().transform[2]);
     return flow.subscribe((state) => apply(state.transform[2]));
@@ -144,15 +146,21 @@ export function atFullSize(element: Element | null | undefined): () => void {
   const canvas = element?.closest<HTMLElement>('[data-distance]');
   if (!canvas) return () => undefined;
   const { distance, labels } = canvas.dataset;
+  const overview = canvas.hasAttribute('data-overview');
   const zoom = canvas.style.getPropertyValue('--canvas-zoom');
+  const region = canvas.style.getPropertyValue('--region-zoom');
   canvas.dataset.capturing = 'true';
   canvas.dataset.distance = 'middle';
   canvas.dataset.labels = 'words';
+  canvas.removeAttribute('data-overview');
   canvas.style.setProperty('--canvas-zoom', '1');
+  canvas.style.setProperty('--region-zoom', '1');
   return () => {
     delete canvas.dataset.capturing;
     if (distance) canvas.dataset.distance = distance;
     if (labels) canvas.dataset.labels = labels;
+    canvas.toggleAttribute('data-overview', overview);
     canvas.style.setProperty('--canvas-zoom', zoom);
+    canvas.style.setProperty('--region-zoom', region);
   };
 }

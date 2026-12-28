@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { describe, expect, it } from 'vitest'
-import { canvasZoomProps, clampZoom, clampZoomTo, modZoomKey, plainZoomKey, readingDistance, stepZoom, stepZoomAlong, wheelFactor, zoomAbout, ZOOM_CEILING, ZOOM_FLOOR } from './zoom'
+import { BOARD_ZOOM, boardZoomProps, canvasZoomProps, clampZoom, clampZoomTo, modZoomKey, plainZoomKey, readingDistance, stepZoom, stepZoomAlong, wheelFactor, zoomAbout, ZOOM_CEILING, ZOOM_FLOOR } from './zoom'
 import type { ZoomChord } from './zoom'
 
 const chord = (over: Partial<ZoomChord>): ZoomChord => ({ key: '', code: '', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, ...over })
@@ -113,5 +113,30 @@ describe('a canvas with a range of its own', () => {
   it('stays at an end', () => {
     expect(stepZoomAlong(3, 'in', range)).toBe(3)
     expect(stepZoomAlong(0.2, 'out', range)).toBe(0.2)
+  })
+})
+
+describe('a board, read from further off than any other canvas (ADR-0053)', () => {
+  it('steps through its own range and stops only at its ends', () => {
+    expect(stepZoomAlong(0.6, 'out', BOARD_ZOOM)).toBe(0.5)
+    expect(stepZoomAlong(0.05, 'out', BOARD_ZOOM)).toBe(0.05)
+    expect(stepZoomAlong(2, 'in', BOARD_ZOOM)).toBe(2.5)
+    expect(zoomAbout({ x: 0, y: 0, zoom: 1 }, { x: 0, y: 0 }, 0.1, BOARD_ZOOM).zoom).toBe(0.1)
+  })
+
+  it('says what the other canvases say down to 60%, then lets words shrink slower than the board', () => {
+    expect(boardZoomProps(0.8).style['--canvas-zoom']).toBe(canvasZoomProps(0.8).style['--canvas-zoom'])
+    const onScreen = (zoom: number) => zoom / Number(boardZoomProps(zoom).style['--canvas-zoom'])
+    expect(onScreen(0.6)).toBeCloseTo(1)
+    expect(onScreen(0.4)).toBeCloseTo(Math.sqrt(0.4 / 0.6), 2)
+    expect(onScreen(0.3)).toBeGreaterThan(0.7)
+  })
+
+  it('is an overview under 30%, where what holds the cards keeps its name at its size', () => {
+    expect(boardZoomProps(0.31)['data-overview']).toBe(false)
+    expect(boardZoomProps(0.2)['data-overview']).toBe(true)
+    expect(boardZoomProps(0.2).style['--region-zoom']).toBe('0.2')
+    // The person's larger text reaches it as a scale on the whole drawing.
+    expect(boardZoomProps(0.4, 0.5, 1.5)['data-overview']).toBe(true)
   })
 })

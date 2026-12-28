@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { placedNodes } from '../model/placement';
 import { useReactFlow } from '@xyflow/react';
 import { useFitBoard } from './canvas/fitAll';
-import { stepZoom } from '../widgets/kit/zoom';
+import { BOARD_ZOOM, stepZoomAlong } from '../widgets/kit/zoom';
 import { GRID_SIZE } from './canvas/DiagramCanvas';
 import { namedAsCopies, pasteOffsetFor, serializeSelection, type ClipboardPayload } from '../model/clipboard';
 import { NODE_SIZES } from '../model/placement';
@@ -472,10 +472,10 @@ function dispatch(
       return;
     }
     case 'zoom-in':
-      void view.zoomTo(stepZoom(view.getZoom(), 'in'));
+      void view.zoomTo(stepZoomAlong(view.getZoom(), 'in', BOARD_ZOOM));
       return;
     case 'zoom-out':
-      void view.zoomTo(stepZoom(view.getZoom(), 'out'));
+      void view.zoomTo(stepZoomAlong(view.getZoom(), 'out', BOARD_ZOOM));
       return;
     case 'fit-view':
       view.fitView();

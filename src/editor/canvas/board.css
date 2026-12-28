@@ -25,6 +25,20 @@
 .lv-group-name .kit-zone__name { white-space: nowrap; }
 .lv-group-name .kit-zone__head { width: fit-content; max-width: 100%; box-sizing: border-box; background: var(--zone-fill); }
 
+/*
+ * The distances of a board (ADR-0053). What holds cards — a band, a group, a boundary, a
+ * layer — keeps its name's size on screen however far off, and is what an overview is read
+ * by; a card there is a shape in its place, in the colour it has, and its lines are thin.
+ */
+.lv-board :is(.kit-zone, .lv-layer, .lv-deployment) { --canvas-zoom: var(--region-zoom, 1); }
+.lv-board[data-overview] .lv-tile > *,
+.lv-board[data-overview] .lv-tile__corner,
+.lv-board[data-overview] .lv-edge-chip:not([data-up]) { visibility: hidden; }
+.lv-board[data-overview] .lv-tile { background: var(--card-overview, var(--card-edge)); }
+.lv-board[data-overview] .lv-tile[data-lens] { background: var(--lv-lens-ink); }
+.lv-board[data-overview] .lv-tile[data-context] { background: transparent; }
+.lv-board[data-overview] .kit-zone__name { text-shadow: 0 0 calc(3px / var(--region-zoom, 1)) var(--canvas-ground); }
+
 /* Say it once for a tile: fills its stored box and never spills out of it. */
 .lv-tile { width: 100%; height: 100%; overflow: hidden; }
 .lv-tile--outside { border-style: dashed; }

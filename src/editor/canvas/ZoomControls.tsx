@@ -6,9 +6,8 @@ import type { RefObject } from 'react';
 import { Panel, useReactFlow, useStore } from '@xyflow/react';
 import { CanvasDock } from '../../widgets/kit/CanvasDock';
 import { steppedZoomTarget, useCanvasZoom } from '../../widgets/kit/useCanvasZoom';
-import { stepZoom, zoomAbout, ZOOM_HOME } from '../../widgets/kit/zoom';
-import { fitFloorAt, useFitBoard } from './fitAll';
-import { useTextScale } from '../../widgets/kit/useTextScale';
+import { BOARD_ZOOM, stepZoomAlong, zoomAbout, ZOOM_HOME } from '../../widgets/kit/zoom';
+import { useFitBoard } from './fitAll';
 import { useStrings } from '../../i18n/LanguageContext';
 
 /**
@@ -25,14 +24,14 @@ export function useBoardZoom(container: RefObject<HTMLDivElement | null>): (elem
       const box = container.current?.getBoundingClientRect();
       const about = at ?? { x: (box?.width ?? 0) / 2, y: (box?.height ?? 0) / 2 };
       // At once: a press reads the zoom the last one left, and one still animating has not left it yet.
-      void setViewport(zoomAbout(getViewport(), about, zoom));
+      void setViewport(zoomAbout(getViewport(), about, zoom, BOARD_ZOOM));
     },
     fit: () => fit(),
     pan: (dx) => {
       const at = getViewport();
       void setViewport({ ...at, x: at.x + dx });
     },
-  }), { wheel: false, plainKeys: false });
+  }, BOARD_ZOOM), { wheel: false, plainKeys: false });
   return useCallback((element: HTMLDivElement | null) => {
     container.current = element;
     attach(element);
@@ -52,17 +51,17 @@ export function ZoomControls({ grid, map, note }: {
   const { zoomTo, getZoom } = useReactFlow();
   const fit = useFitBoard();
   const zoom = useStore((state) => state.transform[2]);
-  // Fit stops where the drawing's floor is at this text size, and its hint says so.
-  const fitFloor = fitFloorAt(useTextScale());
   return (
     <Panel position="bottom-left">
       <CanvasDock
         corner={false}
-        fitFloor={fitFloor}
+        floor={BOARD_ZOOM.floor}
+        ceiling={BOARD_ZOOM.ceiling}
+        fitFloor={0}
         data-testid="zoom-controls"
         zoom={zoom}
-        onZoomIn={() => void zoomTo(stepZoom(getZoom(), 'in'))}
-        onZoomOut={() => void zoomTo(stepZoom(getZoom(), 'out'))}
+        onZoomIn={() => void zoomTo(stepZoomAlong(getZoom(), 'in', BOARD_ZOOM))}
+        onZoomOut={() => void zoomTo(stepZoomAlong(getZoom(), 'out', BOARD_ZOOM))}
         onFit={() => fit()}
         onHome={() => void zoomTo(ZOOM_HOME, { duration: 300 })}
         {...(grid ? {

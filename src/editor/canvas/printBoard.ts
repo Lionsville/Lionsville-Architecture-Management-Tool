@@ -165,6 +165,8 @@ function drawing(board: HTMLElement, viewport: { x: number; y: number; zoom: num
   copy.dataset.distance = 'middle';
   copy.dataset.labels = 'words';
   copy.style.setProperty('--canvas-zoom', '1');
+  copy.style.setProperty('--region-zoom', '1');
+  copy.removeAttribute('data-overview');
   // A copy is no control: an agent or a test looking for the board finds the one on the screen.
   for (const named of [copy, ...copy.querySelectorAll<HTMLElement>('[data-guide], [data-testid]')]) {
     named.removeAttribute('data-guide');

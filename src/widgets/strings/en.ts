@@ -129,6 +129,7 @@ export const EN = {
   'kit.dock.value': 'Zoomed to {percent}%',
   'kit.dock.fit': 'Fit',
   'kit.dock.fitHint': 'Fit it to the window, down to {percent}%',
+  'kit.dock.fitAllHint': 'Show all of it in the window',
   'kit.dock.home': '100%',
   'kit.dock.homeHint': 'Back to 100%',
   'kit.dock.atFloor': 'Zoom stops at {percent}%. A larger canvas scrolls.',

@@ -263,7 +263,7 @@ export function usesChoices(element: DesignElement, model: DesignModel, technolo
  * owning scope's business (ADR-0012 §3).
  */
 export function offersContainer(element: DesignElement, model: DesignModel): boolean {
-  return element.kind === 'application'
+  return (element.kind === 'application' || element.kind === 'component')
     && element.ref === undefined
     && !model.diagrams.some((d) => d.kind === 'container' && d.applicationElementId === element.id);
 }

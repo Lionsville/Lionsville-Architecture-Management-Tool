@@ -55,7 +55,7 @@ export function useDiagramActions(deps: {
     if (existing) { session.setActiveDiagramId(existing.id); return }
     const diagram = seedContainerDiagram(m, applicationId, {
       id: makeId('cd'),
-      name: (name) => s('shell.containerDiagram', { name }),
+      name: (name) => s(m.elements.find((one) => one.id === applicationId)?.kind === 'component' ? 'shell.componentDiagram' : 'shell.containerDiagram', { name }),
     })
     if (!diagram) return
     // `needsLayout` came with the seed: the editor lays the new tab out once,

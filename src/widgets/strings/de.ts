@@ -130,6 +130,7 @@ export const DE: Record<keyof typeof EN, string> = {
   'kit.dock.value': 'Gezoomt auf {percent} %',
   'kit.dock.fit': 'Einpassen',
   'kit.dock.fitHint': 'Ins Fenster einpassen, bis {percent} %',
+  'kit.dock.fitAllHint': 'Alles im Fenster zeigen',
   'kit.dock.home': '100%',
   'kit.dock.homeHint': 'Zurück auf 100 %',
   'kit.dock.atFloor': 'Der Zoom endet bei {percent} %. Eine größere Fläche wird gescrollt.',

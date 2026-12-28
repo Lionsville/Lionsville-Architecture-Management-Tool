@@ -57,12 +57,12 @@ export const ApplicationBoundaryNode = memo(function ApplicationBoundaryNode({
         aside={(
           <>
             <NodeIcon element={element} size={iconSlotSize(element, 16)} />
-            {`[${t('c4.application')}]`}
+            {`[${t(data.c4Inner ? 'c4.container' : 'c4.application')}]`}
             {data.showLifecycle && lifecycleWord(data.phase ?? element.lifecycle, t)}
           </>
         )}
       >
-        {data.c4Empty && <EmptyBoundary name={element.name} />}
+        {data.c4Empty && <EmptyBoundary name={element.name} inner={data.c4Inner === true} />}
       </Zone>
       {RIM_SIDES.map((side) => <div key={side} className="lv-boundary__rim" data-side={side} data-testid={`boundary-rim-${side}`} />)}
     </NodeShell>
@@ -73,7 +73,7 @@ export const ApplicationBoundaryNode = memo(function ApplicationBoundaryNode({
 const RIM_SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
 /** What a new diagram is for and its first step, where a person can take it. Holds its size, as the name does. */
-function EmptyBoundary({ name }: { name: string }) {
+function EmptyBoundary({ name, inner }: { name: string; inner: boolean }) {
   const { t } = useStrings();
   const { onAddContainer } = useContext(ContainerBoardContext);
   return (
@@ -83,8 +83,8 @@ function EmptyBoundary({ name }: { name: string }) {
         state="empty"
         compact
         title={t('c4.emptyTitle', { name })}
-        body={onAddContainer ? t('c4.emptyHow', { name }) : t('c4.emptyRead')}
-        {...(onAddContainer ? { action: { label: t('c4.emptyAdd'), onPress: onAddContainer, dataGuide: 'board.addContainer' } } : {})}
+        body={onAddContainer ? t(inner ? 'c4.emptyInnerHow' : 'c4.emptyHow', { name }) : t(inner ? 'c4.emptyInnerRead' : 'c4.emptyRead')}
+        {...(onAddContainer ? { action: { label: t(inner ? 'c4.emptyInnerAdd' : 'c4.emptyAdd'), onPress: onAddContainer, dataGuide: 'board.addContainer' } } : {})}
       />
     </div>
   );

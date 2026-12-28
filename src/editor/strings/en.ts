@@ -794,6 +794,18 @@ export const EN = {
   'node.containersNone': 'No containers yet',
   'node.containersOne': '1 container',
   'node.containersMany': '{count} containers',
+  'menu.openComponents': 'Open component diagram',
+  'menu.createComponents': 'Create component diagram',
+  'c4.componentTitle': 'Component diagram for {name}',
+  'c4.component': 'Component',
+  'c4.componentOf': 'Component: {technology}',
+  'c4.emptyInnerHow': 'A component is a part of a container that does one thing: a module, a job, an endpoint. Add the first, and the lines around {name} can arrive at it.',
+  'c4.emptyInnerAdd': 'Add a component',
+  'c4.emptyInnerRead': 'No component has been added to this container yet.',
+  'node.componentsNone': 'No components yet',
+  'node.componentsOne': '1 component',
+  'node.componentsMany': '{count} components',
+  'inspector.componentView': 'Component view',
 
   // The documentation page and its doors.
   'menu.openDocumentation': 'Open the record',

@@ -130,6 +130,7 @@ export const DE: Record<keyof typeof EN, string> = {
   'shell.logoAdded': 'Logo „{name}“ zur eigenen Bibliothek hinzugefügt.',
   'shell.copyOf': '{name} (Kopie)',
   'shell.containerDiagram': '{name} · Container',
+  'shell.componentDiagram': '{name} · Komponenten',
   'shell.chooseBoard': 'Welches Board?',
   'shell.chooseBoardHint': '{name} ist auf mehr als einem Board gezeichnet.',
   'shell.chooseBoardAsOf': 'Stand {day}',

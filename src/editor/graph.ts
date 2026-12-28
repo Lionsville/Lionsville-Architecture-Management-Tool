@@ -19,7 +19,7 @@ import { placedNodes,
   unionRects,
 } from '../model/placement';
 import { nodeFigure } from '../model/kinds';
-import { hoistedEnd, landedInterfaces } from '../model/containerDiagram';
+import { hoistedEnd, isComponentView, landedInterfaces } from '../model/containerDiagram';
 import { isFlow } from '../model/relations';
 import { edgeRoutesOf, isAutoRoute, routeSides, routeSource } from '../model/routes';
 import { isGoneOn, phaseAt } from '../model/lifecycle';
@@ -147,6 +147,7 @@ export function buildNodes(args: BuildGraphArgs, previous?: readonly ElementNode
   }
 
   const aspectConfig = aspectConfigFor(args.diagram);
+  const componentView = isComponentView(args.diagram, (id) => elementsById.get(id));
   const sayType = roomToSayItsType(args.diagram, elementsById);
   const clearOfGrown = boxesClearOfGrownBoundary(args, elementsById);
   const nodes: ElementNode[] = [];
@@ -197,9 +198,9 @@ export function buildNodes(args: BuildGraphArgs, previous?: readonly ElementNode
         readOnly: args.readOnly,
         aspectConfig,
         hasContainerDiagram:
-          element.kind === 'application' && containerDiagramApps.has(element.id),
+          (element.kind === 'application' || element.kind === 'component') && containerDiagramApps.has(element.id),
         ...(containerCounts.has(element.id) ? { containerCount: containerCounts.get(element.id) } : {}),
-        ...(args.diagram.kind === 'container' && !isBoundary && element.kind !== 'component' ? { c4Context: true } : {}),
+        ...c4Data(args.diagram, element, isBoundary, componentView),
         ...(isBoundary && !containerCounts.has(element.id) ? { c4Empty: true } : {}),
         resizeLimits: {
           min: nodeMinSize(figure),
@@ -217,6 +218,14 @@ export function buildNodes(args: BuildGraphArgs, previous?: readonly ElementNode
   const boundaryAt = nodes.findIndex((node) => node.type === 'applicationBoundary');
   if (boundaryAt > 0) nodes.unshift(...nodes.splice(boundaryAt, 1));
   return keepingUnchanged(withoutHelpOverContent(nodes), previous, sameNode);
+}
+
+/** What a box is on a container diagram: around the subject, or — inside a container — one of its components. */
+function c4Data(diagram: DesignDiagram, element: DesignElement, isBoundary: boolean, componentView: boolean): Partial<ElementNodeData> {
+  if (diagram.kind !== 'container') return {};
+  const inside = element.kind === 'component' && element.parentId === diagram.applicationElementId;
+  if (!isBoundary && !inside) return { c4Context: true };
+  return componentView ? { c4Inner: true } : {};
 }
 
 /** The room the empty boundary's helper takes, in canvas units: under the boundary's head, centred. */
@@ -632,6 +641,7 @@ function sameNodeData(held: ElementNodeData, next: ElementNodeData): boolean {
     held.containerCount === next.containerCount &&
     held.c4Context === next.c4Context &&
     held.c4Empty === next.c4Empty &&
+    held.c4Inner === next.c4Inner &&
     held.showLifecycle === next.showLifecycle &&
     held.phase === next.phase &&
     // By identity: see `StandInNote`. The supplier holds one object per record

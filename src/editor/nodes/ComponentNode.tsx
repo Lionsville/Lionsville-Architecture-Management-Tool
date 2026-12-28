@@ -13,6 +13,9 @@ import type { ElementNodeProps } from './nodeData';
 export const ComponentNode = memo(function ComponentNode({ data, selected }: ElementNodeProps) {
   const { t } = useStrings();
   const technology = data.element.technology?.trim();
-  const type = technology ? t('c4.containerOf', { technology }) : t('c4.container');
+  const inner = data.c4Inner === true;
+  const type = technology
+    ? t(inner ? 'c4.componentOf' : 'c4.containerOf', { technology })
+    : t(inner ? 'c4.component' : 'c4.container');
   return <BoardTile data={data} selected={selected} shape="component" sub={<TileType words={type} />} />;
 });

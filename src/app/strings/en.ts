@@ -232,6 +232,7 @@ export const EN = {
   'shell.copyOf': '{name} (copy)',
   /** The name a newly created container view gets. */
   'shell.containerDiagram': '{name} · containers',
+  'shell.componentDiagram': '{name} · components',
   /**
    * What you are working from — the first thing on the bar, because it was
    * the one thing the bar did not say (ADR-0005). A folder by its name: the

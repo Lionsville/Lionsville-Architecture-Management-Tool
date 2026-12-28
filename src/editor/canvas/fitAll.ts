@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom';
 import { getNodesBounds, useReactFlow, useStoreApi, type Node, type Viewport } from '@xyflow/react';
 import type { Rect } from '../../model/types';
 import { canvasRooms } from '../../widgets/kit/canvasRoom';
-import { frameInRooms, NO_INSETS, ZOOM_CEILING, ZOOM_FLOOR } from '../../widgets/kit/zoom';
+import { BOARD_ZOOM, frameInRooms, NO_INSETS } from '../../widgets/kit/zoom';
 import type { Insets } from '../../widgets/kit/zoom';
 import { textScale } from '../../widgets/kit/tokens';
 import { useStrings } from '../../i18n/LanguageContext';
@@ -25,9 +25,9 @@ import { PRINT_MARGIN, PRINT_SHEET, printLayout, printObstacles, printSheets } f
  */
 export const FIT_ALL = { padding: 0.1, includeHiddenNodes: true, maxZoom: 1 } as const;
 
-/** How far the canvas zooms out and in, as every canvas does; the first framing is held to the same. */
-export const MIN_ZOOM = ZOOM_FLOOR;
-export const MAX_ZOOM = ZOOM_CEILING;
+/** How far a board zooms out and in (ADR-0053): far enough that Fit always shows all of it. */
+export const MIN_ZOOM = BOARD_ZOOM.floor;
+export const MAX_ZOOM = BOARD_ZOOM.ceiling;
 
 /**
  * The viewport that frames these nodes in a pane of this size, or `undefined`
@@ -72,30 +72,19 @@ export function sheetOf(board: ParentNode): Rect | undefined {
   return { x, y, width, height };
 }
 
-/** Where Fit stops at this text size: the floor, scaled as the drawing is. */
-export function fitFloorAt(scale: number): number {
-  return Math.min(MIN_ZOOM * scale, MAX_ZOOM);
-}
-
-/**
- * Where a board left earlier in the session goes back to, at the text size now: a
- * place under the floor this size gives was left at a smaller size, and is framed
- * again instead, since at 150% a board put back at 61% cut its names and said its
- * lines as numbers while every board opened since stood at 90%.
- */
-export function keptAtTextSize<T extends { zoom: number }>(kept: T | undefined, scale: number): T | undefined {
-  return kept && kept.zoom >= fitFloorAt(scale) - 0.005 ? kept : undefined;
-}
+/** The part of a pane its panels must leave for a frame to stand beside them: with less, it is framed under them rather than shrunk to a stamp. */
+const LEAST_ROOM = 0.4;
 
 /**
  * The viewport that frames this rectangle of the board in a pane of this size, in
- * the room its dock and its key leave (`widgets/kit/canvasRoom`). A board too large
- * for the room even at the floor starts at its top left there, and the rest is a pan.
+ * the room its dock and its key leave (`widgets/kit/canvasRoom`): all of it, always.
  */
 export function viewportOverRect(rect: Rect, width: number, height: number, rooms: Insets | readonly Insets[] = NO_INSETS): Viewport | undefined {
-  // At a larger text size the drawing is framed larger, all of it (`canvasZoomProps`): its floor and its 100% scale with it.
+  // At a larger text size the drawing is framed larger, all of it (`canvasZoomProps`): its 100% scales with it.
   const scale = textScale();
-  return frameInRooms(rect, { width, height }, Array.isArray(rooms) ? rooms : [rooms as Insets], { floor: fitFloorAt(scale), ceiling: Math.min(FIT_ALL.maxZoom * scale, MAX_ZOOM) });
+  const all: readonly Insets[] = Array.isArray(rooms) ? rooms : [rooms as Insets];
+  const roomy = all.filter((room) => width - room.left - room.right >= width * LEAST_ROOM && height - room.top - room.bottom >= height * LEAST_ROOM);
+  return frameInRooms(rect, { width, height }, roomy.length > 0 ? roomy : [NO_INSETS], { floor: MIN_ZOOM, ceiling: Math.min(FIT_ALL.maxZoom * scale, MAX_ZOOM) });
 }
 
 /**

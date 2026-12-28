@@ -45,7 +45,7 @@ export type CanvasDockProps = {
   corner?: boolean
   /** Where − and + stop, for a canvas with a range of its own. */
   floor?: number
-  /** Where Fit stops, said in its hint, where it is not the floor. */
+  /** Where Fit stops, said in its hint, where it is not the floor. 0 is a canvas whose Fit always shows all of it. */
   fitFloor?: number
   ceiling?: number
   'data-testid'?: string
@@ -73,7 +73,7 @@ export function CanvasDock({ zoom, onZoomIn, onZoomOut, onFit, onHome, grid, gri
         <Button variant="quiet" size="small" aria-label={t('kit.dock.zoomIn')} data-limit={zoom >= ceiling || undefined} onClick={onZoomIn} data-testid="zoom-in">+</Button>
       </Tooltip>
       <span className="kit-dock__rule" />
-      <Tooltip title={hint(t('kit.dock.fitHint', { percent: Math.round((fitFloor ?? floor) * 100) }), `${shift}1`)} placement="top">
+      <Tooltip title={hint(fitFloor === 0 ? t('kit.dock.fitAllHint') : t('kit.dock.fitHint', { percent: Math.round((fitFloor ?? floor) * 100) }), `${shift}1`)} placement="top">
         <Button variant="quiet" size="small" onClick={onFit} data-testid="zoom-fit">{t('kit.dock.fit')}</Button>
       </Tooltip>
       <Tooltip title={hint(t('kit.dock.homeHint'), `${mod}0`)} placement="top">

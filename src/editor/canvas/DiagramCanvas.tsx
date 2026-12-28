@@ -79,9 +79,8 @@ import type { OverlayLegendProps } from './OverlayLegend';
 import { BoardChrome, BoardConnectionLine, boardAttributes, EmptyBoardNote, useAskAdd } from './BoardOverlays';
 import type { AddRequest } from '../AddPicker';
 import type { OverlayMark } from '../theme/overlayColors';
-import { FLOW_OPTIONS, linesInTabOrder, selectGroup } from './flowParts';
-import { keptAtTextSize, MAX_ZOOM, MIN_ZOOM, useFitBoard } from './fitAll';
-import { textScale } from '../../widgets/kit/tokens';
+import { FLOW_OPTIONS, linesInTabOrder, reconnectedEnds, selectGroup } from './flowParts';
+import { MAX_ZOOM, MIN_ZOOM, useFitBoard } from './fitAll';
 import { BoardFocusProvider, BoardFocusSheet, useBoardFocusing } from './boardFocus';
 import { useBoardFrame, useReadingDistance } from './useBoardFrame';
 import { DENSE_LABEL_WORDS_FROM } from '../../widgets/kit/zoom';
@@ -507,7 +506,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   const viewports = props.viewports;
   const viewportOwner = useRef(props.diagram.id);
   viewportOwner.current = props.diagram.id;
-  const kept = useRef(keptAtTextSize(viewports?.recall(props.diagram.id), textScale()));
+  const kept = useRef(viewports?.recall(props.diagram.id));
   const [initialised, setInitialised] = useState(false);
   const handleViewportChange = useCallback((viewport: Viewport) => {
     viewports?.keep(viewportOwner.current, viewport);
@@ -920,13 +919,9 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       const dropped = draggedEndRef.current === 'source' ? newConnection.source : newConnection.target;
       if (landOrMove(oldEdge.id, dropped)) return;
       const sides = altConnectRef.current ? sidesFromHandles(newConnection) : undefined;
-      actions.reconnect(
-        oldEdge.id,
-        { sourceId: newConnection.source, targetId: newConnection.target },
-        sides,
-      );
+      actions.reconnect(oldEdge.id, reconnectedEnds(props.model, oldEdge.id, draggedEndRef.current, newConnection), sides);
     },
-    [actions, landOrMove],
+    [actions, landOrMove, props.model.relations],
   );
 
   /**

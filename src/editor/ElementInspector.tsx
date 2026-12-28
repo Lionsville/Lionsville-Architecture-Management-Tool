@@ -154,7 +154,7 @@ function Elsewhere({ owned, t }: { owned: NonNullable<ElementInspectorProps['own
 /** An application with a diagram says what is under it, and offers the way down first. */
 function OpenContainerDiagram({ element, model, diagram, onOpenView, dayShown }: Pick<ElementInspectorProps, 'element' | 'model' | 'diagram' | 'onOpenView' | 'dayShown'>) {
   const { t, language } = useStrings();
-  if (element.kind !== 'application' || !onOpenView) return null;
+  if ((element.kind !== 'application' && element.kind !== 'component') || !onOpenView) return null;
   const under = model.diagrams.find((one) => one.kind === 'container' && one.applicationElementId === element.id);
   if (!under || under.id === diagram?.id) return null;
   const count = model.elements.filter((one) => one.kind === 'component' && one.parentId === element.id).length;
@@ -162,7 +162,7 @@ function OpenContainerDiagram({ element, model, diagram, onOpenView, dayShown }:
     <div className="inspector-open-under">
       <Button variant="primary" size="small" data-testid="open-container" data-guide="inspector.openContainer" onClick={() => onOpenView(under.id)}>{t('menu.openContainer')}</Button>
       <span>
-        {containersWord(count, t).replace(' ›', '')}
+        {containersWord(count, t, element.kind === 'component').replace(' ›', '')}
         {dayShown ? ` · ${t('inspector.opensOn', { day: formatDay(dayShown, language) })}` : ''}
       </span>
     </div>

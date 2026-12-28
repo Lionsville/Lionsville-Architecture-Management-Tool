@@ -6,6 +6,7 @@
  * the shortcuts, the export, ⌘F, and a diagram's rename and settings.
  */
 import { useCallback, useState } from 'react';
+import { isComponentView } from '../model/containerDiagram';
 import type { ComponentProps } from 'react';
 import { deletionSummary, rolesEndedSentences } from '../model/deletion';
 import type { DeletionSummary } from '../model/deletion';
@@ -94,7 +95,7 @@ export function EditorDialogs({ state, diagram, deletes, exports, dialogs, roles
       {exportOptions && exportSize && (
         <ExportDialog
           open
-          name={diagram.kind === 'container' ? t('c4.containerTitle', { name: exportedApplication(diagram, state.model) }) : diagram.name}
+          name={diagram.kind === 'container' ? t(isComponentView(diagram, (id) => state.model.elements.find((one) => one.id === id)) ? 'c4.componentTitle' : 'c4.containerTitle', { name: exportedApplication(diagram, state.model) }) : diagram.name}
           offersLineList={diagram.kind === 'container'}
           options={exportOptions}
           onChange={exports.setExportOptions}

@@ -3,6 +3,7 @@
 
 import { useMemo, useState } from 'react';
 import { placedNodes } from '../model/placement';
+import { applicationOf } from '../model/refines';
 import type { ColourBy, OverlayBand } from '../model/overlay';
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
@@ -810,7 +811,7 @@ function Breadcrumb({
   const application = model.elements.find((e) => e.id === activeDiagram.applicationElementId);
   const parent = levelUpOf(model, activeDiagram, cameFrom);
   const name = application?.name ?? activeDiagram.name;
-  const title = t('c4.containerTitle', { name });
+  const title = t(application?.kind === 'component' ? 'c4.componentTitle' : 'c4.containerTitle', { name });
   const pressed = pageUp ? () => onActiveDiagramChange(activeDiagram.id) : onOpenThisView;
   return (
     <div className="lv-levelbar" data-page-up={pageUp || undefined}>
@@ -852,13 +853,17 @@ function containerEntries(model: DesignModel, diagramId: string): { id: string; 
   if (!diagram || diagram.kind !== 'layer7') return [];
   const placed = new Set(placedNodes(diagram).map((p) => p.id));
   return model.diagrams
-    .filter((d) => d.kind === 'container' && d.applicationElementId !== undefined && placed.has(d.applicationElementId))
+    .filter((d) => d.kind === 'container' && d.applicationElementId !== undefined
+      && placed.has(applicationOf(d.applicationElementId, (id) => model.elements.find((e) => e.id === id))))
     .map((d) => ({ id: d.id, name: model.elements.find((e) => e.id === d.applicationElementId)?.name ?? d.name }));
 }
 
 /** Where a level up goes: the board this was opened from, else the first board that places it, else the first board. */
 export function levelUpOf(model: DesignModel, diagram: DesignDiagram, cameFrom: string | undefined): DesignDiagram | undefined {
-  return model.diagrams.find((d) => d.id === cameFrom) ?? model.diagrams.find(
+  // A container's own diagram is inside its application's (ADR-0053): that is the level up, whatever it was opened from.
+  const holder = model.elements.find((e) => e.id === diagram.applicationElementId && e.kind === 'component')?.parentId;
+  const above = holder === undefined ? undefined : model.diagrams.find((d) => d.kind === 'container' && d.applicationElementId === holder);
+  return above ?? model.diagrams.find((d) => d.id === cameFrom) ?? model.diagrams.find(
     (d) => d.kind === 'layer7' && placedNodes(d).some((p) => p.id === diagram.applicationElementId),
   ) ?? model.diagrams.find((d) => d.kind === 'layer7');
 }

@@ -34,6 +34,16 @@ export function clampZoom(zoom: number): number {
  */
 export type ZoomRange = { readonly floor: number; readonly ceiling: number; readonly stops: readonly number[] }
 
+/**
+ * A board's own range (ADR-0053). It has no floor a reader meets: a board is read whole
+ * from as far off as it takes, and what keeps it readable there is what its cards say at
+ * that distance (`boardZoomProps`), not a limit. The stops are the numbers a person says.
+ */
+export const BOARD_ZOOM: ZoomRange = {
+  floor: 0.05, ceiling: 4,
+  stops: [0.05, 0.08, 0.12, 0.16, 0.2, 0.25, 0.33, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4],
+}
+
 export function clampZoomTo(zoom: number, range: ZoomRange): number {
   return Math.min(range.ceiling, Math.max(range.floor, Math.round(zoom * 1000) / 1000))
 }
@@ -56,8 +66,8 @@ export function stepZoom(zoom: number, way: 'in' | 'out'): number {
 }
 
 /** The viewport at another zoom with the point `at`, in the pane's pixels, still over the same place. */
-export function zoomAbout(viewport: Viewport, at: Point, zoom: number): Viewport {
-  const next = clampZoom(zoom)
+export function zoomAbout(viewport: Viewport, at: Point, zoom: number, range?: ZoomRange): Viewport {
+  const next = range ? clampZoomTo(zoom, range) : clampZoom(zoom)
   const ratio = next / viewport.zoom
   return { x: at.x - (at.x - viewport.x) * ratio, y: at.y - (at.y - viewport.y) * ratio, zoom: next }
 }
@@ -141,6 +151,36 @@ export const DENSE_LABEL_WORDS_FROM = 0.9
 export function canvasZoomProps(zoom: number, wordsFrom = LABEL_WORDS_FROM, scale = 1): { 'data-distance': ReadingDistance; 'data-labels': 'words' | 'numbers'; style: Record<'--canvas-zoom', string> } {
   const read = zoom / scale
   return { 'data-distance': readingDistance(read), 'data-labels': read < wordsFrom ? 'numbers' : 'words', style: { '--canvas-zoom': String(Math.min(read, 1)) } }
+}
+
+/** From here down words stop holding their size on screen and shrink with the board, slower than it does. */
+const WORDS_HOLD_TO = 0.6
+
+/** From here down a card is a shape in its place: what is read is the names of what holds them. */
+export const OVERVIEW_BELOW = 0.3
+
+/**
+ * {@link canvasZoomProps} for a board, which goes on further out (ADR-0053).
+ *
+ * Words held at one size on a card that keeps shrinking fill it, then overflow it. So
+ * under 60% a card's words shrink with the square root of the distance: at 30% they are
+ * seven tenths of their size where the card is half, and a name still stands whole on
+ * two lines. Under {@link OVERVIEW_BELOW} even that is noise, and `data-overview` takes
+ * the cards' words away; what a band, a group and a boundary is called holds its size
+ * on screen at any distance, through `--region-zoom`, and is what an overview is read by.
+ */
+export function boardZoomProps(zoom: number, wordsFrom = LABEL_WORDS_FROM, scale = 1): {
+  'data-distance': ReadingDistance; 'data-labels': 'words' | 'numbers'; 'data-overview': boolean
+  style: Record<'--canvas-zoom' | '--region-zoom', string>
+} {
+  const said = canvasZoomProps(zoom, wordsFrom, scale)
+  const read = zoom / scale
+  const held = read < WORDS_HOLD_TO ? Math.sqrt(read * WORDS_HOLD_TO) : Math.min(read, 1)
+  const three = (value: number) => String(Math.round(value * 1000) / 1000)
+  return {
+    'data-distance': said['data-distance'], 'data-labels': said['data-labels'], 'data-overview': read < OVERVIEW_BELOW,
+    style: { '--canvas-zoom': three(held), '--region-zoom': three(Math.min(read, 1)) },
+  }
 }
 
 /**

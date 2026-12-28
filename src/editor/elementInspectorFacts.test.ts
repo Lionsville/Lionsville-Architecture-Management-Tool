@@ -181,7 +181,9 @@ describe('the container offer', () => {
     const app = el('a', 'application');
     expect(offersContainer(app, model([app]))).toBe(true);
     expect(offersContainer(el('a', 'application', { ref: 'x/a' }), model([]))).toBe(false);
-    expect(offersContainer(el('c', 'component'), model([]))).toBe(false);
+    // And to a container, whose inside is its components (ADR-0053); to nothing else.
+    expect(offersContainer(el('c', 'component'), model([]))).toBe(true);
+    expect(offersContainer(el('p', 'actor'), model([]))).toBe(false);
     const drawn = { ...model([app]), diagrams: [{ id: 'd', kind: 'container', applicationElementId: 'a' }] } as unknown as DesignModel;
     expect(offersContainer(app, drawn)).toBe(false);
   });

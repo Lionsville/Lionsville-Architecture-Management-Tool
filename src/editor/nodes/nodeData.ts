@@ -51,6 +51,8 @@ export interface ElementNodeData extends Record<string, unknown> {
   containerCount?: number;
   /** A box drawn around a container diagram's subject: it says its type, and recedes. */
   c4Context?: boolean;
+  /** On a container's own diagram: the container, drawn as the boundary, or a component in it (ADR-0053). */
+  c4Inner?: true;
   /** The subject of this diagram with nothing inside it yet. */
   c4Empty?: boolean;
   /**

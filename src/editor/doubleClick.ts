@@ -56,6 +56,11 @@ export function doubleClickTarget(
   if (element.kind === 'platform') return offer(model, elementId, { kind: 'platformReport', platformId: elementId });
   // And the offering's, from the other side (ADR-0014): who leans on it.
   if (element.kind === 'platformService') return offer(model, elementId, { kind: 'serviceReport', serviceId: elementId });
+  if (element.kind === 'component') {
+    // A container goes down to the components in it, where somebody drew them (ADR-0053).
+    const inside = model.diagrams.find((d) => d.kind === 'container' && d.applicationElementId === elementId);
+    if (inside) return offer(model, elementId, { kind: 'container', diagramId: inside.id });
+  }
   if (element.kind !== 'application') return offer(model, elementId, { kind: 'documentation' });
   if (element.ref !== undefined) {
     const show = ownership?.ownerOf(elementId)?.onShow;

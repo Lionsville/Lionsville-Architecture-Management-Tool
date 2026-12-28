@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import type { Node } from '@xyflow/react'
-import { keptAtTextSize, printViewport, PRINT_ROOM } from './fitAll'
+import { printViewport, PRINT_ROOM, viewportOverNodes } from './fitAll'
 
 const card = (id: string, x: number, y: number): Node => ({ id, position: { x, y }, width: 200, height: 100, data: {} })
 
@@ -27,13 +28,14 @@ describe('the board framed for the browser’s Print', () => {
   })
 })
 
-describe('a board left earlier, opened again at the text size now', () => {
-  it('goes back where it was at or over the floor this size gives, and is framed again under it', () => {
-    const left = { x: 10, y: 20, zoom: 0.61 }
-    expect(keptAtTextSize(left, 1)).toBe(left)
-    // Left at 61% at 100% text, opened at 150%: the floor is 90%.
-    expect(keptAtTextSize(left, 1.5)).toBeUndefined()
-    expect(keptAtTextSize({ ...left, zoom: 0.9 }, 1.5)).toEqual({ ...left, zoom: 0.9 })
-    expect(keptAtTextSize(undefined, 1.5)).toBeUndefined()
+describe('a board framed in the window (ADR-0053)', () => {
+  it('shows all of a board however large it is, and never magnifies a small one', () => {
+    const wide = [card('a', 0, 0), card('b', 5500, 2400)]
+    const view = viewportOverNodes(wide, 1200, 800)!
+    expect(view.zoom).toBeLessThan(0.3)
+    expect(view.x).toBeGreaterThanOrEqual(0)
+    expect(5700 * view.zoom + view.x).toBeLessThanOrEqual(1200)
+    expect(2500 * view.zoom + view.y).toBeLessThanOrEqual(800)
+    expect(viewportOverNodes([card('a', 0, 0)], 1200, 800)!.zoom).toBe(1)
   })
 })

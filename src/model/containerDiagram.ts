@@ -13,6 +13,7 @@
 import { transaction } from './commands'
 import type { Command } from './commands'
 import { acceptImplied, impliedInterfaces } from './implied'
+import { holdersOf } from './refines'
 import type { Held } from './refines'
 import type { DesignDiagram, DesignElement, ElementId, Relation } from '.'
 import type { HostModel } from './hostModel'
@@ -41,6 +42,9 @@ export function findContainerDiagram(
  * dashed box drawn around what it hosts (ADR-0013), and a card for it beside
  * that box would be the same fact twice.
  *
+ * The same holds a level down (ADR-0053): a container's own diagram holds the components
+ * in it, and around them what they talk to, which may be the containers beside it.
+ *
  * The order is fixed (application, components, context) because placement
  * follows it: a diagram that comes up differently every time is not a diagram.
  */
@@ -50,19 +54,21 @@ export function containerDiagramMembers(model: HostModel, applicationId: string)
     .map((e) => e.id)
   const inScope = new Set([applicationId, ...componentIds])
 
+  const byId = new Map(model.elements.map((e) => [e.id, e]))
+  const subject = { kind: 'container', applicationElementId: applicationId } as const
+  const drawnAt = (id: string) => hoistedEnd((held) => byId.get(held), subject, id)
+  // What holds the subject is not beside it: a line to the application a container is in says nothing here.
+  const around = new Set(holdersOf(applicationId, (id) => byId.get(id)))
   const context = new Set<string>()
   const addContext = (id: string) => {
-    const other = model.elements.find((e) => e.id === id)
-    if (!other) return
-    const hoisted = other.kind === 'component' && other.parentId !== applicationId
-      ? other.parentId
-      : other.id
-    if (hoisted && !inScope.has(hoisted)) context.add(hoisted)
+    if (byId.has(id) && !inScope.has(id) && !around.has(id)) context.add(id)
   }
   model.relations.forEach((c) => {
     if (c.type !== 'flow') return
-    if (inScope.has(c.sourceId) && !inScope.has(c.targetId)) addContext(c.targetId)
-    if (inScope.has(c.targetId) && !inScope.has(c.sourceId)) addContext(c.sourceId)
+    const source = drawnAt(c.sourceId)
+    const target = drawnAt(c.targetId)
+    if (inScope.has(source)) addContext(target)
+    if (inScope.has(target)) addContext(source)
   })
 
   return [applicationId, ...componentIds, ...context]
@@ -144,6 +150,20 @@ export function removeContainerDiagram(
   if (containers.length === 0) return drop
   const going = new Set(containers)
 
+  // Inside a container the lines are the container's own, said closer (ADR-0053): with its
+  // components gone each goes back to it, and one between two of them says nothing any more.
+  if (byId.get(applicationId)?.kind === 'component') {
+    const within = (id: string) => holdersOf(id, held).some((one) => going.has(one))
+    const back = model.relations.flatMap((line): Command[] => {
+      const source = within(line.sourceId)
+      const target = within(line.targetId)
+      if (source === target || (source ? line.targetId : line.sourceId) === applicationId) return []
+      return [{ type: 'relation.update', id: line.id, patch: source ? { sourceId: applicationId } : { targetId: applicationId } }]
+    })
+    const deeper = model.elements.filter((e) => e.kind === 'component' && !going.has(e.id) && within(e.id)).map((e) => e.id)
+    return transaction([...back, ...[...deeper, ...containers].map((id): Command => ({ type: 'element.delete', id })), drop])
+  }
+
   // Only the interfaces this application's containers were carrying. Another
   // pair's unrefined lines are somebody else's finding and stay one: accepting
   // them here would write rows nobody asked for, on a screen about one view.
@@ -174,6 +194,12 @@ type Subject = Pick<DesignDiagram, 'kind' | 'applicationElementId'>
  * subject's own components are never hoisted: a line to the boundary is what
  * an interface that has NOT landed looks like, and hoisting a landing into one
  * would be drawing the very line the landing replaces.
+ *
+ * With components inside containers (ADR-0053) it is one rule at any depth: an end is
+ * drawn at whatever holds it that stands beside something on the way down to this
+ * diagram's subject. A component deep in a container draws at that container on the
+ * application's diagram, and on the diagram of the container next to it; from another
+ * application, at that application.
  */
 export function hoistedEnd(
   byId: (id: ElementId) => Pick<DesignElement, 'kind' | 'parentId'> | undefined,
@@ -181,11 +207,12 @@ export function hoistedEnd(
   id: ElementId,
 ): ElementId {
   if (diagram.kind !== 'container' || diagram.applicationElementId === undefined) return id
-  const element = byId(id)
-  if (element?.kind !== 'component') return id
-  const parent = element.parentId
-  if (parent === undefined || parent === diagram.applicationElementId) return id
-  return parent
+  const chain = holdersOf(id, byId)
+  if (chain.length === 1) return id
+  const down = holdersOf(diagram.applicationElementId, byId)
+  if (down.includes(id)) return id
+  const beside = chain.findIndex((one, at) => at > 0 && down.includes(one))
+  return beside === -1 ? chain[chain.length - 1] : chain[beside - 1]
 }
 
 /**
@@ -212,12 +239,22 @@ export function landedInterfaces(
   const subject = diagram.applicationElementId
   if (diagram.kind !== 'container' || subject === undefined) return landed
   const onSubject = (id: ElementId) => {
-    const element = byId(id)
-    return element?.kind === 'component' && element.parentId === subject && placed.has(id)
+    const at = hoistedEnd(byId, diagram, id)
+    const element = byId(at)
+    return element?.kind === 'component' && element.parentId === subject && placed.has(at)
   }
   for (const relation of relations) {
     if (relation.refines === undefined) continue
     if (onSubject(relation.sourceId) || onSubject(relation.targetId)) landed.add(relation.refines)
   }
   return landed
+}
+
+/** Whether this view is about the inside of a container: components, the third depth (ADR-0053). */
+export function isComponentView(
+  diagram: Subject,
+  byId: (id: ElementId) => Pick<DesignElement, 'kind'> | undefined,
+): boolean {
+  return diagram.kind === 'container' && diagram.applicationElementId !== undefined
+    && byId(diagram.applicationElementId)?.kind === 'component'
 }

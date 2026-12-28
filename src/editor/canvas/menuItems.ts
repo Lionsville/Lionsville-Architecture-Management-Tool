@@ -345,6 +345,11 @@ function nodeItems(ctx: MenuContext): MenuItem[] {
       items.push({ id: 'create-container', label: t('menu.createContainer'), action: 'create-container' });
     }
   }
+  // A container's inside, one level further down (ADR-0053): the same two entries.
+  if (el.kind === 'component' && !el.standIn) {
+    if (el.hasContainerDiagram) items.push({ id: 'open-container', label: t('menu.openComponents'), action: 'open-container' });
+    else if (!ctx.readOnly) items.push({ id: 'create-container', label: t('menu.createComponents'), action: 'create-container' });
+  }
   // What is on a platform, and what would be left standing if it went
   // (ADR-0013, redone): the same entry and the same action as a container
   // diagram's, because both open what a double-click opens. Always offered —

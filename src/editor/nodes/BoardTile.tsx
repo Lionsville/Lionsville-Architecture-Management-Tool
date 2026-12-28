@@ -120,7 +120,7 @@ function tileClass(shape: NodeShapeKind, outside: boolean): string {
 function tileMarks(data: ElementNodeProps['data'], phase: Lifecycle, statuses: boolean, t: Translate): ReactNode {
   const row = statuses && data.aspectConfig.length > 0;
   const life = data.showLifecycle ? lifecycleWord(phase, t) : undefined;
-  const under = data.hasContainerDiagram ? <span className="lv-tile__under">{containersWord(data.containerCount ?? 0, t)}</span> : undefined;
+  const under = data.hasContainerDiagram ? <span className="lv-tile__under">{containersWord(data.containerCount ?? 0, t, element(data) === 'component')}</span> : undefined;
   if (!row && !life && !under) return undefined;
   return (
     <>
@@ -167,8 +167,11 @@ function cornerMarks(data: ElementNodeProps['data'], t: Translate): ReactNode[] 
   return marks;
 }
 
-/** What is under an application with a diagram, in words on the card. */
-export function containersWord(count: number, t: Translate): string {
+const element = (data: ElementNodeProps['data']) => data.element.kind;
+
+/** What is under an application, or a container, with a diagram: in words on the card. */
+export function containersWord(count: number, t: Translate, inner = false): string {
+  if (inner) return count === 0 ? t('node.componentsNone') : count === 1 ? t('node.componentsOne') : t('node.componentsMany', { count });
   if (count === 0) return t('node.containersNone');
   return count === 1 ? t('node.containersOne') : t('node.containersMany', { count });
 }
