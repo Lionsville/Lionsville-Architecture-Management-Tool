@@ -551,3 +551,32 @@ describe('routeDiagramEdges — real E-Commerce landscape after a manual nudge',
     expect((await routeDiagramEdges(model, diagram)).placements).toEqual([]);
   });
 });
+
+describe('routeDiagramEdges — a container diagram’s boundary as an end', () => {
+  const box = (id: string, kind: 'application' | 'component' | 'externalSystem', parentId?: string) => ({ ...elt(id, kind), ...(parentId ? { parentId } : {}) });
+  /** Two rows of systems under an application: a line to the far row has the near one in its way. */
+  const model = {
+    name: 'ACME',
+    elements: [box('shop', 'application'), box('api', 'component', 'shop'), box('near', 'externalSystem'), box('far', 'externalSystem')],
+    relations: [
+      { type: 'flow', id: 'shop-far', sourceId: 'shop', targetId: 'far', isBidirectional: false },
+      { type: 'flow', id: 'deep', sourceId: 'api', targetId: 'near', isBidirectional: false },
+    ],
+    diagrams: [laidOut({
+      id: 'c', kind: 'container', name: 'Shop', applicationElementId: 'shop',
+      placements: [
+        { id: 'shop', x: 0, y: 0, width: 400, height: 300 }, { id: 'api', x: 100, y: 90 },
+        { id: 'near', x: 100, y: 360 }, { id: 'far', x: 100, y: 520 },
+      ],
+    })],
+  } as unknown as DesignModel;
+
+  it('takes a line round what stands between, where it once ran straight through', async () => {
+    const [diagram] = model.diagrams;
+    const result = await routeDiagramEdges(model, diagram);
+    const route = routeOf(result, 'shop-far')!;
+    expect(route.waypoints.length).toBeGreaterThan(0);
+    const drawn = routedPath(rectFor(model, diagram, 'shop'), rectFor(model, diagram, 'far'), route.waypoints);
+    expect(pathHitsObstacles(drawn, [rectFor(model, diagram, 'near')], 1)).toBe(0);
+  });
+});

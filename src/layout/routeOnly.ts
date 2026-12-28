@@ -14,6 +14,7 @@ import type {
 import { containerBoxes, placedNodes, placementSize } from '../model/placement';
 import { nodeFigure } from '../model/kinds';
 import { edgeRoutesOf, isAutoRoute, routeSides } from '../model/routes';
+import { drawnRelations } from './drawnLinks';
 import { edgeLabelSize } from './edgeLabelSize';
 import { drawnLine, type RouterGroup, type RouterNode } from './router';
 import { routeBoard } from './routerTransport';
@@ -88,26 +89,30 @@ export async function routeDiagramEdges(
   preserveRoutesFor?: ReadonlySet<string>,
   steady = false,
 ): Promise<TidyResult> {
-  const { rectById, nodes, routerGroups } = boxesOf(model, diagram);
+  const { rectById, nodes, routerGroups, boundary } = boxesOf(model, diagram);
   const storedRoutes = new Map(edgeRoutesOf(diagram).map((r) => [r.relationId, r] as const));
-  // Only what has both its ends on this diagram: a relation of the model may live on another one entirely.
-  const drawable = model.relations.filter((c) => rectById.has(c.sourceId) && rectById.has(c.targetId));
+  // Only what this diagram draws, between the boxes it draws it at: a row nobody sees would push the ones they do aside.
+  const drawable = drawnRelations(model, diagram);
   const owned = drawable.filter((c) => !routeOnlyBetween || (routeOnlyBetween.has(c.sourceId) && routeOnlyBetween.has(c.targetId)));
   const keep = linesKept(drawable, new Set(owned), storedRoutes, routeOnlyBetween, preserveRoutesFor);
 
   // The attach sides ride along from the stored rows: they are constraints the router
   // honours, not geometry it replaces, so a row that holds nothing but a side is still
   // routed, and routed out of the side it names.
-  const { routes, skipped } = await routeBoard({
-    nodes,
-    groups: routerGroups,
-    connections: drawable.map((c) => ({
-      id: c.id,
-      sourceId: c.sourceId,
-      targetId: c.targetId,
-      ...routeSides(storedRoutes.get(c.id)),
-    })),
-  }, { only: new Set(owned.map((c) => c.id)), keep, ...(steady ? { before: coursesOf(storedRoutes) } : {}) });
+  const connections = drawable.map((c) => ({
+    id: c.id,
+    sourceId: c.sourceId,
+    targetId: c.targetId,
+    ...routeSides(storedRoutes.get(c.id)),
+  }));
+  const before = steady ? { before: coursesOf(storedRoutes) } : {};
+  const { routes, skipped } = await routeBoard({ nodes, groups: routerGroups, connections }, { only: new Set(owned.map((c) => c.id)), keep, ...before });
+  // The lines that end at the boundary itself, once the rest have their ways: to them it is a box like the others.
+  const atBoundary = owned.filter((c) => boundary && !keep.has(c.id) && (c.sourceId === boundary.id || c.targetId === boundary.id)).map((c) => c.id);
+  if (boundary && atBoundary.length > 0) {
+    const outer = await routeBoard({ nodes: [...nodes, boundary], groups: [], connections }, { only: new Set(atBoundary), keep: new Map([...keep, ...routes]), ...before });
+    for (const [id, waypoints] of outer.routes) routes.set(id, waypoints);
+  }
 
   // Every line as it is drawn, for the labels to stay on their own and off the others.
   const drawn = new Map<string, Point[]>();
@@ -121,7 +126,7 @@ export async function routeDiagramEdges(
   // In order of id, the key the router takes them by: labels are pinned greedily, so the
   // order decides who gets first pick of a crowded spot, and the model's array order is
   // not stable (adding an element reorders it).
-  const connections = [...owned].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const inOrder = [...owned].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
   const edgeRoutes: EdgeRoute[] = [];
   /**
@@ -147,13 +152,13 @@ export async function routeDiagramEdges(
     return true;
   };
 
-  for (const conn of connections) {
+  for (const conn of inOrder) {
     if (preserveRoutesFor?.has(conn.id) && emitPreserved(conn)) continue;
 
     const waypoints = routes.get(conn.id);
     if (!waypoints) {
-      // DECLINED: no entry at all in the router's map. This is a self-connection, a
-      // line to the boundary itself, or a node whose geometry cannot be trusted. An
+      // DECLINED: no entry at all in the router's map. This is a node whose geometry
+      // cannot be trusted, or a line to the boundary from inside it. An
       // entry with an EMPTY array is a different thing entirely — routed, and the
       // answer is "draw it straight".
       //
@@ -228,7 +233,7 @@ function boxesOf(model: DesignModel, diagram: DesignDiagram) {
     : diagram.geometry?.groups ?? [];
   const nodes: RouterNode[] = [...rectById].filter(([id]) => id !== boundaryId)
     .map(([id, rect]) => ({ id, rect, group: groupContaining(routerGroups, rect)?.id }));
-  return { rectById, nodes, routerGroups };
+  return { rectById, nodes, routerGroups, boundary: boundaryId !== undefined && boundary ? { id: boundaryId, rect: boundary } : undefined };
 }
 
 /** Where the router drew each line last. A line with no bends stored has no course: straight is what it finds again by itself. */
