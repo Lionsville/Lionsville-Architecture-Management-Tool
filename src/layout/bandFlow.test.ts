@@ -22,7 +22,8 @@ describe('flowBand', () => {
   it('keeps to one row while its members fit in one, in the middle where they talk to nothing', () => {
     const placed = flowBand(band('management', 4), board(1200), NOBODY);
     expect(rows(placed)).toBe(1);
-    expect(placed[0].x).toBe((1200 - (4 * 160 + 3 * 22)) / 2);
+    // In the middle of what the band's own name leaves.
+    expect(placed[0].x).toBe(208 + (1200 - 208 - 28 - (4 * 160 + 3 * 22)) / 2);
   });
 
   it('takes a second row rather than run off the board, on the same columns', () => {
@@ -40,9 +41,9 @@ describe('flowBand', () => {
   });
 
   it('asks the board for the length its members need in as many rows as it holds', () => {
-    expect(bandNeeds(band('management', 12), undefined)).toBe(6 * 160 + 5 * 22 + 56);
+    expect(bandNeeds(band('management', 12), undefined)).toBe(6 * 160 + 5 * 22 + 208 + 28);
     // One external system is as wide as its band, so eight are a column of eight.
-    expect(bandNeeds(band('externalSystems', 8), undefined)).toBe(8 * 96 + 7 * 22 + 56);
+    expect(bandNeeds(band('externalSystems', 8), undefined)).toBe(8 * 96 + 7 * 22 + 44 + 28);
     expect(bandNeeds(band('actors', 0), undefined)).toBe(0);
   });
 

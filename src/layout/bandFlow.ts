@@ -11,6 +11,8 @@ import { CANVAS_SIZE_LIMITS, zoneRect, zoneSizes, type BoardGeometry } from '../
 import type { DesignElement, DesignModel, ElementId, PlacedNode, ResizableZone } from '../model/types';
 
 const BAND_INSET = 28;
+/** What a band's own name takes at its start: along a row beside it, and over a column. Its members begin after it. */
+const NAME_ROOM = { row: 208, column: 44 } as const;
 const BAND_GAP = 22;
 /** What a member keeps from the long edges of its band, once there is more than one row in it. */
 const BAND_EDGE = 12;
@@ -112,12 +114,12 @@ function linesIn(depth: number, sizes: ReadonlyMap<ElementId, Size>): number {
   return Math.max(1, Math.floor((depth - 2 * BAND_EDGE + BAND_GAP) / (deep + BAND_GAP)));
 }
 
-function lengthIn(lines: number, sizes: ReadonlyMap<ElementId, Size>): number {
+function lengthIn(lines: number, sizes: ReadonlyMap<ElementId, Size>, axis: 'row' | 'column'): number {
   const all = [...sizes.values()].map((size) => size.along);
   if (all.length === 0) return 0;
   const slots = Math.ceil(all.length / lines);
   const long = lines === 1 ? all.reduce((sum, length) => sum + length, 0) : slots * Math.max(...all);
-  return long + (slots - 1) * BAND_GAP + 2 * BAND_INSET;
+  return long + (slots - 1) * BAND_GAP + NAME_ROOM[axis] + BAND_INSET;
 }
 
 /**
@@ -129,7 +131,7 @@ export function bandNeeds(band: BandMembers, geometry: BoardGeometry | undefined
   const sizes = sizesOf(band);
   if (sizes.size === 0) return 0;
   const smallest = { ...(geometry ?? {}), canvas: { width: CANVAS_SIZE_LIMITS.minWidth, height: CANVAS_SIZE_LIMITS.minHeight } };
-  return lengthIn(linesIn(zoneSizes(smallest)[band.zone], sizes), sizes);
+  return lengthIn(linesIn(zoneSizes(smallest)[band.zone], sizes), sizes, BAND_AXIS[band.zone]);
 }
 
 /**
@@ -152,7 +154,7 @@ export function flowBand(band: BandMembers, geometry: BoardGeometry | undefined,
   const ordered = inOrder(band, sizes, targets, depthAt + depth / 2);
   const most = linesIn(depth, sizes);
   let lines = 1;
-  while (lines < most && lengthIn(lines, sizes) > length) lines += 1;
+  while (lines < most && lengthIn(lines, sizes, BAND_AXIS[zone]) > length) lines += 1;
 
   const slotLength = Math.max(...[...sizes.values()].map((size) => size.along));
   const slots = Array.from({ length: Math.ceil(ordered.length / lines) }, (_, slot) => ordered.slice(slot * lines, (slot + 1) * lines));
@@ -163,7 +165,10 @@ export function flowBand(band: BandMembers, geometry: BoardGeometry | undefined,
       wanted: wanted.length === 0 ? undefined : wanted.reduce((sum, value) => sum + value, 0) / wanted.length,
     };
   });
-  const starts = spread(runs, start + BAND_INSET, start + length - BAND_INSET);
+  // Beside its name where there is room, and under it rather than off a board a person made short.
+  const spare = length - lengthIn(lines, sizes, BAND_AXIS[zone]) + NAME_ROOM[BAND_AXIS[zone]];
+  const nameRoom = Math.max(BAND_INSET, Math.min(NAME_ROOM[BAND_AXIS[zone]], spare));
+  const starts = spread(runs, start + nameRoom, start + length - BAND_INSET);
   const deep = Math.max(...[...sizes.values()].map((size) => size.deep));
   const block = lines * deep + (lines - 1) * BAND_GAP;
   return slots.flatMap((slot, index) => slot.map((placement, line) => {

@@ -26,10 +26,11 @@
 
 /*
  * The distances of a board (ADR-0053). What holds cards — a band, a group, a boundary, a
- * layer — keeps its name's size on screen however far off, and is what an overview is read
- * by; a card there is a shape in its place, in the colour it has, and its lines are thin.
+ * layer — has a name that shrinks with the cards' words as long as those are there, and holds
+ * its size on screen once they are gone: it is what an overview is read by. A card there is a
+ * shape in its place, in the colour it has, and its lines are thin.
  */
-.lv-board :is(.kit-zone, .lv-layer, .lv-deployment) { --canvas-zoom: var(--region-zoom, 1); }
+.lv-board[data-overview] :is(.kit-zone, .lv-layer, .lv-deployment) { --canvas-zoom: var(--region-zoom, 1); }
 .lv-board[data-overview] .lv-tile > *,
 .lv-board[data-overview] .lv-tile__corner,
 .lv-board[data-overview] .lv-edge-chip:not([data-up]) { visibility: hidden; }
@@ -258,8 +259,7 @@
 /* A row per category, under the containers. */
 .lv-layer { position: absolute; z-index: -5; box-sizing: border-box; border: calc(1px / var(--canvas-zoom, 1)) solid var(--line); border-radius: var(--r-2); background: var(--surface); pointer-events: none; }
 .lv-layer__name { position: absolute; top: 50%; left: 8px; color: var(--ink-2); font-size: calc(var(--canvas-t-sm) / var(--canvas-zoom, 1)); font-weight: var(--fw-strong); line-height: var(--lh-tight); transform: translateY(-50%); }
-/* It has the room its layer leaves before the first card: its words shrink with the cards' until those are gone, and then stand over them. */
-.lv-board:not([data-overview]) .lv-layer { --canvas-zoom: var(--word-zoom, 1); }
+
 
 .lv-crossing { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2); border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface-raised); box-shadow: var(--shadow); color: var(--ink-2); font-size: var(--canvas-t-sm); }
 /* Two notices at once stand one under the other. */
@@ -453,7 +453,7 @@
 .lv-board[data-names][data-distance='far'] .lv-edge-chip:not([data-up]) { display: none; }
 .lv-board[data-names][data-distance='far'] .lv-tile .kit-card__name { -webkit-line-clamp: 3; }
 .lv-board[data-names][data-distance='far'] .lv-tile { padding-block: calc(2px / var(--canvas-zoom, 1)); }
-.lv-board[data-names][data-distance='far'] .lv-tile:is([data-context], .lv-tile--low:not([data-context]):not(.lv-board[data-kind='container'] *)) .kit-card__name { -webkit-line-clamp: 2; }
+.lv-board[data-names][data-distance='far'] .lv-tile:is([data-context], .lv-tile--low:not(.lv-board[data-kind='container'] *)) .kit-card__name { -webkit-line-clamp: 2; font-size: calc(var(--canvas-t-label) / var(--canvas-zoom, 1)); }
 .lv-board[data-names][data-distance='far'][data-kind='container'] .lv-tile { justify-content: center; }
 .lv-board[data-names][data-distance='far'][data-kind='container'] .lv-tile .kit-card__head { flex: 0 1 auto; }
 

@@ -133,7 +133,6 @@ export function useReadingDistance(container: RefObject<HTMLDivElement | null>, 
       element.toggleAttribute('data-names', said['data-names']);
       element.toggleAttribute('data-close', said['data-close']);
       element.style.setProperty('--canvas-zoom', said.style['--canvas-zoom']);
-      element.style.setProperty('--word-zoom', said.style['--word-zoom']);
       element.style.setProperty('--region-zoom', said.style['--region-zoom']);
     };
     apply(flow.getState().transform[2]);
@@ -157,7 +156,6 @@ export function atFullSize(element: Element | null | undefined): () => void {
   canvas.dataset.labels = 'words';
   for (const look of looks) canvas.removeAttribute(look);
   canvas.style.setProperty('--canvas-zoom', '1');
-  canvas.style.setProperty('--word-zoom', '1');
   canvas.style.setProperty('--region-zoom', '1');
   return () => {
     delete canvas.dataset.capturing;
@@ -165,7 +163,6 @@ export function atFullSize(element: Element | null | undefined): () => void {
     if (labels) canvas.dataset.labels = labels;
     for (const look of looks) canvas.toggleAttribute(look, true);
     canvas.style.setProperty('--canvas-zoom', zoom);
-    canvas.style.setProperty('--word-zoom', zoom);
     canvas.style.setProperty('--region-zoom', region);
   };
 }

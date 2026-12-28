@@ -165,7 +165,6 @@ function drawing(board: HTMLElement, viewport: { x: number; y: number; zoom: num
   copy.dataset.distance = 'middle';
   copy.dataset.labels = 'words';
   copy.style.setProperty('--canvas-zoom', '1');
-  copy.style.setProperty('--word-zoom', '1');
   copy.style.setProperty('--region-zoom', '1');
   copy.removeAttribute('data-overview');
   copy.removeAttribute('data-names');
