@@ -7,10 +7,10 @@
  * The interpreter an agent's script runs in is WebAssembly shipped inside
  * `node_modules/@jitl/quickjs-wasmfile-release-sync`, and the page loads it
  * by address when the first script arrives (`app/useAgentGateway.ts`). It
- * is published as `libavoid.wasm` is and for the reason that plugin gives:
- * put into `public/` by the build, a warning in `serve` where a fresh clone
- * should still start, and an error in `build`, where an app without it
- * would start, connect an agent and refuse every script.
+ * is put into `public/`, which is not in git, by the build: a missing file is
+ * a warning in `serve`, where a fresh clone should still start, and an error
+ * in `build`, where an app without it would start, connect an agent and
+ * refuse every script.
  *
  * **And the package's own way of finding the file is taken out.** Its loader
  * for a page falls back on `new URL('emscripten-module.wasm',

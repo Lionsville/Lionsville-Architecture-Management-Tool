@@ -277,17 +277,16 @@ function nearestSideAmong(
  * to the side's midpoint. Use it for every end that has an adjacent waypoint;
  * waypoint-less edges keep {@link closestSides}/{@link assignEdgeAnchors}.
  *
- * The midpoint is what made routed edges draw a DIAGONAL tail. The router works
- * centre-to-centre and gives us the polyline's interior points only, so the last
+ * The midpoint is what made routed edges draw a DIAGONAL tail. The router
+ * gives us the polyline's interior points only, so the last
  * leg — the one from the final waypoint into the node — is ours to draw, and the
  * only orthogonal way to draw it is to meet the node where that leg actually
- * arrives. Measured on solution design 1: libavoid's own route into Dynamics 365
+ * arrives. Measured on a real board: the router's own route into one box
  * runs horizontally at y = 686.05, while the left side's midpoint sits at
  * y = 643.85, so the rendered tail fell 42 px — plainly diagonal on a board where
  * nothing else is. The midpoint only ever agreed by luck, when the leg happened to
- * arrive on the centre line; nudging (`IDEAL_NUDGING_DISTANCE`) moves parallel
- * channels off it by design, so on any board with two edges sharing a channel the
- * luck runs out.
+ * arrive on the centre line; lines side by side are off it by design, so on any
+ * board with two edges at one side the luck runs out.
  *
  * There is no inset margin, deliberately: the correct anchor for that very edge
  * sits 5.8 px from the bottom-left corner, so a margin that kept anchors off the

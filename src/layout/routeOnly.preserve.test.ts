@@ -3,8 +3,11 @@
 
 import { describe, expect, it } from 'vitest';
 import { diagramWithRoutes, edgeRoutesOf } from '../model/routes';
+import { placedNodes, placementSize } from '../model/placement';
 import { laidOut } from '../model/testFixtures';
 import { routeDiagramEdges } from './routeOnly';
+import { drawnLine } from './router';
+import { closestLanes } from './router/testing/boards';
 import { preservedRouteIds } from './tidy';
 import type { DesignModel } from '../model/types';
 
@@ -17,15 +20,14 @@ import type { DesignModel } from '../model/types';
  *
  * - Built on `keep-stored`, a preserved route would be overwritten the moment the
  *   router actually routes it, which is the normal case.
- * - Built on `routeOnlyBetween`, the preserved connector would be kept out of the
- *   router entirely, so it would stop pushing the other routes off itself and they
- *   would land on top of it.
+ * - Built on `routeOnlyBetween`, the preserved line would be unknown to the router, and
+ *   the others would land on top of it.
  *
- * So the pass has to hand the connector to the router and discard only its result.
+ * So the pass has to tell the router where the line runs and emit it untouched.
  */
 function boardModel(): DesignModel {
-  // Four parallel edges between two columns: they compete for one channel, so
-  // libavoid nudges them apart. That competition is what makes "is the preserved
+  // Four parallel edges between two columns: they compete for one channel, so the
+  // router lays them side by side. That competition is what makes "is the preserved
   // connector still influencing the others" observable at all.
   const elements = ['s1', 's2', 's3', 's4', 't1', 't2', 't3', 't4'].map((id) => ({
     id,
@@ -116,21 +118,19 @@ describe('routeDiagramEdges — preserveRoutesFor', () => {
     expect(routeOf(unprotected, 'c2')?.source).toBe('auto');
   });
 
-  it('still routes the other edges clear of the preserved connector', async () => {
-    // The failure mode of a `routeOnlyBetween`-based implementation: excluding the
-    // connector from the ROUTER would stop it nudging its neighbours, so they
-    // would collapse onto the channel it occupies.
+  it('routes the other edges beside the preserved line where it really runs, never on it', async () => {
+    // A person drew c2 along the way the router takes the others: straight over the wall.
     const model = boardModel();
-    const diagram = model.diagrams[0];
+    const free = await routeDiagramEdges(model, model.diagrams[0], 'clear');
+    const taken = routeOf(free, 'c1')!.waypoints;
+    const diagram = diagramWithRoutes(model.diagrams[0], [{ relationId: 'c2', waypoints: taken, source: 'manual' as const }]);
 
-    const withPreserve = await routeDiagramEdges(model, diagram, 'clear', undefined, new Set(['c2']));
-    const withoutPreserve = await routeDiagramEdges(model, diagram, 'clear');
+    const result = await routeDiagramEdges(model, diagram, 'clear', undefined, new Set(['c2']));
 
-    // Every other edge routes identically whether or not c2's RESULT was kept,
-    // because c2 went into the router either way.
-    for (const id of ['c1', 'c3', 'c4']) {
-      expect(routeOf(withPreserve, id)?.waypoints).toEqual(routeOf(withoutPreserve, id)?.waypoints);
-    }
+    expect(routeOf(result, 'c2')!.waypoints).toEqual(taken);
+    const rects = new Map(placedNodes(diagram).map((n) => [n.id, { x: n.x, y: n.y, ...placementSize('application', n) }]));
+    const lines = model.relations.map((c) => ({ points: drawnLine(routeOf(result, c.id)!.waypoints, rects.get(c.sourceId)!, rects.get(c.targetId)!, {}) }));
+    expect(closestLanes(lines)).toBeGreaterThan(5);
   });
 
   it('reserves the preserved chip so a later edge does not land its label on it', async () => {

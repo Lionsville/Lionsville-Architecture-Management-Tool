@@ -161,7 +161,7 @@ describe('together', () => {
   })
 
   it('does not read a binary as text', () => {
-    expect(bundleProblems([out('libavoid.wasm', 'require("fs")'), out('index.js', `${ONE_OF_EACH.react}${ONE_OF_EACH['react-dom']}`)], { browser: true })).toEqual([])
+    expect(bundleProblems([out('quickjs.wasm', 'require("fs")'), out('index.js', `${ONE_OF_EACH.react}${ONE_OF_EACH['react-dom']}`)], { browser: true })).toEqual([])
   })
 })
 

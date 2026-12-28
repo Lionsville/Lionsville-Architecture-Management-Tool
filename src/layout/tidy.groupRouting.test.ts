@@ -20,7 +20,7 @@ import { tidyGroup } from './tidy';
  * straight through a card the router never knew about.
  *
  * ELK is real here; only the router is mocked, because the assertion is about the
- * inputs it receives, and the routing itself is covered in `libavoidRouter.test.ts`
+ * inputs it receives, and the routing itself is covered in `router/`
  * and `routeOnly.test.ts`.
  */
 vi.mock('./routeOnly', async (importOriginal) => ({

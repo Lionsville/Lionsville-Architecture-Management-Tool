@@ -19,6 +19,7 @@ import { placedNodes, placementSize } from '../model/placement';
 import { routeDiagramEdges } from './routeOnly';
 import type { TidyResult } from './tidy';
 import { tidyLayer7 } from './tidy';
+import { MIN_CLEARANCE } from './router';
 import { LABEL_MARGIN, ROUTE_CLEARANCE, rectContainsPoint } from './routing';
 import { edgeLabelSize } from './edgeLabelSize';
 import { pathHitsObstacles, rectIntersectsRect } from './geometry';
@@ -27,7 +28,7 @@ import { pathClearance, routedPath } from './routeTestSupport';
 /**
  * Route-only: re-route edges around obstacles WITHOUT moving nodes. The
  * assertions are geometric invariants on the RENDERED path (via `routedPath`),
- * not pixel positions — libavoid's exact coordinates are its business, and
+ * not pixel positions — the router's exact coordinates are its business, and
  * hardcoding them would turn every router upgrade into a test rewrite.
  */
 
@@ -258,10 +259,8 @@ describe('routeDiagramEdges — route-only pass', () => {
   it('resolves overlapping group boxes by NAME, so array order cannot change a route', async () => {
     // `a`'s centre sits in both boxes, `b`'s only in Wide, and `c` — squarely on the
     // straight run — in neither. Picking by name puts `a` in Narrow and `b` in Wide:
-    // different groups, so the edge is inter-group and must dodge the ungrouped `c`.
-    // Picking by ARRAY ORDER would put both in Wide for one of these two orderings,
-    // making the edge intra-group, and `c` — not a member — would stop being an
-    // obstacle at all: the edge would be drawn straight through it.
+    // different groups, whichever comes first in the array. `c` is in neither, and is in
+    // the way all the same.
     const wide = { id: 'Wide', x: 50, y: 440, width: 1400, height: 50 };
     const narrow = { id: 'Narrow', x: 60, y: 450, width: 400, height: 30 };
     const blocker = [{ id: 'c', x: 650, y: 455 }];
@@ -414,7 +413,7 @@ describe('routeDiagramEdges — route-only pass', () => {
     // In from the context, past the container in its way.
     const landing = routeOf(result, 'west-c2')!;
     const landingDrawn = routedPath(rect('west'), rect('c2'), landing.waypoints);
-    expect(pathHitsObstacles(landingDrawn, [rect('mid'), rect('c1')], ROUTE_CLEARANCE)).toBe(0);
+    expect(pathHitsObstacles(landingDrawn, [rect('mid'), rect('c1')], MIN_CLEARANCE)).toBe(0);
 
     // Inside, it dodges its sibling and stays inside.
     const inside = routeOf(result, 'c1-c2')!;
@@ -541,8 +540,8 @@ describe('routeDiagramEdges — real E-Commerce landscape after a manual nudge',
     // Deliberately a measured DISTANCE, not a coordinate and not a hit count. The old
     // single-channel heuristic grazed this same box at y=617.99999988 against a bottom
     // edge of 618 — and `pathHitsObstacles` calls that clear, because the overlap is
-    // under its epsilon. Only a distance catches it. The two-tier router leaves a real
-    // gap, so assert the real gap.
+    // under its epsilon. Only a distance catches it. The router leaves a real gap, so
+    // assert the real gap.
     expect(pathClearance(mpDrawn, [cx])).toBeGreaterThanOrEqual(ROUTE_CLEARANCE - 0.02);
   });
 

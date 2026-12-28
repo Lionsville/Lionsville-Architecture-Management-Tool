@@ -365,16 +365,16 @@ export const MANUAL_ROUTE_RADIUS = 8;
  *
  * **24 IS A PLACEHOLDER awaiting a look at a real board — 16 vs 24 vs 32.** Nothing
  * geometric picks it. Clearance permits any radius (above), and two parallel
- * channels cannot merge at any radius either, because both corners drift by the
- * same vector toward the inside of the same turn — so `IDEAL_NUDGING_DISTANCE` is
- * NOT the ceiling it looks like. The only bound that holds is {@link LABEL_MARGIN}:
+ * lanes cannot merge at any radius either, because both corners drift by the same
+ * vector toward the inside of the same turn — so the gap between lanes is NOT the
+ * ceiling it looks like. The only bound that holds is {@link LABEL_MARGIN}:
  * a chip is pinned to a point sampled on the polyline, so a chip near a corner sits
  * `radius / 4` off the drawn line and must stay inside the 12 px budget, giving
  * `radius < 48`. 24 spends half of that.
  *
  * Note also that the leg clamp in {@link roundedPolylinePath} makes a large nominal
- * value mean less than it looks: a jog between two adjacent channels is a 32 px
- * leg, so it draws at 16 whatever this says. Raising it only changes long legs.
+ * value mean less than it looks: a jog from one lane to the next is a 14 px
+ * leg, so it draws at 7 whatever this says. Raising it only changes long legs.
  *
  * See `docs/decisions/2026-08-07-routing-auto-route-radius-24.md`.
  */

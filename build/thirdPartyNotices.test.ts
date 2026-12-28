@@ -42,7 +42,7 @@ describe('the packages a source names', () => {
       "import { useState } from 'react'\nimport { apply } from './reducer'",
       "import Button from '@mui/material/Button'\nimport { app } from 'electron'",
       "const { join } = require('node:path')\nawait import('elkjs/lib/elk.bundled.js')",
-      "import wasm from '/libavoid.wasm'\nimport Worker from './router?worker'",
+      "import wasm from '/engine.wasm'\nimport Worker from './router?worker'",
     ])
     expect(found).toEqual(['@mui/material', 'elkjs', 'react'])
   })
@@ -178,8 +178,6 @@ describe('THIRD-PARTY-NOTICES.md as committed', () => {
   it('names the libraries whose licences ask for more than a mention', () => {
     expect(COMMITTED).toContain('- elkjs ')
     expect(COMMITTED).toContain('EPL-2.0')
-    expect(COMMITTED).toContain('- libavoid-js ')
-    expect(COMMITTED).toContain('LGPL-2.1-or-later')
     // The one that started this: React Flow's badge is kept, and so is its text.
     expect(COMMITTED).toContain('- @xyflow/react ')
     // Reached only as MUI's peers, and bundled all the same.

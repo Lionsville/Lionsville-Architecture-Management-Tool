@@ -694,8 +694,8 @@ export const DE: Record<keyof typeof EN, string> = {
   'shortcut.find': 'Element suchen',
 
   'error.diagramNotFound': 'Hier gibt es keine Ansicht zum Anzeigen. Öffnen Sie eine auf der Startseite des Bereichs.',
-  'error.overCap':
-    'Dieses Diagramm hat eine Gruppe von {total} Verbindungen; das Routing schafft bis zu {max} auf einmal, daher konnten diese Linien nicht automatisch geroutet werden.',
+  'error.linesSkipped':
+    '{total} Linien sind geblieben, wie sie waren: Ein Kasten an einem ihrer Enden hat in dieser Ansicht keine gültige Position.',
   'error.tidyRoutingUnattended': 'Diese Ansicht wurde angeordnet, aber ihre Verbindungen konnten nicht geroutet werden.',
   'error.tidyRouting':
     'Die Elemente wurden aufgeräumt, aber die Verbindungen konnten nicht geroutet werden. Laden Sie die Seite neu und versuchen Sie es erneut.',
@@ -711,7 +711,6 @@ export const DE: Record<keyof typeof EN, string> = {
   'error.routeOne':
     'Die Verbindung konnte nicht geroutet werden. Laden Sie die Seite neu und versuchen Sie es erneut.',
   'error.export': 'Der PNG-Export ist fehlgeschlagen. Laden Sie die Seite neu und versuchen Sie es erneut.',
-  'note.overCap': 'diese Ansicht hat mehr Verbindungen, als das Routing bewältigt',
   'note.reclassify': 'klicken Sie einmal auf „Linien führen“, damit sich die bestehenden Linien dieser Ansicht bewegen dürfen',
 
   'format.perMonth': '{amount}/Mon.',

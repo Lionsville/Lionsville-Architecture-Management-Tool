@@ -6,7 +6,7 @@ import { closestSides, routeEndAnchor } from '../model/floatingEdgeMath';
 
 /**
  * Test-only helpers shared by the routing suites (`routing.test.ts`,
- * `routeOnly.test.ts`, `tidy.test.ts`, `libavoidRouter.test.ts`): build the path the
+ * `routeOnly.test.ts`, `tidy.test.ts`, `router/`): build the path the
  * app really draws, and measure how close it comes to what it should have avoided.
  */
 
@@ -38,7 +38,7 @@ export function routedPath(source: Rect, target: Rect, inner: Point[]): Point[] 
  * engineer actually sees.
  *
  * The tolerance is 0.01 px because waypoints are stored rounded to two decimals
- * (`libavoidRouter`'s `rounded`), so a leg can be off true by half a rounding step
+ * (`router/routeLines.ts`), so a leg can be off true by half a rounding step
  * and still be right. It is NOT a licence for near-misses: the defect this catches
  * was 42 px.
  *

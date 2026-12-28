@@ -99,9 +99,10 @@ connection to…*. A connection carries a label, a protocol (EDI, Kafka, REST �
 whatever you type), a direction that sets the arrowheads, a colour and a line
 style.
 
-Lines are routed orthogonally by a real router — libavoid compiled to
-WebAssembly, running off the main thread — so they route around elements rather
-than through them, and re-route when you move something. When automatic is not
+Lines are routed orthogonally, off the main thread: they go around elements
+rather than through them, with as few bends and crossings as the board allows,
+run side by side where they share a channel, and re-route when you move
+something. When automatic is not
 what you want, take over: drag a segment, add or remove bend points, **pin** a
 route so nothing moves it again, choose which **side** of an element each end
 attaches to, and drag the label off its default position. All of that survives a
@@ -377,7 +378,7 @@ pure files at its root, and a `ui/` folder for its React side where it has one.
 ```
 src/model/          the model, the commands that change it, interchange, keys
                     testing/ — the generated landscape, and the perf budgets
-src/layout/         tidy, ELK, libavoid on WebAssembly, the router worker
+src/layout/         tidy, ELK, the line router and its worker, where lines hop
 src/editor/         the canvas: nodes, edges, palette, inspectors, PNG export
 src/documentation/  descriptions as documents, and the page that reads them
 src/decisions/      architecture decision records, and the page that reads them
@@ -473,7 +474,6 @@ place in the app open it where it is needed. Its source is `src/help/`.
 | `src/projects/scope.ts` | What a scope is, and the arithmetic over a tree of them |
 | `src/ports/*.contract.ts` | The behaviour every place that keeps work must show |
 | `electron/main/index.ts` | The desktop main process; its header states what is load-bearing |
-| `build/libavoidWasm.ts` | Publishes the router's wasm; fails a build, not a shipped app |
 | `src/help/` | The help, in English, Dutch and German: its outline, its words and its page |
 | `LICENSE` | The licence |
 
@@ -487,11 +487,8 @@ version of this tool where other people can reach it over a network, those
 people are entitled to its source. Running it unmodified, or modifying it for
 yourself, carries no such obligation.
 
-The router is `libavoid-js`, which is LGPL-2.1-**or-later** and therefore
-usable here under LGPL-3.0. Its wasm is published beside the app under its own
-unhashed name so that a self-built replacement can be dropped in, which is what
-that licence asks for; see `build/libavoidWasm.ts`. Other dependencies
-installed through npm are under their own licences.
+Dependencies installed through npm are under their own licences, which
+`THIRD-PARTY-NOTICES.md` holds.
 
 Contributions are welcome; [`CONTRIBUTING.md`](CONTRIBUTING.md) says how, and
 under what terms a contribution is accepted (AGPL-3.0-only, copyright assigned).

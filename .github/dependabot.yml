@@ -31,4 +31,4 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-        exclude-patterns: [typescript, elkjs, libavoid-js, fflate]
+        exclude-patterns: [typescript, elkjs, fflate]

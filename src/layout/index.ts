@@ -2,18 +2,19 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 /**
- * Where things end up on the canvas: tidy, ELK, and the libavoid router.
+ * Where things end up on the canvas: tidy, ELK, and the line router.
  * Pure — it computes geometry and draws nothing.
  */
 
-/** Where the app publishes `libavoid.wasm`; call once before the editor routes. */
-export { configureLibavoidWasm } from './libavoidRouter'
 /**
  * Hand the router a factory for its worker, so routing runs off the main
  * thread. Constructing a worker is bundler-specific, so the composition owns
  * the `new Worker(...)` — without a factory everything routes in-process.
  */
-export { configureLibavoidWorker, terminateLibavoidWorker } from './libavoidRouter'
+export { configureRouterWorker, terminateRouterWorker } from './routerTransport'
+/** Where drawn lines cross, and a line as a path that hops over the ones it crosses. */
+export { lineJumps, pathWithJumps } from './lineJumps'
+export type { DrawnLine, LineJump } from './lineJumps'
 
 /**
  * The same arrangement for the placement engine. ELK's layered algorithm is

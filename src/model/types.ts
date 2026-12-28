@@ -660,8 +660,8 @@ export interface EdgeRoute {
    * arrives at. Per diagram, like everything else on this row; absent = automatic
    * (the closest side, re-chosen whenever a node moves).
    *
-   * A side is a CONSTRAINT, not geometry: the router honours it (a pinned end in
-   * libavoid), the renderer anchors on it, and a row that carries nothing but a
+   * A side is a CONSTRAINT, not geometry: the router honours it (a fixed
+   * end), the renderer anchors on it, and a row that carries nothing but a
    * side stays `source: 'auto'` — routable — rather than claiming the line the
    * way a dragged bend does.
    */

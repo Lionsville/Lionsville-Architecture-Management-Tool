@@ -173,7 +173,7 @@ describe('assignEdgeAnchors', () => {
 
 describe('routeEndAnchor', () => {
   // The reported diagonal, from solution design 1: ERP Integration Hub → Dynamics
-  // 365 ERP. libavoid's route leaves the source downwards and comes in horizontally
+  // 365 ERP. The router's route leaves the source downwards and comes in horizontally
   // at y = 686.05, nudged 42 px off the target's centre line by the two edges
   // sharing the channel below the domain groups.
   const erp: Rect = { x: 1587, y: 460.85263523898476, width: 200, height: 130 };

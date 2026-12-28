@@ -36,7 +36,7 @@ import type { BoardGeometry } from '../model/zones';
  * placements, because a pass is given the board it is laying out.
  */
 type BoardLayout = BoardGeometry & Pick<Geometry, 'groups'>;
-import type { SkippedTier } from './libavoidRouter';
+import type { SkippedLines } from './router';
 import { routeDiagramEdges } from './routeOnly';
 import { categoryLayerMoves } from './categoryLayers';
 
@@ -278,7 +278,7 @@ export interface TidyResult {
    * reported as success", because a dropped tier is a filter rather than a
    * `routingError` and nothing downstream ever fired.
    */
-  skipped?: SkippedTier[];
+  skipped?: SkippedLines[];
 }
 
 /**

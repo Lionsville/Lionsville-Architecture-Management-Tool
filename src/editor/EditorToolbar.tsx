@@ -37,9 +37,8 @@ import { daysWorthLooking } from '../model/daysWorthLooking';
 import { type Language, type StringKey } from '../i18n/strings';
 
 /**
- * Which layout action is currently running. Both of them go through a WASM
- * engine (ELK for Tidy, libavoid for route-only) and both commit one undo step,
- * so they must not overlap: whichever is running disables the other. Naming the
+ * Which layout action is currently running. Both of them run in a worker (placement
+ * for Tidy, the router for route-only) and both commit one undo step, so they must not overlap: whichever is running disables the other. Naming the
  * action rather than carrying a bare boolean keeps the spinner on the button the
  * user actually pressed.
  */

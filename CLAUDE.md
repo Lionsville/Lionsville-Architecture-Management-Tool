@@ -455,7 +455,18 @@ src/people/       The people register (ADR-0036): who the organisation's people
                                       once by the shell (`PersonNamesProvider`,
                                       `usePersonNames`), with the register's
                                       half of a search (`matching`)
-src/layout/       Where things end up: tidy, ELK, libavoid, the router worker.
+src/layout/       Where things end up: tidy, ELK, the line router and its worker.
+                    router/           lines round boxes: rectangles, ids and points
+                                      in, waypoints out (`routeLines`), and nothing
+                                      of the model. `grid` tracks between box edges ·
+                                      `ways` one line's cheapest way · `order` who
+                                      lies left of whom on a shared track · `lanes`
+                                      and `settle` every run's place in its channel ·
+                                      `tuning` what a good route is, in one place
+                    routerTransport   the same pass in a worker, or on this thread
+                    routeOnly         a view's lines through the router, and its
+                                      labels (`routing.labelSpotFor`)
+                    lineJumps         where drawn lines cross, and the hop there
 src/editor/       The canvas and everything docked to it. React.
                     canvas/ · nodes/ · edges/ · theme/ · export/
                     props.ts          what the editor is handed (13 groups); `pages`

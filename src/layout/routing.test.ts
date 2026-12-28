@@ -14,76 +14,73 @@ import type {
   Point,
   Rect,
 } from '../model/types';
-import { LABEL_MARGIN, labelSpotFor } from './routing';
+import { LABEL_GAP, LABEL_MARGIN, labelRect, labelSpotFor, type LabelSurroundings } from './routing';
 import { edgeLabelSize } from './edgeLabelSize';
 import { rectIntersectsRect } from './geometry';
 import { routeDiagramEdges } from './routeOnly';
 
 const rect = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height });
 
-const chipRect = (conn: DesignConnection, at: Point): Rect => {
-  const size = edgeLabelSize(conn)!;
-  return {
-    x: at.x - size.width / 2,
-    y: at.y - size.height / 2,
-    width: size.width,
-    height: size.height,
-  };
-};
+describe('labelSpotFor', () => {
+  const size = { width: 60, height: 18 };
+  const level: Point[] = [{ x: 0, y: 0 }, { x: 400, y: 0 }];
+  const spot = (line: Point[], around: Partial<LabelSurroundings> = {}) =>
+    labelSpotFor(size, line, { boxes: [], groups: [], labels: [], lines: [], ...around });
 
-describe('labelSpotFor — avoiding the chips already pinned', () => {
-  const conn: DesignConnection = { id: 'c', sourceId: 's', targetId: 't', isBidirectional: false, label: 'x' };
-  const source = rect(0, 0, 100, 40);
-  const target = rect(200, 0, 100, 40);
-  const spot = (avoidChips: Rect[]) =>
-    labelSpotFor(conn, source, target, [], [], [], avoidChips);
-
-  it('moves the chip off a spot another chip already occupies', () => {
-    // A single-line chip sitting on the natural midpoint of the run. The label must
-    // slide along its own path far enough to clear it by LABEL_MARGIN.
-    const taken = rect(130, 0, 40, 40);
-    const at = spot([taken])!;
-    expect(at).toBeDefined();
-    expect(rectIntersectsRect(chipRect(conn, at), taken, LABEL_MARGIN)).toBe(false);
-    // …and it genuinely moved: the unconstrained answer is the blocked midpoint.
-    expect(at).not.toEqual(spot([]));
+  it('takes the middle of a line with nothing about it', () => {
+    expect(spot(level)).toEqual({ x: 200, y: 0 });
   });
 
-  it('falls back to the unconstrained spot rather than giving up when no spot clears', () => {
-    // The two-pass rule (not a hard requirement): with the whole board taken, chip
-    // avoidance is unsatisfiable, and returning `undefined` here would make
-    // FloatingEdge auto-centre — which is how a chip ends up on a group box. Today's
-    // answer, overlap and all, is the better of the two.
+  it('lies on the line, clear of a label, a box or a group in the middle', () => {
+    const taken = rect(180, -20, 40, 40);
+    for (const [kind, gap] of [['labels', LABEL_GAP], ['boxes', LABEL_MARGIN], ['groups', LABEL_MARGIN]] as const) {
+      const at = spot(level, { [kind]: [taken] })!;
+      expect(at.y).toBe(0);
+      expect(rectIntersectsRect(labelRect(at, size), taken, gap - 1), kind).toBe(false);
+    }
+  });
+
+  it('takes a run long enough to carry it over a nearer one that is not', () => {
+    // The middle of the line is on the short upright step; the label belongs on a level run.
+    const stepped: Point[] = [{ x: 0, y: 0 }, { x: 200, y: 0 }, { x: 200, y: 30 }, { x: 400, y: 30 }];
+    const at = spot(stepped)!;
+    expect([0, 30]).toContain(at.y);
+    expect(at.x + 30 <= 200 || at.x - 30 >= 200).toBe(true);
+  });
+
+  it('keeps off the other lines where it can, and between two lanes needs no more room than they leave', () => {
+    const crossing: Point[] = [{ x: 200, y: -100 }, { x: 200, y: 100 }];
+    const at = spot(level, { lines: [crossing] })!;
+    expect(Math.abs(at.x - 200)).toBeGreaterThanOrEqual(30);
+    const lanes: Point[][] = [-14, 14].map((y) => [{ x: 0, y }, { x: 400, y }]);
+    expect(spot(level, { lines: lanes })).toEqual({ x: 200, y: 0 });
+  });
+
+  it('gives the least bad spot rather than none when nothing is free', () => {
     const everything = rect(-500, -500, 2000, 2000);
-    expect(spot([everything])).toEqual(spot([]));
-    expect(spot([everything])).toBeDefined();
+    expect(spot(level, { labels: [everything], boxes: [everything] })).toBeDefined();
+  });
+
+  it('has none for a line of no length', () => {
+    expect(spot([{ x: 5, y: 5 }, { x: 5, y: 5 }])).toBeUndefined();
   });
 });
 
 /**
- * The regression test for the one problem adopting libavoid's nudging INTRODUCES.
- * `IDEAL_NUDGING_DISTANCE` (32) is the gap between adjacent parallel channels, and
- * it is chosen to just fit two single-line chips (18 px + LABEL_MARGIN on each
- * side). A chip with a protocol line is 34 px tall and needs ~46 px, which the
- * nudge distance deliberately does not give — widening every channel on the board
- * to 46 px would bloat the layout. So `e2` below is the case only `labelSpotFor`'s
- * chip avoidance can fix, and it is in the fixture on purpose.
+ * Lanes are 14 px apart and a label is 18 high, or 34 with its protocol, so the labels
+ * of a bundle cannot stand side by side. Nothing is moved apart for them: each finds a
+ * place along its own line.
  */
-describe('pinned label chips of nudged parallel edges do not overlap', () => {
+describe('the labels of lines in one bundle', () => {
   const LABELS: Pick<DesignConnection, 'label' | 'protocol'>[] = [
     { label: 'places orders' },
     { label: 'imports marketplace orders' },
-    // The 34 px chip: two lines, so the 32 px channel gap cannot separate it.
     { label: 'syncs orders & stock', protocol: 'HTTPS' },
     { label: 'reads customer master data' },
   ];
 
-  /**
-   * Four labelled left→right edges whose straight runs all cross one tall blocker,
-   * so libavoid nudges them into four parallel channels beside it — the same board
-   * shape `libavoidRouter.test.ts` measures the channel gaps on.
-   */
-  function parallelChannelModel(): { model: DesignModel; diagram: DesignDiagram } {
+  /** Four labelled left-to-right lines whose straight runs all cross one tall box, so they share the ways round it. */
+  function bundled(): { model: DesignModel; diagram: DesignDiagram } {
     const elt = (id: string): DesignElement => ({
       id,
       kind: 'actor',
@@ -116,49 +113,29 @@ describe('pinned label chips of nudged parallel edges do not overlap', () => {
     return { model: { name: 'ACME', elements, relations: connections, diagrams: [diagram] }, diagram };
   }
 
-  it('pins every chip clear of every other by LABEL_MARGIN', async () => {
-    const { model, diagram } = parallelChannelModel();
-    const result = await routeDiagramEdges(model, diagram);
+  const pinsOf = async ({ model, diagram }: ReturnType<typeof bundled>) =>
+    new Map(((await routeDiagramEdges(model, diagram)).edgeRoutes ?? []).map((r) => [r.relationId, r.labelPosition]));
 
-    // Sanity: the edges really were nudged into distinct channels, so the chips are
-    // genuinely competing for the same strip of board. Without this the test could
-    // pass on a board where nothing was ever close.
-    const channels = model.relations.map((c) => {
-      const waypoints = (result.edgeRoutes ?? [])!.find((r) => r.relationId === c.id)!.waypoints;
-      expect(waypoints.length).toBeGreaterThan(0);
-      return waypoints[0].y;
+  it('all find a place, and none on another', async () => {
+    const board = bundled();
+    const pins = await pinsOf(board);
+    const chips = board.model.relations.map((c) => {
+      const at = pins.get(c.id);
+      expect(at, `${c.id} has no place`).toBeDefined();
+      return { id: c.id, rect: labelRect(at!, edgeLabelSize(c)!) };
     });
-    expect(new Set(channels).size).toBe(model.relations.length);
-
-    // Every labelled edge got a pin (none fell back to auto-centring)…
-    const chips = model.relations.map((c) => {
-      const at = (result.edgeRoutes ?? [])!.find((r) => r.relationId === c.id)!.labelPosition;
-      expect(at, `${c.id} was not pinned`).toBeDefined();
-      return { id: c.id, rect: chipRect(c, at!) };
-    });
-    // …and no two of them touch, the 34 px protocol chip included.
     for (let i = 0; i < chips.length; i++) {
       for (let j = i + 1; j < chips.length; j++) {
-        expect(
-          rectIntersectsRect(chips[i].rect, chips[j].rect, LABEL_MARGIN),
-          `${chips[i].id} and ${chips[j].id} overlap`,
-        ).toBe(false);
+        expect(rectIntersectsRect(chips[i].rect, chips[j].rect), `${chips[i].id} and ${chips[j].id} overlap`).toBe(false);
       }
     }
   });
 
-  it('is deterministic — the greedy pass is ordered by connection id, not array order', async () => {
-    const forward = parallelChannelModel();
-    const shuffled = parallelChannelModel();
-    shuffled.model.relations.reverse();
-    shuffled.model.elements.reverse();
-    placedNodes(shuffled.diagram).reverse();
-
-    const pins = (result: Awaited<ReturnType<typeof routeDiagramEdges>>) =>
-      Object.fromEntries((result.edgeRoutes ?? [])!.map((r) => [r.relationId, r.labelPosition]));
-
-    expect(pins(await routeDiagramEdges(shuffled.model, shuffled.diagram))).toEqual(
-      pins(await routeDiagramEdges(forward.model, forward.diagram)),
-    );
+  it('are the same whatever order the model lists its lines in', async () => {
+    const other = bundled();
+    other.model.relations.reverse();
+    other.model.elements.reverse();
+    placedNodes(other.diagram).reverse();
+    expect(Object.fromEntries(await pinsOf(other))).toEqual(Object.fromEntries(await pinsOf(bundled())));
   });
 });

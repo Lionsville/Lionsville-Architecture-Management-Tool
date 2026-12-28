@@ -694,8 +694,8 @@ export const NL: Record<keyof typeof EN, string> = {
   'shortcut.find': 'Element zoeken',
 
   'error.diagramNotFound': 'Er is hier geen weergave om te tonen. Open er een vanaf de startpagina van de scope.',
-  'error.overCap':
-    'Deze weergave heeft een groep van {total} koppelingen; routeren gaat tot {max} tegelijk, dus die lijnen konden niet automatisch worden gerouteerd.',
+  'error.linesSkipped':
+    '{total} lijnen zijn gebleven zoals ze waren: een blok aan een van hun uiteinden heeft geen geldige plek in deze weergave.',
   'error.tidyRoutingUnattended': 'Deze weergave is ingedeeld, maar de koppelingen konden niet worden gerouteerd.',
   'error.tidyRouting':
     'De elementen zijn ingedeeld, maar de koppelingen konden niet worden gerouteerd. Ververs de pagina en probeer het opnieuw.',
@@ -711,7 +711,6 @@ export const NL: Record<keyof typeof EN, string> = {
   'error.routeOne':
     'De koppeling kon niet worden gerouteerd. Ververs de pagina en probeer het opnieuw.',
   'error.export': 'De PNG-export is mislukt. Ververs de pagina en probeer het opnieuw.',
-  'note.overCap': 'deze weergave heeft meer koppelingen dan routeren aankan',
   'note.reclassify': 'klik één keer op ‘Lijnen routeren’ zodat de bestaande lijnen van deze weergave mogen bewegen',
 
   'format.perMonth': '{amount}/mnd',

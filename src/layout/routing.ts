@@ -1,22 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import type { DesignConnection, Point, Rect } from '../model/types';
-import { edgeLabelSize } from './edgeLabelSize';
-import { closestSideToPoint, routeEndAnchor } from '../model/floatingEdgeMath';
+import type { Point, Rect } from '../model/types';
+import type { EdgeLabelSize } from './edgeLabelSize';
 import { rectIntersectsRect } from './geometry';
 
 /**
- * LABEL placement for routed edges, plus the two clearance constants the routing
- * pipeline shares.
+ * Where a routed line's label goes.
  *
- * There used to be a `detour` heuristic here — a single-channel bow-out around one
- * block of obstacles, the only router this package had. `libavoidRouter.ts` replaced
- * it wholesale (see
- * `docs/plans/2026-06-10-solution-design/edge-routing/2026-07-27-libavoid-adoption-plan.md`), so
- * what remains is the part libavoid cannot do: libavoid has no concept of a label,
- * and dropping ELK's bendpoints also dropped ELK's label dummy nodes, so **every
- * chip on the board is positioned by {@link labelSpotFor} and nothing else.**
+ * The router knows nothing of labels, and no line moves for one: lanes are 14 px apart,
+ * and a label looks for the best free spot along the line it has.
  */
 
 /** Centre point of a rect. */
@@ -29,122 +22,144 @@ export function rectContainsPoint(r: Rect, p: Point): boolean {
   return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
 }
 
-/** Clearance (px) a routed line must keep from an obstacle — `libavoidRouter`'s
- *  `shapeBufferDistance` and what the tests validate the final path against. */
-export const ROUTE_CLEARANCE = 16;
-/** Minimum gap (px) a routed edge's label keeps from any group box. */
+/** Clearance (px) a routed line keeps from a box where there is room. */
+export { CLEARANCE as ROUTE_CLEARANCE } from './router';
+/** Gap (px) a label keeps from boxes and group borders where there is room. */
 export const LABEL_MARGIN = 12;
+/** Gap (px) between two labels. */
+export const LABEL_GAP = 6;
+
+/** What a spot costs, in px of distance from the middle of the line. */
+const COST = {
+  onBox: 8000,
+  onLabel: 5000,
+  onGroup: 6000,
+  /**
+   * Against one, falling off to nothing at {@link LABEL_MARGIN}. Under a group a label
+   * reads as the group's; beside a box it is only tight, and the first px cost little.
+   */
+  nearGroup: 4000,
+  nearBox: 2000,
+  /** Over somebody else's line, which then reads as running into the label. */
+  onLine: 160,
+  /** Sticking out past the end of the run it is on, over a bend or a box. */
+  pastRun: 200,
+  /** On an upright run, where a label hides little of its own line but lies across every lane beside it. */
+  upright: 60,
+  /** Per px a run is shorter than the line's longest one. */
+  shorter: 0.4,
+} as const;
+
+/** What {@link labelSpotFor} looks at besides the line itself. */
+export interface LabelSurroundings {
+  /** Every box on the board. */
+  boxes: readonly Rect[];
+  /** The group boxes the line does not live in: a label on one reads as the group's. */
+  groups: readonly Rect[];
+  /** Labels that have their place already. */
+  labels: readonly Rect[];
+  /** The other lines, as drawn. */
+  lines: readonly (readonly Point[])[];
+}
+
+/** Px between the spots tried along a run, and the most tried on one. */
+const STEP = 12;
+const MOST_SPOTS = 48;
 
 /**
- * A point on the drawn route for `conn`'s label that clears every rect in
- * `clearOf` (group boxes + node rects) by {@link LABEL_MARGIN}, chosen nearest the
- * route's natural midpoint (where the label would otherwise sit). `gapRefs` (the
- * group boxes) bias the choice toward a spot in open space between them. Returns
- * undefined when the edge has no label or no sampled point clears — then
- * FloatingEdge falls back to its own midpoint.
- *
- * `avoidChips` are the label rects ALREADY pinned on this board, and they exist to
- * solve a problem adopting libavoid's nudging creates rather than one it fixes.
- * `IDEAL_NUDGING_DISTANCE` is the gap between adjacent parallel channels, and at 32
- * it is just wide enough for two single-line chips (18 px tall, wanting
- * {@link LABEL_MARGIN} of clearance, so > 30 px) to miss each other. A chip with a
- * protocol line is 34 px tall and needs ~46 px, which no realistic nudge distance
- * gives without bloating every channel on the board. So that case is solved by
- * moving the chip, not the channel — which only works because the caller feeds the
- * chips back in as it goes, in canonical id order so the greedy result is stable.
+ * The best spot for a label of `size` on `line` (as drawn, both ends included): clear of
+ * boxes, groups and other labels, then of other lines, then on a long run, then near
+ * the middle of the line. A line too short for any of that still
+ * gets the least bad spot, so a label is never left to land where it covers a box
+ * while a better place was there. Undefined only for a line of no length.
  */
-export function labelSpotFor(
-  conn: DesignConnection,
-  source: Rect,
-  target: Rect,
-  waypoints: Point[],
-  clearOf: Rect[],
-  gapRefs: Rect[],
-  avoidChips: Rect[] = [],
-): Point | undefined {
-  const size = edgeLabelSize(conn);
-  if (!size) return undefined;
-  // Both branches mirror what FloatingEdge actually draws, so the chip lands ON the
-  // line: a routed end attaches where its adjacent waypoint's leg arrives
-  // (`routeEndAnchor`), a straight (waypoint-less) edge attaches to the side facing
-  // the other node's centre.
-  const routed = waypoints.length > 0;
-  const start = routed
-    ? routeEndAnchor(source, waypoints[0])
-    : closestSideToPoint(source, rectCentre(target));
-  const end = routed
-    ? routeEndAnchor(target, waypoints[waypoints.length - 1])
-    : closestSideToPoint(target, rectCentre(source));
-  const path = [{ x: start.x, y: start.y }, ...waypoints, { x: end.x, y: end.y }];
-
-  const cum = [0];
-  for (let i = 0; i + 1 < path.length; i++) {
-    cum.push(cum[i] + Math.hypot(path[i + 1].x - path[i].x, path[i + 1].y - path[i].y));
+export function labelSpotFor(size: EdgeLabelSize, line: readonly Point[], around: LabelSurroundings): Point | undefined {
+  const runs: { from: Point; to: Point; length: number; before: number }[] = [];
+  let total = 0;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const from = line[i]!;
+    const to = line[i + 1]!;
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    runs.push({ from, to, length, before: total });
+    total += length;
   }
-  const total = cum[cum.length - 1];
   if (total < 1) return undefined;
-  const pointAt = (dist: number): Point => {
-    let i = 0;
-    while (i + 1 < cum.length - 1 && cum[i + 1] < dist) i++;
-    const segLen = cum[i + 1] - cum[i] || 1;
-    const t = Math.min(1, Math.max(0, (dist - cum[i]) / segLen));
-    return { x: path[i].x + (path[i + 1].x - path[i].x) * t, y: path[i].y + (path[i + 1].y - path[i].y) * t };
-  };
-  const rectAt = (p: Point): Rect => ({
-    x: p.x - size.width / 2,
-    y: p.y - size.height / 2,
-    width: size.width,
-    height: size.height,
-  });
-  const clearsSet = (rect: Rect, set: Rect[]): boolean =>
-    set.every((o) => !rectIntersectsRect(rect, o, LABEL_MARGIN));
-  // A label sitting directly BELOW/ABOVE a group still reads as "against" it even
-  // when it technically clears. Prefer a spot whose whole width also sits in a
-  // horizontal gap between the groups (clear of every group's x-span), so the chip
-  // lands in open space; fall back to any clearing spot if the route offers none.
-  const inHorizontalGap = (p: Point): boolean => {
-    const left = p.x - size.width / 2;
-    const right = p.x + size.width / 2;
-    return gapRefs.every((g) => right < g.x - LABEL_MARGIN || left > g.x + g.width + LABEL_MARGIN);
-  };
-
-  // Clearing the GROUP boxes is required (the reported "label touches the group");
-  // clearing node rects too is preferred but not forced, so a short edge whose
-  // label can't fully fit still gets it off the group rather than falling back to
-  // the auto-centre spot inside it. Rank: clears-all > in-gap > nearest-midpoint.
-  //
-  // `avoidChips` is applied as a TWO-PASS filter (both passes run in this one
-  // sweep) rather than as another score term, and the difference matters:
-  //
-  // - As a filter, the ranking WITHIN the chip-clearing candidates is exactly
-  //   today's, so promoting label pinning to every edge cannot silently re-rank
-  //   spots that have nothing to do with chips.
-  // - As a filter with a fallback, a board that offers no chip-clearing spot at all
-  //   still returns today's answer. Making chips a hard requirement would return
-  //   `undefined` there, and FloatingEdge would auto-centre — trading an overlapping
-  //   chip for a chip sitting on a group box, which is the worse of the two.
-  const mid = total / 2;
-  const SAMPLES = 64;
+  const longest = Math.max(...runs.map((run) => run.length));
   let best: Point | undefined;
-  let bestScore = -Infinity;
-  let fallback: Point | undefined;
-  let fallbackScore = -Infinity;
-  for (let k = 0; k <= SAMPLES; k++) {
-    const dist = (total * k) / SAMPLES;
-    const p = pointAt(dist);
-    const rect = rectAt(p);
-    if (!clearsSet(rect, gapRefs)) continue; // must clear the group boxes
-    const score =
-      (clearsSet(rect, clearOf) ? 2e6 : 0) + (inHorizontalGap(p) ? 1e6 : 0) - Math.abs(dist - mid);
-    if (score > fallbackScore) {
-      fallback = p;
-      fallbackScore = score;
-    }
-    if (!clearsSet(rect, avoidChips)) continue;
-    if (score > bestScore) {
-      best = p;
-      bestScore = score;
+  let least = Infinity;
+  for (const { from, to, length, before } of runs) {
+    if (length < 1) continue;
+    const near = nearby(around, from, to, size);
+    const upright = Math.abs(to.y - from.y) > Math.abs(to.x - from.x);
+    const extent = upright ? size.height : size.width;
+    const onRun = (upright ? COST.upright : 0) + COST.shorter * (longest - length);
+    const spotAt = (at: number): Point => ({ x: from.x + ((to.x - from.x) * at) / length, y: from.y + ((to.y - from.y) * at) / length });
+    const costAt = (at: number): number => {
+      const past = Math.max(0, extent / 2 - at, at + extent / 2 - length);
+      return onRun + Math.abs(before + at - total / 2) + (past > 0 ? COST.pastRun + past : 0) + costOf(labelRect(spotAt(at), size), near);
+    };
+    const { at, cost } = cheapest(length, costAt);
+    if (cost < least - 0.001) {
+      least = cost;
+      best = spotAt(at);
     }
   }
-  return best ?? fallback;
+  return best;
+}
+
+/** The cheapest place along a run: spots at even steps from its middle, and then finer steps about the best of them. */
+function cheapest(length: number, costAt: (at: number) => number): { at: number; cost: number } {
+  const spots = Math.min(MOST_SPOTS, Math.max(2, 2 * Math.ceil(length / STEP / 2)));
+  let at = length / 2;
+  let cost = costAt(at);
+  const look = (there: number) => {
+    if (there < 0 || there > length) return;
+    const found = costAt(there);
+    if (found < cost - 0.001) { cost = found; at = there; }
+  };
+  for (let k = 0; k <= spots; k++) look((length * k) / spots);
+  for (let step = length / spots / 2; step >= 0.5; step /= 2) {
+    const middle = at;
+    look(middle - step);
+    look(middle + step);
+  }
+  return { at, cost };
+}
+
+/** The rect a label takes, centred on `at`. */
+export function labelRect(at: Point, size: EdgeLabelSize): Rect {
+  return { x: at.x - size.width / 2, y: at.y - size.height / 2, width: size.width, height: size.height };
+}
+
+/** The part of the surroundings a label anywhere on this run could touch, with the lines as thin rects. */
+function nearby(around: LabelSurroundings, from: Point, to: Point, size: EdgeLabelSize): Record<keyof LabelSurroundings, Rect[]> {
+  const reach: Rect = {
+    x: Math.min(from.x, to.x) - size.width / 2, y: Math.min(from.y, to.y) - size.height / 2,
+    width: Math.abs(to.x - from.x) + size.width, height: Math.abs(to.y - from.y) + size.height,
+  };
+  const within = (rects: readonly Rect[]) => rects.filter((r) => rectIntersectsRect(reach, r, LABEL_MARGIN));
+  const lines: Rect[] = [];
+  for (const line of around.lines) {
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, b] = [line[i]!, line[i + 1]!];
+      const thin = { x: Math.min(a.x, b.x) - 0.5, y: Math.min(a.y, b.y) - 0.5, width: Math.abs(a.x - b.x) + 1, height: Math.abs(a.y - b.y) + 1 };
+      if (rectIntersectsRect(reach, thin)) lines.push(thin);
+    }
+  }
+  return { boxes: within(around.boxes), groups: within(around.groups), labels: within(around.labels), lines };
+}
+
+function costOf(label: Rect, near: Record<keyof LabelSurroundings, Rect[]>): number {
+  let cost = 0;
+  for (const box of near.boxes) cost += rectIntersectsRect(label, box) ? COST.onBox : COST.nearBox * closeness(label, box) ** 2;
+  for (const group of near.groups) cost += rectIntersectsRect(label, group) ? COST.onGroup : COST.nearGroup * closeness(label, group);
+  for (const other of near.labels) if (rectIntersectsRect(label, other, LABEL_GAP)) cost += COST.onLabel;
+  for (const line of near.lines) if (rectIntersectsRect(label, line)) cost += COST.onLine;
+  return cost;
+}
+
+/** 1 where two rects touch, falling to 0 where they are {@link LABEL_MARGIN} apart. */
+function closeness(a: Rect, b: Rect): number {
+  const gap = Math.max(a.x - b.x - b.width, b.x - a.x - a.width, a.y - b.y - b.height, b.y - a.y - a.height);
+  return Math.max(0, 1 - gap / LABEL_MARGIN);
 }

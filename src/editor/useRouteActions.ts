@@ -5,7 +5,7 @@
  * The route-only passes: "Route connections", "Re-route everything", a reset
  * or a side on one line followed by a pass, and live auto-routing.
  */
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import type { CommandMeta } from '../model/commands';
 import type { DesignDiagram } from '../model/types';
 import type { Translate } from '../i18n';
@@ -19,19 +19,16 @@ import { useLiveRouting } from './useLiveRouting';
 import type { LayoutArgs, LayoutRunning } from './useLayoutActions';
 
 /**
- * The line under the auto-route toggle, or none. A board already told it is
- * over the cap says so. A board whose stored routes all predate provenance
- * has nothing live mode is allowed to move — every one backfilled to
- * `manual` — and is worth saying out loud: otherwise the first person to try
+ * The line under the auto-route toggle, or none. A board whose stored routes all
+ * predate provenance has nothing live mode is allowed to move — every one
+ * backfilled to `manual` — and is worth saying out loud: otherwise the first person to try
  * the toggle drags a node, watches nothing happen, and concludes it is broken.
  */
 export function autoRouteNote(
   diagram: DesignDiagram | undefined,
   autoRoute: boolean,
-  overCapReported: ReadonlySet<string>,
   t: Translate,
 ): string | undefined {
-  if (overCapReported.has(diagram?.id ?? '')) return t('note.overCap');
   const routes = edgeRoutesOf(diagram);
   const needsReclassifying = autoRoute && routes.length > 0 && routes.every((r) => routeSource(r) === 'manual');
   return needsReclassifying ? t('note.reclassify') : undefined;
@@ -39,7 +36,7 @@ export function autoRouteNote(
 
 export function useRouteActions(args: LayoutArgs, running: LayoutRunning) {
   const { state, diagram, t } = args;
-  const { busy, setBusy, reportLayoutError, reportSkippedTiers } = running;
+  const { busy, setBusy, reportLayoutError, reportSkippedLines } = running;
   const autoRoute = diagram?.autoRoute ?? false;
 
   // Re-route the edges around the CURRENT node positions without moving
@@ -55,13 +52,13 @@ export function useRouteActions(args: LayoutArgs, running: LayoutRunning) {
     try {
       const result = await routeDiagramEdges(state.model, diagram, 'keep-stored', undefined, preserve);
       state.actions.applyTidyResult(result, undefined, meta);
-      reportSkippedTiers(result.skipped);
+      reportSkippedLines(result.skipped);
     } catch (error) {
       reportLayoutError(t('error.route'), error);
     } finally {
       setBusy(undefined);
     }
-  }, [diagram, busy, state.model, state.actions, reportLayoutError, reportSkippedTiers, t, setBusy]);
+  }, [diagram, busy, state.model, state.actions, reportLayoutError, reportSkippedLines, t, setBusy]);
   const handleRouteEdges = useCallback(
     (meta?: CommandMeta) => routeEdges(diagram ? manualRouteIds(diagram) : undefined, meta),
     [routeEdges, diagram],
@@ -78,20 +75,11 @@ export function useRouteActions(args: LayoutArgs, running: LayoutRunning) {
   return { autoRoute, handleRouteEdges, handleRouteEdgesAll, handleRouteLines, ...auto, ...lines };
 }
 
-/**
- * Live auto-routing and its toggle. The latch of diagrams already told they
- * are over the connector cap is owned here because the toggle clears a
- * diagram's entry when the user turns the mode back on by hand: that
- * overrides the self-disable, and the board may say its piece again.
- */
+/** Live auto-routing and its toggle. */
 function useAutoRouting(args: LayoutArgs, running: LayoutRunning, autoRoute: boolean) {
   const { state, diagram, readOnly, t } = args;
-  const overCapReportedRef = useRef<Set<string>>(new Set());
   const handleToggleAutoRoute = useCallback(() => {
-    if (!diagram) return;
-    const next = !autoRoute;
-    if (next) overCapReportedRef.current.delete(diagram.id);
-    state.actions.setAutoRoute(next);
+    if (diagram) state.actions.setAutoRoute(!autoRoute);
   }, [diagram, autoRoute, state.actions]);
 
   // Re-route the WHOLE board shortly after anything moved, folded into the
@@ -103,10 +91,8 @@ function useAutoRouting(args: LayoutArgs, running: LayoutRunning, autoRoute: boo
     activeDiagram: diagram,
     state,
     busy: running.busy !== undefined,
-    reportSkippedTiers: running.reportSkippedTiers,
-    overCapReportedRef,
   });
-  return { autoRouteNote: autoRouteNote(diagram, autoRoute, overCapReportedRef.current, t), handleToggleAutoRoute };
+  return { autoRouteNote: autoRouteNote(diagram, autoRoute, t), handleToggleAutoRoute };
 }
 
 /**
@@ -120,19 +106,19 @@ function useAutoRouting(args: LayoutArgs, running: LayoutRunning, autoRoute: boo
  */
 function useLineRouteActions(args: LayoutArgs, running: LayoutRunning, autoRoute: boolean) {
   const { state, diagram, readOnly, t } = args;
-  const { busy, setBusy, reportLayoutError, reportSkippedTiers } = running;
+  const { busy, setBusy, reportLayoutError, reportSkippedLines } = running;
   const rerouteAfterRouteEdit = useCallback(async (token: CommitToken, edited: DesignDiagram) => {
     setBusy('route');
     try {
       const result = await routeDiagramEdges(state.model, edited, 'keep-stored', undefined, manualRouteIds(edited));
       state.actions.applyTidyResult(result, token);
-      reportSkippedTiers(result.skipped);
+      reportSkippedLines(result.skipped);
     } catch (error) {
       reportLayoutError(t('error.routeOne'), error);
     } finally {
       setBusy(undefined);
     }
-  }, [state.actions, state.model, reportLayoutError, reportSkippedTiers, t, setBusy]);
+  }, [state.actions, state.model, reportLayoutError, reportSkippedLines, t, setBusy]);
 
   const handleResetRoute = useCallback(async (connectionId: string) => {
     if (!diagram || readOnly || busy) return;

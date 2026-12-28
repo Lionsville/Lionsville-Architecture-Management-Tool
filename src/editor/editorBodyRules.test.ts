@@ -73,20 +73,16 @@ describe('what a failed layout pass says', () => {
 describe('the note under the auto-route toggle', () => {
   const route = (relationId: string, source?: 'auto' | 'manual') => ({ relationId, waypoints: [], ...(source ? { source } : {}) });
 
-  it('says a board was over the cap before anything else', () => {
-    expect(autoRouteNote(board(), false, new Set(['d1']), t)).toBe(t('note.overCap'));
-  });
-
   it('asks for reclassifying when live routing is on and every stored route predates provenance', () => {
     const old = diagramWithRoutes(board(), [route('r1'), route('r2', 'manual')]);
-    expect(autoRouteNote(old, true, new Set(), t)).toBe(t('note.reclassify'));
-    expect(autoRouteNote(old, false, new Set(), t)).toBeUndefined();
+    expect(autoRouteNote(old, true, t)).toBe(t('note.reclassify'));
+    expect(autoRouteNote(old, false, t)).toBeUndefined();
   });
 
   it('says nothing where live routing has something to move, or nothing is stored', () => {
-    expect(autoRouteNote(diagramWithRoutes(board(), [route('r1'), route('r2', 'auto')]), true, new Set(), t)).toBeUndefined();
-    expect(autoRouteNote(board(), true, new Set(), t)).toBeUndefined();
-    expect(autoRouteNote(undefined, true, new Set(), t)).toBeUndefined();
+    expect(autoRouteNote(diagramWithRoutes(board(), [route('r1'), route('r2', 'auto')]), true, t)).toBeUndefined();
+    expect(autoRouteNote(board(), true, t)).toBeUndefined();
+    expect(autoRouteNote(undefined, true, t)).toBeUndefined();
   });
 });
 

@@ -714,8 +714,8 @@ export const EN = {
 
   // --- editor messages -----------------------------------------------------
   'error.diagramNotFound': 'There is no view here to show. Open one from the scope’s home.',
-  'error.overCap':
-    'This diagram has a group of {total} connections; routing handles up to {max} at a time, so those lines could not be routed automatically.',
+  'error.linesSkipped':
+    '{total} lines were left as they were: a box at one of their ends has no valid position in this view.',
   'error.tidyRoutingUnattended': 'This view was laid out but its connections could not be routed.',
   'error.tidyRouting':
     'The nodes were tidied but the connections could not be routed. Reload the page and try again.',
@@ -728,7 +728,6 @@ export const EN = {
   'error.route': 'The connections could not be routed. Reload the page and try again.',
   'error.routeOne': 'The connection could not be routed. Reload the page and try again.',
   'error.export': 'The PNG export failed. Reload the page and try again.',
-  'note.overCap': 'this view has more connections than routing can handle',
   'note.reclassify': "press 'Route the lines' once so this view's existing lines can move",
 
   // --- PNG title block -----------------------------------------------------
