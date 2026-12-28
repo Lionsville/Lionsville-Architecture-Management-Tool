@@ -38,6 +38,7 @@ import { EN as people } from '../people/strings/en'
 import { EN as comments } from '../comments/strings/en'
 import { EN as principles } from '../principles/strings/en'
 import { EN as blocks } from '../blocks/strings/en'
+import { EN as schematic } from '../schematic/strings/en'
 import { EN as widgets } from '../widgets/strings/en'
 import { EN as help } from '../help/strings/en'
 
@@ -65,6 +66,7 @@ export const EN = {
   ...comments,
   ...principles,
   ...blocks,
+  ...schematic,
   ...widgets,
   ...help,
 } as const

@@ -30,6 +30,7 @@ import { NL as people } from '../people/strings/nl'
 import { NL as comments } from '../comments/strings/nl'
 import { NL as principles } from '../principles/strings/nl'
 import { NL as blocks } from '../blocks/strings/nl'
+import { NL as schematic } from '../schematic/strings/nl'
 import { NL as widgets } from '../widgets/strings/nl'
 import { NL as help } from '../help/strings/nl'
 
@@ -57,6 +58,7 @@ export const NL = {
   ...comments,
   ...principles,
   ...blocks,
+  ...schematic,
   ...widgets,
   ...help,
 } as const

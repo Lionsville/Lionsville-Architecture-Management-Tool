@@ -55,6 +55,7 @@ import { EN as peopleEn } from '../people/strings/en';
 import { EN as commentsEn } from '../comments/strings/en';
 import { EN as principlesEn } from '../principles/strings/en';
 import { EN as blocksEn } from '../blocks/strings/en';
+import { EN as schematicEn } from '../schematic/strings/en';
 import { EN as widgetsEn } from '../widgets/strings/en';
 import { EN as helpEn } from '../help/strings/en';
 import { EN as commonEn } from './strings/en';
@@ -64,7 +65,7 @@ const SLICES: Record<string, Record<string, string>> = {
   adapters: adaptersEn, app: appEn, common: commonEn, decisions: decisionsEn,
   documentation: documentationEn, editor: editorEn, model: modelEn, platform: platformEn,
   scopes: projectsEn, roadmap: roadmapEn, search: searchEn, business: businessEn,
-  technology: technologyEn, observations: observationsEn, providers: providersEn, people: peopleEn, comments: commentsEn, principles: principlesEn, blocks: blocksEn, widgets: widgetsEn, operating: operatingEn, help: helpEn,
+  technology: technologyEn, observations: observationsEn, providers: providersEn, people: peopleEn, comments: commentsEn, principles: principlesEn, blocks: blocksEn, schematic: schematicEn, widgets: widgetsEn, operating: operatingEn, help: helpEn,
   units: unitsEn, guidance: guidanceEn, organisation: organisationEn,
 };
 
