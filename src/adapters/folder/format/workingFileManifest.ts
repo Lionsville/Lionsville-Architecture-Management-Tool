@@ -35,7 +35,7 @@
  * the seal is.
  */
 import { bytesFromText, parseJson, stableJson } from '../../../projects/text'
-import { scopeFiles } from './folderFormat'
+import { SCOPE_FILE, SCOPE_FORMAT_VERSION, scopeFiles } from './folderFormat'
 import type { FolderFile } from './folderFormat'
 import type { ScopeSnapshot } from '../../../projects/scope'
 import type { ScopePath } from '../../../projects/scopePath'
@@ -235,6 +235,30 @@ export function compareManifests(
   }
   const omitted = expected.omitted ?? []
   return scopes.length || omitted.length ? { scopes, omitted } : undefined
+}
+
+/**
+ * The manifest with each scope's header as this build writes it, where that is the header
+ * the file listed but for the format's number. A file made by an older build is written
+ * back at this one's, and a header that differs in nothing else arrived whole.
+ */
+export async function atThisFormat(expected: WorkingFileManifest, landed: readonly ScopeSnapshot[], top: ScopePath): Promise<WorkingFileManifest> {
+  const headers = new Map(landed.map((scope) => [relativeTo(top, scope.path), scopeFiles(scope).find((file) => file.path === SCOPE_FILE)]))
+  return {
+    ...expected,
+    scopes: await Promise.all(expected.scopes.map(async (want) => {
+      const header = headers.get(want.path)
+      const listed = want.files.find((file) => file.path === SCOPE_FILE)
+      if (!header || !('text' in header) || !listed) return want
+      for (let version = SCOPE_FORMAT_VERSION - 1; version > 0; version -= 1) {
+        const older = await manifestFile({ path: SCOPE_FILE, text: header.text.replace(`"version": ${SCOPE_FORMAT_VERSION}`, `"version": ${version}`) })
+        if (older.sha256 !== listed.sha256) continue
+        const now = await manifestFile(header)
+        return { ...want, files: want.files.map((file) => (file === listed ? now : file)) }
+      }
+      return want
+    })),
+  }
 }
 
 /** Every file a manifest lists, and every view: what a complete landing says it checked. */

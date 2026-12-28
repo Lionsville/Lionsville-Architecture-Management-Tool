@@ -98,4 +98,15 @@ describe('LayersPage', () => {
     fireEvent.keyDown(screen.getByRole('region', { name: 'Layers of Shop', hidden: true }), { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(2);
   });
+
+  it('keeps the focus in the page once a name is changed with Enter, so Escape still leaves it', () => {
+    const { onClose } = open();
+    const name = row('API').getByRole('textbox', { name: 'Name of API' });
+    name.focus();
+    fireEvent.change(name, { target: { value: 'REST' } });
+    fireEvent.keyDown(name, { key: 'Enter' });
+    expect(screen.getByTestId('layers-page').contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });

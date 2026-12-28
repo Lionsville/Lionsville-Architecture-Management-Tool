@@ -42,6 +42,9 @@ export function LayersPage({ name, draft, nameOf, onChange, onClose }: LayersPag
   const [adding, setAdding] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
+  // A row is a new one once it has another name, and what was focused on the old one is gone: back to
+  // the page, or Escape and Tab would start from the top of the window.
+  useEffect(() => { if (document.activeElement === document.body) title.current?.focus(); }, [draft]);
   const add = () => { onChange(withCategory(draft, adding)); setAdding(''); };
   const row = (category: string, layer: LayerPlan) => <CategoryRow key={category} category={category} draft={draft} layer={layer} onChange={onChange} nameOf={nameOf} />;
   return (

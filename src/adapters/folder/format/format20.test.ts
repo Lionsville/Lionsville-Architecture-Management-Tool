@@ -12,6 +12,8 @@ import type { ScopeSnapshot } from '../../../projects/scope'
 import { SCOPE_FILE, SCOPE_FORMAT_VERSION, scopeFiles, scopeFromFolder } from './folderFormat'
 import type { FolderFile } from './folderFormat'
 import { openDocumentBytes, workingFileBytes } from './workingFile'
+import { atThisFormat, compareManifests, manifestOf } from './workingFileManifest'
+import type { WorkingFileManifest } from './workingFileManifest'
 
 const textOf = (file: FolderFile) => ('text' in file ? file.text : new TextDecoder().decode(file.bytes))
 const shop: DesignElement = {
@@ -46,5 +48,23 @@ describe('format 20', () => {
     const back = scopeFiles(scopeFromFolder(old, '')!)
     expect(back.map(textOf)).toEqual(files.map(textOf))
     expect(files.map(textOf).join('')).not.toContain('categories')
+  })
+
+  it('is not a part that arrived different, for a file an older build made', async () => {
+    const landed = [scopeOf(shop)]
+    const sha = async (text: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    const header = textOf(scopeFiles(landed[0]).find((file) => file.path === SCOPE_FILE)!)
+    const now = await manifestOf(landed)
+    /** What an older build's file says of itself, its header reading this. */
+    const madeWith = async (text: string): Promise<WorkingFileManifest> => {
+      const file = { path: SCOPE_FILE, bytes: new TextEncoder().encode(text).length, sha256: await sha(text) }
+      return { ...now, scopes: now.scopes.map((one) => ({ ...one, files: one.files.map((held) => (held.path === SCOPE_FILE ? file : held)) })) }
+    }
+    const older = await madeWith(header.replace('"version": 20', '"version": 19'))
+    expect(compareManifests(older, now)).toBeDefined()
+    expect(compareManifests(await atThisFormat(older, landed, ''), now)).toBeUndefined()
+    // A header that says anything else besides is still one that did not arrive.
+    const other = await madeWith(header.replace('"version": 20', '"version": 19').replace('Acme', 'Acne'))
+    expect(compareManifests(await atThisFormat(other, landed, ''), now)).toMatchObject({ scopes: [{ changedFiles: [SCOPE_FILE] }] })
   })
 })

@@ -31,7 +31,7 @@ import type { Person, PersonId } from '../../../people/person'
 import { withoutNames } from '../../../people/shown'
 import { openDocumentBytes, WORKING_FILE_MEDIA_TYPE, workingFileBytes, workingFileName } from './workingFile'
 import {
-  compareManifests, manifestOf, manifestTotals, MANIFEST_TYPE,
+  atThisFormat, compareManifests, manifestOf, manifestTotals, MANIFEST_TYPE,
 } from './workingFileManifest'
 import type { ManifestDifference, ManifestFile, WorkingFileManifest } from './workingFileManifest'
 import { imageNameOfFile, namesInDocuments } from './imageLibrary'
@@ -321,7 +321,7 @@ export async function check(opened: Opened, read: ReadBack): Promise<Arrival> {
     const held = await read(at).catch(() => undefined)
     return held ? [{ ...held, path: at }] : []
   }))).flat()
-  const difference = compareManifests(expected, await manifestOf(landed, top))
+  const difference = compareManifests(await atThisFormat(expected, landed, top), await manifestOf(landed, top))
   return arrivalOf(expected, carried !== undefined, difference)
 }
 

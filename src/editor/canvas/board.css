@@ -172,7 +172,9 @@
  * middle of its height; with room for what it is for as well, both stand from the top.
  */
 .lv-board:not([data-kind='container']) .lv-tile--low { padding-block: calc(2px / var(--canvas-zoom, 1)); }
-.lv-board:not([data-kind='container']):not([data-says]) .lv-tile--low { justify-content: center; }
+.lv-board:not([data-kind='container']):not([data-says]) .lv-tile--low { justify-content: safe center; }
+/* Its dashed edge says it is planned: under 100% the word took the room of the name's first line. */
+.lv-board:not([data-kind='container']):not([data-says]) .lv-tile--low .lv-life[data-phase='planned'] { display: none; }
 .lv-board:not([data-kind='container']) .lv-tile--low .kit-card__head { align-items: center; }
 .lv-board:not([data-kind='container']) .lv-tile--low .kit-card__name { line-height: var(--lh-close); }
 .lv-board:not([data-kind='container'])[data-says] .lv-tile--low { padding-block: calc(5px / var(--canvas-zoom, 1)); }
