@@ -6,6 +6,7 @@ import { connection, element } from '../model/testFixtures'
 import { DE } from './strings/de'
 import { translateFrom } from '../i18n/interpolate'
 import { schematicOf } from './schematic'
+import { layoutSchematic } from './schematicLayout'
 import { ATLAS_ELEMENTS, ATLAS_RELATIONS, atlas, landscape, modelOf } from './testing/atlas'
 import { bandsOf, hasBlocks, tilesOf } from './types'
 import type { Schematic } from './types'
@@ -162,5 +163,41 @@ describe('a landscape as a schematic', () => {
     const schematic = schematicOf(modelOf([], [], []), { id: 'none', kind: 'layer7', name: 'Nothing', members: [] })
     expect(bandsOf(schematic)).toEqual([])
     expect(schematic.flows).toEqual([])
+  })
+})
+
+describe('a system that says where its layers stand', () => {
+  const places = [
+    { name: 'Services', row: 0 }, { name: 'Screens', row: 0 }, { name: 'Planning', row: 1 }, { name: 'Data in', row: 2 }, { name: 'Unused', row: 3 },
+    { name: 'Planning > Network', row: 0 }, { name: 'Planning > Forecast', row: 1 }, { name: 'Planning > Solving', row: 1 }, { name: 'Planning > History', row: 1 },
+  ]
+  const placed = (extra: typeof ATLAS_ELEMENTS = []) => atlas({
+    elements: [...ATLAS_ELEMENTS.map((one) => (one.id === 'atlas' ? { ...one, categories: places } : one)), ...extra],
+    ...(extra.length > 0 ? { view: { members: [...ATLAS_ELEMENTS.filter((one) => one.id !== 'payslip'), ...extra].map((one) => ({ id: one.id })) } } : {}),
+  })
+
+  it('stands them there: a row of its own, or side by side in one, and leaves out what holds nothing', () => {
+    const schematic = read(placed())
+    expect(names(schematic)).toEqual(['People', '', 'Planning', 'Data in', 'Works with'])
+    expect(schematic.bands[0].blocks.map((block) => [block.name, block.row])).toEqual([['Services', 0], ['Screens', 0]])
+    expect(band(schematic, 'Planning')?.blocks.map((block) => [block.name, block.row])).toEqual([['Network', 0], ['Forecast', 1], ['Solving', 1], ['History', 1]])
+  })
+
+  it('still counts every line once, and lays both out clear of each other at every level', () => {
+    const schematic = read(placed())
+    const ids = [...schematic.flows, ...schematic.hidden].flatMap((flow) => flow.relationIds)
+    expect([...ids].sort()).toEqual(ATLAS_RELATIONS.map((one) => one.id).filter((id) => id !== 'face').sort())
+    for (const level of [1, 2, 3] as const) {
+      const [services, screens] = layoutSchematic(schematic, { level }).bands.find((one) => one.id === schematic.bands[0].id)!.blocks
+      expect(services.y).toBe(screens.y)
+      expect(services.x + services.width).toBeLessThan(screens.x)
+    }
+  })
+
+  it('has a place for the parts that say no layer, and for those that name one and no block', () => {
+    const loose = [element('odd', { kind: 'component', parentId: 'atlas', name: 'Odd one' }), element('plain', { kind: 'component', parentId: 'atlas', name: 'Plain', category: 'Planning' })]
+    const schematic = read(placed(loose))
+    expect(band(schematic, 'Other')?.blocks.flatMap((block) => block.tiles.map((tile) => tile.name))).toEqual(['Odd one'])
+    expect(band(schematic, 'Planning')?.blocks.at(-1)).toMatchObject({ name: 'Other', row: 2 })
   })
 })

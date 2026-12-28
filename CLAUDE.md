@@ -213,6 +213,12 @@ src/model/        What a landscape is made of, and the arithmetic over it.
                                       the one type a canvas draws (ADR-0012 §5)
                     standIn           what a stand-in may carry, and the record a
                                       *link* leaves behind (ADR-0012 §3, §10)
+                    bandRoom          room in a landscape's bands for one more:
+                                      eight to a line, then a next one, the board
+                                      growing and what is beside it moving over
+                    categories        the layers and blocks inside an application,
+                                      where each stands (`layersOf`), and what a
+                                      person does to them, as a draft
                     porting · replacement   which interface moved where, derived
                                       from the lines; a replacement as one
                                       transaction (ADR-0010)
@@ -486,7 +492,7 @@ src/schematic/    A view read as its bands, its blocks and the main flows
                     schematic         `schematicOf`: the view, or the inside of
                                       the one application a landscape is about
                     parts · order · flows   members sorted into bands (a
-                                      category up to the middle dot is the band
+                                      category up to the chevron is the band
                                       and what follows it the block; a
                                       landscape's groups are blocks), which
                                       stands over which, and many lines made
