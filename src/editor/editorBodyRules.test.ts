@@ -13,7 +13,7 @@ import { laidOut } from '../model/testFixtures';
 import { diagramWithRoutes } from '../model/routes';
 import type { DesignDiagram, DesignModel } from '../model/types';
 import { translator } from '../i18n/strings';
-import { LayoutRefused } from '../layout/elkLayout';
+import { LayoutRefused } from '../layout/layoutRefusal';
 import { shownColourBy, shownDeployment } from './useBoardView';
 import { isNewRequest } from './useEditorRequests';
 import { layoutFailureMessage } from './useLayoutActions';

@@ -1562,12 +1562,12 @@ export function tidyCommands(diagram: DesignDiagram, result: TidyResult): Comman
     if (canvas) board.canvas = canvas;
   }
   if (Object.keys(board).length > 0) commands.push({ type: 'board.set', diagramId: diagram.id, patch: board });
-  // U-edge-2: Tidy carries ELK's computed orthogonal edge routes, so
+  // U-edge-2: Tidy carries the router's orthogonal edge routes, so
   // tidied edges route AROUND the relaid-out nodes instead of cutting
-  // through them. For every edge ELK routed with bends, PERSIST those
+  // through them. For every edge routed with bends, PERSIST those
   // waypoints (resetting the label anchor so the chip re-centres on the
-  // new polyline). Every OTHER manual route on the diagram — an edge ELK
-  // routed straight, or a cross-zone/unrouted edge ELK never touched — is
+  // new polyline). Every OTHER manual route on the diagram — an edge
+  // routed straight, or one the pass never touched — is
   // CLEARED back to default floating routing (U1 behaviour), since Tidy
   // reflowed the nodes under it. All folded into THIS step so the whole
   // Tidy stays one undo step.

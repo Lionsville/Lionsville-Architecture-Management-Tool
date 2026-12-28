@@ -47,7 +47,7 @@ import { expandRect, isLaidOutKind, placementRect, unionRects } from '../model/p
 import { apply } from '../model/reducer'
 import type { Rect } from '../model/types'
 import { canvasRect } from '../model/zones'
-import { isLayoutRefusal } from '../layout/elkLayout'
+import { isLayoutRefusal } from '../layout/layoutRefusal'
 import type { Translate } from '../i18n/strings'
 import { formatAdrNumber } from '../decisions/adr'
 import { answer } from './answer'

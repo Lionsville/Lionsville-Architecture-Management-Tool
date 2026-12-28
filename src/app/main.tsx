@@ -46,8 +46,7 @@
 import { StrictMode } from 'react'
 import { watchDrafts } from '../widgets/kit/drafts'
 import { createRoot } from 'react-dom/client'
-import { configureElkWorker, configureLibavoidWasm, configureLibavoidWorker } from '../layout'
-import ElkWorker from 'elkjs/lib/elk-worker.min.js?worker'
+import { configureLibavoidWasm, configureLibavoidWorker } from '../layout'
 import RouterWorker from '../layout/routerWorker.ts?worker'
 import { detectBrowserLanguage, translator } from '../i18n'
 import {
@@ -94,26 +93,12 @@ configureLibavoidWasm(new URL('/libavoid.wasm', window.location.origin).href)
  * is neither, and a wasm `abort()` only takes the worker down — which the
  * package replaces on the next request (`terminateLibavoidWorker`).
  *
- * Vite's `?worker` import, as for the placement engine below: the build
+ * Vite's `?worker` import: the build
  * bundles the worker and hands back its constructor, an ES module worker
  * (`worker.format` in `vite.config.ts`), where a computed URL would build
  * cleanly and then 404.
  */
 configureLibavoidWorker(() => new RouterWorker())
-
-/**
- * And the same for the placement engine, for the same reason. ELK's layered
- * algorithm is synchronous and its cost grows far faster than the board does —
- * two hundred boxes in half a second, three hundred in five. On this thread
- * that is a window that stops answering with a spinner that cannot even turn;
- * beside it, it is a wait somebody can watch and call off, which is what makes
- * the Cancel on the Tidy button honest.
- *
- * elkjs ships the worker as a built script, so this is its own module rather
- * than one of ours — Vite's `?worker` suffix is what turns it into a
- * constructor at build time.
- */
-configureElkWorker(() => new ElkWorker())
 
 /**
  * Fresh ids for diagrams the shell creates itself.

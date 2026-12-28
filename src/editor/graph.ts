@@ -553,7 +553,7 @@ export function buildEdges(
   return keepingUnchanged(edges, previous, sameEdge);
 }
 
-/** Sizes used by ELK and the boundary: explicit placement size or the figure's default. */
+/** Sizes used by the boundary: explicit placement size or the figure's default. */
 export function nodeSizeOf(element: DesignElement, diagram: DesignDiagram): {
   width: number;
   height: number;

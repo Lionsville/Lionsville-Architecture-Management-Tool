@@ -18,7 +18,7 @@ import { tidyContainer, tidyGroup, tidyLayer7 } from './tidy';
  * leave stored routes alone), and `routingError` carries the reason up for the
  * editor to show.
  *
- * ELK is real here — only the router is mocked, since its own failure modes are
+ * The placement is real here — only the router is mocked, since its own failure modes are
  * covered in `libavoidRouter.test.ts`.
  */
 vi.mock('./routeOnly', async (importOriginal) => ({
