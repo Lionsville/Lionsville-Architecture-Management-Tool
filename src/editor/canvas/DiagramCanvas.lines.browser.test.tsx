@@ -5,14 +5,11 @@
  * A commit takes no line off a board, in Chromium and WebKit
  * (`vitest.browser.config.ts`, `npm run test:browser`).
  *
- * React Flow draws a line only between cards it holds handles for. A node
- * pushed without `measured` loses them until the ResizeObserver answers, and
- * it is observed again only when the card went from measured to not. So a
- * second push whose store update runs just before the answer's render leaves
- * the card unmeasured for good: the boxes stay and every line that touches them
- * paints nothing, until the board is left. That hangs on when a browser
- * delivers an observation against React's commits, which jsdom's mock does not
- * show, so these run in a browser.
+ * The library that drew this board before `flow/` (ADR-0053) drew a line only
+ * between cards it had measured, and two commits a frame apart could leave a card
+ * unmeasured for good, with every line that touched it gone until the board was
+ * left. The canvas goes by the size a card declares and waits for no measure;
+ * these hold it to that where a browser decides when an observation lands.
  *
  * Any model with a platform in it makes every application card a new object on
  * each derive (`withDerivedAspects`), so any commit at all pushes those.
@@ -69,7 +66,7 @@ afterEach(() => {
 
 const sleep = (ms: number) => new Promise((resolve) => { setTimeout(resolve, ms) })
 const nextFrame = () => new Promise((resolve) => { requestAnimationFrame(resolve) })
-const lines = () => holder!.querySelectorAll('.react-flow__edge').length
+const lines = () => holder!.querySelectorAll('.lv-flow__edge').length
 
 async function settled(what: () => boolean, label: string): Promise<void> {
   const until = performance.now() + 20_000
@@ -113,12 +110,12 @@ describe('the lines on a board, in a real browser', () => {
       for (const record of records) {
         for (const gone of record.removedNodes) {
           // A line is drawn in an `svg` of its own, and that is what goes.
-          const line = gone instanceof Element ? gone.querySelector('.react-flow__edge') : null
+          const line = gone instanceof Element ? gone.querySelector('.lv-flow__edge') : null
           if (line) taken.push(line.getAttribute('data-id') ?? '?')
         }
       }
     })
-    watching.observe(holder!.querySelector('.react-flow__edges')!, { childList: true, subtree: true })
+    watching.observe(holder!.querySelector('.lv-flow__edges')!, { childList: true, subtree: true })
     for (let n = 0; n < 3; n += 1) {
       commit('p1', { y: 900 + (n + 1) * 10 })
       await sleep(150)
@@ -130,7 +127,7 @@ describe('the lines on a board, in a real browser', () => {
 
   it('stay after two commits about a frame apart, whichever way they fall', async () => {
     await openBoard()
-    // Without `measured` this loses every line within a few dozen rounds;
+    // This once lost every line within a few dozen rounds;
     // each round's gap and phase against the frame is what is being varied.
     for (const gap of [16, 17, 18, 15, 14, 19]) {
       for (let n = 0; n < 24; n += 1) {
@@ -149,22 +146,22 @@ describe('the lines on a board, in a real browser', () => {
   it('follow a card the model resizes, and keep to a card whose box is larger than its rect', async () => {
     await openBoard()
     const startOf = (id: string) => {
-      const path = holder!.querySelector(`.react-flow__edge[data-id="${id}"] path.react-flow__edge-path`)
+      const path = holder!.querySelector(`.lv-flow__edge[data-id="${id}"] path.lv-flow__edge-path`)
       return Number(/^M\s*(-?[\d.]+)/.exec(path?.getAttribute('d') ?? '')?.[1])
     }
     const shop = geometryOf('shop')
     commit('shop', { width: 420, height: 200 })
     await settled(() => startOf('r-s0') === shop.x + 420, 'the line off the resized side')
-    expect(holder!.querySelector<HTMLElement>('.react-flow__node[data-id="shop"]')!.offsetWidth).toBe(420)
+    expect(holder!.querySelector<HTMLElement>('.lv-flow__node[data-id="shop"]')!.offsetWidth).toBe(420)
 
     // Nothing the app draws does this; a stylesheet can. The card's lines survive it.
     style = document.createElement('style')
-    style.textContent = '.react-flow__node[data-id="s0"] { min-width: 400px; min-height: 200px; }'
+    style.textContent = '.lv-flow__node[data-id="s0"] { min-width: 400px; min-height: 200px; }'
     document.head.append(style)
     await sleep(100)
     commit('s0', { y: geometryOf('s0').y + 10 })
     await sleep(200)
-    expect(holder!.querySelector<HTMLElement>('.react-flow__node[data-id="s0"]')!.offsetWidth).toBe(400)
+    expect(holder!.querySelector<HTMLElement>('.lv-flow__node[data-id="s0"]')!.offsetWidth).toBe(400)
     expect(lines()).toBe(LINES)
   })
 })

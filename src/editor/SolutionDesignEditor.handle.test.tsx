@@ -12,7 +12,7 @@ import type { DesignModel } from '../model/types';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState } from './testing/editorHost';
 import type { EditorHandle } from './props';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import { routeDiagramEdges } from '../layout/routeOnly';
 import { tidyLayer7 } from '../layout/tidy';
 
@@ -43,7 +43,7 @@ const mockRoute = vi.mocked(routeDiagramEdges);
 const mockTidy = vi.mocked(tidyLayer7);
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 afterEach(() => {
   cleanup();

@@ -19,11 +19,11 @@ import { PALETTE_DRAG_MIME } from './canvas/ElementPalette';
 import { DEFAULT_GROUP_SIZE } from './canvas/domainGroupPlacement';
 import { slug } from '../model/keys';
 import type { DesignModel } from '../model/types';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import { PlaceHostContext } from '../widgets/kit/placeHost';
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 afterEach(() => cleanup());
 
@@ -178,12 +178,12 @@ describe('SolutionDesignEditor (smoke, jsdom)', () => {
    * to drop the descriptions the rail's tooltips carried; and Place said
    * nothing about where.
    */
-  it('has zoom controls of its own, in the reader\'s language, and none of React Flow\'s', () => {
+  it('has zoom controls of its own, in the reader\'s language, and none of the canvas\'s', () => {
     renderEditor();
     expect(screen.getByLabelText('Zoom in')).toBeDefined();
     expect(screen.getByLabelText('Zoom out')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Fit' })).toBeDefined();
-    expect(document.querySelector('.react-flow__controls')).toBeNull();
+    expect(document.querySelector('.lv-flow__controls')).toBeNull();
   });
 
   it('shows no bar over a selection while nothing is selected', () => {
@@ -233,7 +233,7 @@ describe('SolutionDesignEditor (smoke, jsdom)', () => {
     fireEvent.keyDown(nameInput, { key: 'Escape' });
     const pressed = screen.getByRole('button', { name: /Change the name/ });
 
-    // React Flow's built-in Escape only fires while the canvas has focus; the
+    // Escape on the canvas is only heard while it has the focus; the
     // editor must still deselect when Escape comes from the panel.
     fireEvent.keyDown(pressed, { key: 'Escape' });
 
@@ -639,15 +639,15 @@ describe('SolutionDesignEditor — minimap', () => {
   // the default is still no minimap, and this asserts that first.
   it('renders no minimap by default', () => {
     const { container } = renderEditor();
-    expect(container.querySelector('.react-flow__minimap')).toBeNull();
+    expect(container.querySelector('.lv-flow__minimap')).toBeNull();
   });
 
   it('renders one after the Show setting, and takes it away again', () => {
     const { container } = renderEditor();
     pressShow('Map of the board');
-    expect(container.querySelector('.react-flow__minimap')).not.toBeNull();
+    expect(container.querySelector('.lv-flow__minimap')).not.toBeNull();
     pressShow('Map of the board');
-    expect(container.querySelector('.react-flow__minimap')).toBeNull();
+    expect(container.querySelector('.lv-flow__minimap')).toBeNull();
   });
 
   it('starts on when the host says so, and reports the change back', () => {
@@ -656,7 +656,7 @@ describe('SolutionDesignEditor — minimap', () => {
       initialPreferences: { showMinimap: true },
       onPreferencesChange,
     });
-    expect(container.querySelector('.react-flow__minimap')).not.toBeNull();
+    expect(container.querySelector('.lv-flow__minimap')).not.toBeNull();
 
     pressShow('Map of the board');
     expect(onPreferencesChange).toHaveBeenCalledWith(
@@ -670,7 +670,7 @@ describe('SolutionDesignEditor — minimap', () => {
 describe('SolutionDesignEditor — line labels hidden', () => {
   const linePath = async () => {
     const edge = await screen.findByTestId('rf__edge-c1');
-    const path = edge.querySelector('.react-flow__edge-path');
+    const path = edge.querySelector('.lv-flow__edge-path');
     if (!path) throw new Error('no edge path drawn');
     return path;
   };
@@ -799,18 +799,18 @@ describe('SolutionDesignEditor — line labels hidden', () => {
 describe('SolutionDesignEditor — keyboard focus on nodes', () => {
   it('Space on a focused node selects it, exactly as Enter does', () => {
     // Both keys, because a focused control that answers to only one of them is
-    // the kind of half-keyboard that reads as broken. React Flow's own key
+    // the kind of half-keyboard that reads as broken. The canvas's own key
     // handling stays off (the keymap owns the arrows and commits the move), so
     // Enter/Space is the editor's own handler, not a default worth asserting.
     const { container } = renderEditor({ model: modelWithPlacement('d1') });
-    const node = container.querySelector('.react-flow__node') as HTMLElement;
+    const node = container.querySelector('.lv-flow__node') as HTMLElement;
     fireEvent.keyDown(node, { key: ' ' });
     expect(document.querySelector('.kit-panel__name')?.textContent).toBe('Webshop');
   });
 
   it('Escape lets go of a node the keyboard selected', () => {
     const { container } = renderEditor({ model: modelWithPlacement('d1') });
-    const node = container.querySelector('.react-flow__node') as HTMLElement;
+    const node = container.querySelector('.lv-flow__node') as HTMLElement;
     fireEvent.keyDown(node, { key: 'Enter' });
     expect(document.querySelector('.kit-panel__name')).not.toBeNull();
 
@@ -820,7 +820,7 @@ describe('SolutionDesignEditor — keyboard focus on nodes', () => {
 
   it('Enter on a focused node selects it', () => {
     const { container } = renderEditor({ model: modelWithPlacement('d1') });
-    const node = container.querySelector('.react-flow__node') as HTMLElement;
+    const node = container.querySelector('.lv-flow__node') as HTMLElement;
     fireEvent.keyDown(node, { key: 'Enter' });
     // The inspector now shows that element's form.
     expect(document.querySelector('.kit-panel__name')?.textContent).toBe('Webshop');
@@ -828,7 +828,7 @@ describe('SolutionDesignEditor — keyboard focus on nodes', () => {
 
   it('Shift+Enter adds to the selection instead of replacing it', () => {
     const { container } = renderEditor({ model: modelWithPlacement('d1') });
-    const node = container.querySelector('.react-flow__node') as HTMLElement;
+    const node = container.querySelector('.lv-flow__node') as HTMLElement;
     fireEvent.keyDown(node, { key: 'Enter' });
     fireEvent.keyDown(node, { key: 'Enter', shiftKey: true });
     // Toggled back off: nothing selected, so the inspector is empty again.
@@ -952,7 +952,7 @@ describe('SolutionDesignEditor — palette drag over the board', () => {
    * fixed zone grammar is what decides the result.
    */
   function dragOverPane(view: ReturnType<typeof renderEditor>, clientX: number, clientY: number) {
-    const pane = view.container.querySelector('.react-flow') as HTMLElement;
+    const pane = view.container.querySelector('.lv-flow') as HTMLElement;
     fireEvent.dragOver(pane, {
       clientX,
       clientY,
@@ -978,7 +978,7 @@ describe('SolutionDesignEditor — palette drag over the board', () => {
 
   it('ignores a drag that is not carrying a palette payload', () => {
     const view = renderEditor();
-    const pane = view.container.querySelector('.react-flow') as HTMLElement;
+    const pane = view.container.querySelector('.lv-flow') as HTMLElement;
     fireEvent.dragOver(pane, {
       clientX: 200,
       clientY: 60,
@@ -1012,7 +1012,7 @@ describe('SolutionDesignEditor — domain groups from the palette', () => {
 
   it('drops a group onto the board instead of the default corner', () => {
     const view = renderEditor();
-    const pane = view.container.querySelector('.react-flow') as HTMLElement;
+    const pane = view.container.querySelector('.lv-flow') as HTMLElement;
 
     const drop = createEvent.drop(pane, {
       dataTransfer: {
@@ -1026,18 +1026,18 @@ describe('SolutionDesignEditor — domain groups from the palette', () => {
     // jsdom has no DragEvent, so the plain Event it falls back to drops
     // `clientX` from the init; the point is set on the event itself, or the
     // drop would arrive with no point at all.
-    Object.defineProperties(drop, { clientX: { value: 800 }, clientY: { value: 600 } });
+    Object.defineProperties(drop, { clientX: { value: 400 }, clientY: { value: 300 } });
     fireEvent(pane, drop);
 
     expect(view.landed().groups).toEqual([{ id: 'commerce', name: 'Commerce', color: '#2f6fdb' }]);
     const [group] = view.landed().geometry?.groups ?? [];
-    // Centred on the point (the test's flow is unpanned and unzoomed), not
-    // at the corner a drop without a point falls back to.
-    expect(group).toMatchObject({
-      id: 'commerce',
-      x: 800 - DEFAULT_GROUP_SIZE.width / 2,
-      y: 600 - DEFAULT_GROUP_SIZE.height / 2,
-    });
+    // Centred on the point, wherever the board stands under it, and not at the
+    // corner a drop without a point falls back to.
+    const board = view.container.querySelector<HTMLElement>('.lv-flow__viewport')!.style.transform;
+    const [x, y, zoom] = [...board.matchAll(/-?\d*\.?\d+/g)].map(Number);
+    expect(group.id).toBe('commerce');
+    expect(group.x + DEFAULT_GROUP_SIZE.width / 2).toBeCloseTo((400 - x) / zoom, 0);
+    expect(group.y + DEFAULT_GROUP_SIZE.height / 2).toBeCloseTo((300 - y) / zoom, 0);
     // And no element was created by the same gesture — a group is not an element.
     expect(view.landed().elements.map((e) => e.id)).toEqual(['a1']);
   });

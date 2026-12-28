@@ -26,7 +26,7 @@ import { laidOut } from '../model/testFixtures'
 import type { ScopeSnapshot } from '../projects/scope'
 import { axeFindings } from '../app/testing/axe'
 import { renderApp } from '../app/testing/renderShell'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { exampleScopes } from '../adapters/folder/format/exampleFolder'
 
 afterEach(() => cleanup())
@@ -351,8 +351,8 @@ describe('the organisation screen — its own pages', () => {
 
   it('opens a register row\'s page in the scope that answers for it', async () => {
     // The row's scope draws a board, so the canvas mounts — the one place in
-    // these tests where React Flow needs jsdom's missing pieces.
-    installReactFlowMocks()
+    // these tests where the canvas needs jsdom's missing pieces.
+    installFlowMocks()
     renderApp({ repositories: heldRepositories(withApplications()), today: TODAY })
     fireEvent.click(await screen.findByTestId('tree-place-register'))
     fireEvent.click(await screen.findByRole('row', { name: /Post office/ }))
@@ -400,7 +400,7 @@ describe('the organisation screen — its own pages', () => {
   })
 
   it('makes a sheet from a landscape\u2019s boards, beside its board', async () => {
-    installReactFlowMocks()
+    installFlowMocks()
     renderApp({ repositories: heldRepositories([organisation(), scope('retail', 'Retail')]), today: TODAY })
     fireEvent.click(await screen.findByTestId('home-retail'))
     fireEvent.click(await screen.findByTestId('new-board'))

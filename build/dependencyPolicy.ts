@@ -95,7 +95,6 @@ export const policy: Policy = {
       why: 'Named by the desktop smoke run, which drives the app as an agent would; loaded from node_modules at run time and never bundled, and listed because the scan reads its type import as an import.',
     },
     '@mui/material': { licence: 'MIT', why: 'Every control, dialog and theme on every screen.' },
-    '@xyflow/react': { licence: 'MIT', why: 'The canvas: nodes, edges, panning and selection on every board.' },
     'electron-updater': {
       licence: 'MIT',
       why: 'The desktop replacing itself from a feed that a build composed from this one registers, asking first (ADR-0030); bundled into main, and loaded on the first check against a feed and never in a build without one.',

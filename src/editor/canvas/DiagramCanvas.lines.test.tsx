@@ -9,17 +9,16 @@
  * WebKit, where a browser decides when an observation lands, and neither of
  * those starts on a fast loop or on the runner. This holds the order instead:
  * an observer whose answers wait until the test lets them go, so a push, a
- * second push and the first's measure fall in the order a real board lost its
- * lines in. A card pushed without `measured` fails here on its first commit: every
- * line goes while the measure is out. That the loss then lasts for good hangs on
- * React's scheduling in a browser, and stays the browser suite's to show.
+ * second push and the first's measure fall in the order a real board once lost its
+ * lines in. A canvas that waited for a measure before it drew a line fails here on
+ * the first commit.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
 import { ThemeProvider } from '@mui/material/styles'
 import type { DesignModel, PlacedNode } from '../../model/types'
 import { connection, diagram, element, model } from '../../model/testFixtures'
-import { installReactFlowMocks } from '../reactFlowTestSetup'
+import { installFlowMocks } from '../flowTestSetup'
 import { HostedEditor } from '../testing/editorHost'
 import type { EditorHostState } from '../testing/editorHost'
 import { testTheme } from '../testing/theme'
@@ -83,7 +82,7 @@ class LateObserver {
 }
 
 const hostRef: { current: EditorHostState } = { current: undefined as never }
-const lines = () => document.querySelectorAll('.react-flow__edge').length
+const lines = () => document.querySelectorAll('.lv-flow__edge').length
 
 /** Every observation so far landed, and the render it causes done: one frame of a browser. */
 const answer = () => act(async () => {
@@ -115,7 +114,7 @@ async function openBoard(): Promise<void> {
   expect(lines()).toBe(LINES)
 }
 
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 beforeEach(() => {
   held = []
   globalThis.ResizeObserver = LateObserver as unknown as typeof ResizeObserver
@@ -129,12 +128,12 @@ describe('the lines on a board, with the measures in the test\'s hand', () => {
     const watching = new MutationObserver((records) => {
       for (const record of records) {
         for (const gone of record.removedNodes) {
-          const line = gone instanceof Element ? gone.querySelector('.react-flow__edge') : null
+          const line = gone instanceof Element ? gone.querySelector('.lv-flow__edge') : null
           if (line) taken.push(line.getAttribute('data-id') ?? '?')
         }
       }
     })
-    watching.observe(document.querySelector('.react-flow__edges')!, { childList: true, subtree: true })
+    watching.observe(document.querySelector('.lv-flow__edges')!, { childList: true, subtree: true })
     for (let n = 0; n < 3; n += 1) await commit('p1', { y: 900 + (n + 1) * 10 })
     await act(async () => { await Promise.resolve() })
     watching.disconnect()
@@ -158,6 +157,6 @@ describe('the lines on a board, with the measures in the test\'s hand', () => {
     await commit('shop', { width: 420, height: 200 })
     await answer()
     expect(lines()).toBe(LINES)
-    expect(document.querySelector<HTMLElement>('.react-flow__node[data-id="shop"]')!.style.width).toBe('420px')
+    expect(document.querySelector<HTMLElement>('.lv-flow__node[data-id="shop"]')!.style.width).toBe('420px')
   })
 })

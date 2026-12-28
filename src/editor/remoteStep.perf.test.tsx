@@ -14,7 +14,7 @@
  * typing a name. It is the number a person watching a shared board feels, once
  * per step that everybody else makes.
  *
- * jsdom lays nothing out, so this is React's work and React Flow's over the
+ * jsdom lays nothing out, so this is React's work and the canvas's over the
  * cards and lines, without paint: a floor for what a browser pays, and the
  * right thing to hold, because it is the part a change to this tree moves.
  */
@@ -25,7 +25,7 @@ import type { Command } from '../model'
 import { BUDGET, measure } from '../model/testing/measure'
 import { syntheticModel } from '../model/testing/synthetic'
 import type { SyntheticSpec } from '../model/testing/synthetic'
-import { installReactFlowMocks } from './reactFlowTestSetup'
+import { installFlowMocks } from './flowTestSetup'
 import { HostedEditor } from './testing/editorHost'
 import type { EditorHostState } from './testing/editorHost'
 
@@ -37,7 +37,7 @@ const SPEC: SyntheticSpec = {
 const model = syntheticModel(SPEC)
 const board = model.diagrams[0]
 
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterAll(() => cleanup())
 
 describe('a step from somebody else, on a board of six hundred', () => {
@@ -53,7 +53,7 @@ describe('a step from somebody else, on a board of six hundred', () => {
         <HostedEditor model={model} activeDiagramId={board.id} hostRef={host} />
       </ThemeProvider>,
     )
-    // React Flow measures the cards a microtask after it observes them.
+    // The canvas measures the cards a microtask after it observes them.
     await act(async () => {})
     const members = board.members.map((member) => member.id)
     let step = 0

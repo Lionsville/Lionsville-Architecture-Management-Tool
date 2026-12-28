@@ -9,7 +9,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { testTheme } from './testing/theme';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { DesignModel } from '../model/types';
 import type { Assignment } from '../model/units';
 import { personIdOf } from '../model/person';
@@ -25,10 +25,10 @@ import { PersonNamesProvider, textNames } from '../people/ui/names';
  * Cancel really cancels, and a single element still gets its own richer dialog.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 
 /**
- * Let React Flow measure the board: the ResizeObserver shim delivers its
+ * Let the canvas measure the board: the ResizeObserver shim delivers its
  * entries one microtask after the last `observe`, as a browser delivers a
  * frame's, and an edge is drawn only once both its ends have a size.
  */
@@ -85,7 +85,7 @@ function renderEditor(overrides: Partial<HostedEditorProps> = {}) {
   return { ...view, host, asked };
 }
 
-const nodeEl = (id: string) => document.querySelector(`.react-flow__node[data-id="${id}"]`) as HTMLElement;
+const nodeEl = (id: string) => document.querySelector(`.lv-flow__node[data-id="${id}"]`) as HTMLElement;
 const dialog = () => screen.getByRole('dialog');
 const confirm = () => fireEvent.click(within(dialog()).getByRole('button', { name: 'Delete' }));
 
@@ -145,7 +145,7 @@ describe('SolutionDesignEditor — confirming a multi-delete', () => {
     const { host, asked } = renderEditor();
 
     // Select all: two elements and the line between them.
-    fireEvent.contextMenu(document.querySelector('.react-flow__pane') as HTMLElement, {
+    fireEvent.contextMenu(document.querySelector('.lv-flow__pane') as HTMLElement, {
       clientX: 700,
       clientY: 500,
     });
@@ -167,7 +167,7 @@ describe('SolutionDesignEditor — confirming a multi-delete', () => {
   it('the selection menu reaches the same confirmation', () => {
     const { host } = renderEditor();
 
-    fireEvent.contextMenu(document.querySelector('.react-flow__pane') as HTMLElement, {
+    fireEvent.contextMenu(document.querySelector('.lv-flow__pane') as HTMLElement, {
       clientX: 700,
       clientY: 500,
     });

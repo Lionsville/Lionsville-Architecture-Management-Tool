@@ -21,10 +21,10 @@ import { laidOut } from '../model/testFixtures';
 import type { DesignModel } from '../model/types';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import { placedNodes } from '../model/placement';
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 function model(): DesignModel {
@@ -62,8 +62,8 @@ function renderEditor(over: Partial<HostedEditorProps> = {}) {
       </div>
     </ThemeProvider>,
   );
-  const card = (id: string) => view.container.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!;
-  const line = (id: string) => view.container.querySelector<HTMLElement>(`.react-flow__edge[data-id="${id}"]`)!;
+  const card = (id: string) => view.container.querySelector<HTMLElement>(`.lv-flow__node[data-id="${id}"]`)!;
+  const line = (id: string) => view.container.querySelector<HTMLElement>(`.lv-flow__edge[data-id="${id}"]`)!;
   const at = (id: string) => placedNodes(host.current.model.diagrams[0]).find((node) => node.id === id)!;
   return { ...view, host, card, line, at };
 }

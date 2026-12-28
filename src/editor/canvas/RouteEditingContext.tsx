@@ -30,7 +30,7 @@ export interface RouteEditingApi {
   setLabelPosition(connectionId: string, position: Point | undefined): void;
   /** Commit an inline label edit (design-wide connection text; undefined clears). */
   setLabelText(connectionId: string, label: string | undefined): void;
-  /** Select the connection (label clicks bypass React Flow's edge hit-testing). */
+  /** Select the connection (label clicks bypass the canvas's edge hit-testing). */
   selectConnection(connectionId: string): void;
   /** Open the line menu for one bend handle (the canvas's shared context menu). */
   openWaypointMenu(connectionId: string, index: number, position: { x: number; y: number }): void;

@@ -15,7 +15,7 @@
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import type { ImageEntry } from '../model/imageName'
 import type { ImageRepository } from '../ports/ImageRepository'
 import type { ScopeSnapshot } from '../projects/scope'
@@ -29,7 +29,7 @@ import { EXAMPLES, exampleScopes } from './testing/examples'
 import { renderApp, renderShell } from './testing/renderShell'
 
 configure({ asyncUtilTimeout: 5_000 })
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 
 // --- the browser's view, which the test scrolls ------------------------------------------
@@ -125,7 +125,7 @@ async function opened() {
   const initialProject = await repositories.read(landscape.path)
   renderApp({ repositories, boot: { initialProject } })
   const found = await waitFor(() => {
-    const node = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${card.id}"]`)
+    const node = document.querySelector<HTMLElement>(`.lv-flow__node[data-id="${card.id}"]`)
     expect(node).not.toBeNull()
     return node!
   })

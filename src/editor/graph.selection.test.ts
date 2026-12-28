@@ -8,8 +8,8 @@ import type { DesignDiagram, DesignModel } from '../model/types';
 
 /**
  * U2 selection foundation: the canvas projects a *set* of selected ids onto
- * React Flow's `selected` flags. These pure projections are what keep our
- * controlled selection and RF's internal selection from drifting.
+ * the canvas's `selected` flags. These pure projections are what keep our
+ * controlled selection and the canvas's selection from drifting.
  */
 
 function model(): DesignModel {

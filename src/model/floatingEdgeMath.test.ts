@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { describe, expect, it } from 'vitest';
-import { Position } from '@xyflow/react';
+import { Position } from '../flow/types';
 import {
   assignEdgeAnchors,
   closestSides,

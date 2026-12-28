@@ -6,10 +6,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { laidOut } from '../../model/testFixtures';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { Position } from '@xyflow/react';
+import { Position } from '../../flow';
 import { HostedEditor } from '../testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from '../testing/editorHost';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import type { DesignModel, EdgeRoute, Point } from '../../model/types';
 
 /**
@@ -20,7 +20,7 @@ import type { DesignModel, EdgeRoute, Point } from '../../model/types';
  * stays the same size on screen.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 // a1: 400..600 × 300..430 (top midpoint (500,300)); b1: 1000..1200 × 600..730.
@@ -62,9 +62,9 @@ function renderEditor(route: EdgeRoute | undefined, overrides: Partial<HostedEdi
   );
 }
 
-/** The zoom React Flow wrote onto the viewport. */
+/** The zoom the canvas wrote onto the viewport. */
 function zoom(): number {
-  const el = document.querySelector('.react-flow__viewport') as HTMLElement;
+  const el = document.querySelector('.lv-flow__viewport') as HTMLElement;
   const match = /scale\(([\d.]+)\)/.exec(el.style.transform);
   if (!match) throw new Error(`unexpected viewport transform: ${el.style.transform}`);
   return Number(match[1]);
@@ -80,9 +80,9 @@ const scaleOf = (el: HTMLElement): number => {
   return Number(match[1]);
 };
 
-describe('a side, as React Flow says it', () => {
+describe('a side, as the canvas says it', () => {
   // The pure geometry answers in `AttachSide` and this component maps it onto
-  // React Flow's `Position`. The map is an identity, which is only safe as long
+  // the canvas's `Position`. The map is an identity, which is only safe as long
   // as the enum keeps these four values — so that, and not the map, is what is
   // pinned here.
   it('has the same four values the geometry uses', () => {

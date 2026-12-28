@@ -7,7 +7,7 @@
  * Four things: show a diagram, lay it out, route it, and hand over the board
  * as pixels — plus pointing at an element so the person sees which one the
  * agent means. The handler declares this narrow shape and the workspace fills
- * it over the editor's handle; nothing here knows React Flow, which is what
+ * it over the editor's handle; nothing here knows `flow/`, which is what
  * keeps `agent/` testable in node with a plain object in this slot.
  *
  * Every refusal the renderer can make is a {@link RendererRefused} with a

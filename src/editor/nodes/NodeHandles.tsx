@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { Fragment } from 'react';
-import { Handle, Position } from '@xyflow/react';
+import { Handle, Position } from '../../flow';
 import { useStrings } from '../../i18n/LanguageContext';
 
 /**
@@ -12,8 +12,7 @@ import { useStrings } from '../../i18n/LanguageContext';
  * line is in hand, and Alt brings them all up for a person choosing the side it leaves.
  *
  * Four sides, each a source and a target, and EVERY handle has a unique id (POC
- * lesson): React Flow resolves an edge's missing handle to the first of its type in
- * DOM order, not a per-side default, so an id-less handle pulls links to one side.
+ * lesson), because the id is what says which side a line was let go on.
  * The source renders last, on top, so a drag always starts a source-to-target link.
  */
 const SIDES = [

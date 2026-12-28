@@ -6,12 +6,12 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { axeFindings } from '../../app/testing/axe'
 import { renderShell } from '../../app/testing/renderShell'
-import { installReactFlowMocks } from '../../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../../editor/flowTestSetup'
 import { modelOf, atlas, landscape } from '../testing/atlas'
 import { SchematicView } from './SchematicView'
 import type { SchematicViewProps } from './SchematicView'
 
-beforeAll(installReactFlowMocks)
+beforeAll(installFlowMocks)
 afterEach(cleanup)
 
 const show = (over: Partial<SchematicViewProps> = {}) => {
@@ -116,8 +116,8 @@ describe('a schematic on the canvas', () => {
     try {
       const { props, rerender } = show()
       const placed = () => {
-        const [, x, y, zoom] = (document.querySelector<HTMLElement>('.react-flow__viewport')?.style.transform ?? '').match(/translate\(([-\d.]+)px, ?([-\d.]+)px\) scale\(([\d.]+)\)/)?.map(Number) ?? []
-        const page = document.querySelector<HTMLElement>('.react-flow__node-schematicPage')?.style
+        const [, x, y, zoom] = (document.querySelector<HTMLElement>('.lv-flow__viewport')?.style.transform ?? '').match(/translate\(([-\d.]+)px, ?([-\d.]+)px\) scale\(([\d.]+)\)/)?.map(Number) ?? []
+        const page = document.querySelector<HTMLElement>('.lv-flow__node-schematicPage')?.style
         return { x, y, width: Number.parseFloat(page?.width ?? '') * zoom, height: Number.parseFloat(page?.height ?? '') * zoom }
       }
       const whole = () => {

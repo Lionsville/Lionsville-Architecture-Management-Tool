@@ -18,13 +18,13 @@ import { ThemeProvider } from '@mui/material/styles';
 import { testTheme } from './testing/theme';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { DesignModel } from '../model/types';
 
-beforeAll(() => { installReactFlowMocks(); });
+beforeAll(() => { installFlowMocks(); });
 
 /**
- * Let React Flow measure the board: the ResizeObserver shim delivers its
+ * Let the canvas measure the board: the ResizeObserver shim delivers its
  * entries one microtask after the last `observe`, as a browser delivers a
  * frame's, and an edge is drawn only once both its ends have a size.
  */
@@ -68,7 +68,7 @@ function renderEditor() {
   return { host };
 }
 
-const node = (id: string) => document.querySelector(`.react-flow__node[data-id="${id}"]`) as HTMLElement;
+const node = (id: string) => document.querySelector(`.lv-flow__node[data-id="${id}"]`) as HTMLElement;
 const inspector = () => document.querySelector<HTMLElement>('[data-guide="board.inspector"]')!;
 /**
  * One change per keystroke, as a person's typing arrives. A few letters are

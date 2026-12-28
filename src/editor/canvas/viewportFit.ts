@@ -6,18 +6,15 @@ import type { Rect } from '../../model/types';
 /**
  * "Can you actually see this node?" — the question Tab has to answer.
  *
- * React Flow's own auto-pan-on-focus is off, because it lives behind the same
- * `disableKeyboardA11y` switch that would hand it the arrow keys, and the arrows
- * belong to the keymap (its move is visual-only and never committed). What that
- * takes away is the panning, so tabbing to a node parked off the left edge of a
- * wide landscape drew a focus ring on empty air. The canvas puts the panning
- * back by hand, and this is the test it makes first: pan only when the node is
+ * `flow/` takes no keys and does not move for a focus, so tabbing to a node parked
+ * off the left edge of a wide landscape would draw a focus ring on empty air. The
+ * board pans to it, and this is the test it makes first: pan only when the node is
  * NOT already fully in view, so tabbing across a board that fits does not jitter
  * the viewport on every stop.
  *
  * Both rects are in the same space — client pixels, straight off
  * `getBoundingClientRect()` — which is what lets this stay a pure function with
- * no React Flow, no DOM and no zoom arithmetic in it.
+ * no canvas, no DOM and no zoom arithmetic in it.
  */
 export function isRectFullyVisible(rect: Rect, viewport: Rect, margin = 0): boolean {
   const left = viewport.x + margin;

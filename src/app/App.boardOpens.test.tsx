@@ -25,12 +25,12 @@ import { memoryGit } from '../adapters/folder/memoryGit'
 import { EXAMPLE_CATALOGUE } from '../projects/examples/catalogue'
 import { exampleCopyOver, keepVisit, placeCopy } from '../projects/examples/copy'
 import { readPlace } from '../agent/place'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { placeLanding, readPlaceScope } from './bootLanding'
 import { renderApp } from './testing/renderShell'
 
 afterEach(() => cleanup())
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 const entry = EXAMPLE_CATALOGUE[0]
 

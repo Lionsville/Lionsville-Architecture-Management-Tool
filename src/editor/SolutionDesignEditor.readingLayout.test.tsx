@@ -12,7 +12,7 @@ import { testTheme } from './testing/theme';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
 import type { EditorHandle } from './props';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import { ViewportMemory } from './canvas/viewportMemory';
 
 /**
@@ -36,7 +36,7 @@ vi.mock('../layout/tidy', async (importOriginal) => ({
 const mockTidy = vi.mocked(tidyLayer7);
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -115,11 +115,11 @@ function renderBoard(over: Partial<HostedEditorProps> = {}) {
   return { host, onLayoutSettled, onLayoutError, rerender };
 }
 
-/** Where each card is drawn, as React Flow puts it on the node's element. */
+/** Where each card is drawn, as the canvas puts it on the node's element. */
 function drawnAt(): Map<string, string> {
   const at = new Map<string, string>();
   for (const id of IDS) {
-    const node = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`);
+    const node = document.querySelector<HTMLElement>(`.lv-flow__node[data-id="${id}"]`);
     if (node) at.set(id, node.style.transform);
   }
   return at;

@@ -19,10 +19,10 @@ import type { ScopeSnapshot } from '../projects/scope'
 import { placeLanding, readPlaceScope } from './bootLanding'
 import { heldRepositories } from './testing/heldRepositories'
 import { renderApp } from './testing/renderShell'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 
 afterEach(() => cleanup())
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 const unit = (id: string, name: string): DesignElement => ({
   id, kind: 'actor', name, lifecycle: 'live', isManaged: false, aspects: {}, unitTypeId: 'division',

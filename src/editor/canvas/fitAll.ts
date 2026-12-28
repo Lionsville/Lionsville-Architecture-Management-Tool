@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { flushSync } from 'react-dom';
-import { getNodesBounds, useReactFlow, useStoreApi, type Node, type Viewport } from '@xyflow/react';
+import { getNodesBounds, useFlow, useFlowStoreApi, type Node, type Viewport } from '../../flow';
 import type { Rect } from '../../model/types';
 import { canvasRooms } from '../../widgets/kit/canvasRoom';
 import { BOARD_ZOOM, frameInRooms, NO_INSETS } from '../../widgets/kit/zoom';
@@ -15,15 +15,11 @@ import { PRINT_MARGIN, PRINT_SHEET, printLayout, printObstacles, printSheets } f
 /**
  * The options every "fit the board" shares.
  *
- * React Flow's fit counts only the nodes it has measured, and the canvas
- * virtualises: on a board of two thousand cards only the ones in view are
- * drawn, so a fit pressed while zoomed in on one card framed that one card.
- * `includeHiddenNodes` makes it fall back to a node's declared size — and
- * every node here declares one (`graph.ts`), so the whole board is what gets
- * framed, drawn or not. A fit stops at 100%: three cards fill no screen, and
+ * A fit counts every card at the size it declares (`graph.ts`), drawn or not, so
+ * the whole board is what gets framed on one that draws only what is in view. It stops at 100%: three cards fill no screen, and
  * one card at 250% is a magnified fragment, not the board.
  */
-export const FIT_ALL = { padding: 0.1, includeHiddenNodes: true, maxZoom: 1 } as const;
+export const FIT_ALL = { padding: 0.1, maxZoom: 1 } as const;
 
 /** How far a board zooms out and in (ADR-0053): far enough that Fit always shows all of it. */
 export const MIN_ZOOM = BOARD_ZOOM.floor;
@@ -34,10 +30,8 @@ export const MAX_ZOOM = BOARD_ZOOM.ceiling;
  * when there is nothing to frame or nowhere to frame it.
  *
  * From the nodes' own positions and DECLARED sizes, through the pure
- * `getNodesBounds` — never the instance's, which reads what React Flow has
- * measured. Right after nodes land or move its store has measured none of them
- * yet, and a fit over nothing is maximum zoom on one corner: the first open of
- * a freshly laid-out board used to look exactly like that. The first framing
+ * `getNodesBounds`, so that it can be asked of nodes the canvas has not been
+ * handed yet: a fit over nothing is maximum zoom on one corner. The first framing
  * and the frame after a layout pass both come through here, so they cannot
  * disagree about what "the whole board" is.
  */
@@ -90,14 +84,14 @@ export function viewportOverRect(rect: Rect, width: number, height: number, room
 /**
  * Fit, for every way a board is asked to: the dock, ⇧ 1, the menus and a layout
  * pass. The room is read from the board as it is drawn now, since a key comes and
- * goes with the colouring; React Flow's own `fitView` knows nothing of the panels
+ * goes with the colouring; the canvas's own `fitView` knows nothing of the panels
  * over it, and framed the bottom row under the dock.
  */
 export function useFitBoard(options: { onPrint?: boolean } = {}): (duration?: number) => void {
-  const { getNodes, setViewport } = useReactFlow();
+  const { getNodes, setViewport } = useFlow();
   // The board's own canvas frames itself for the browser's Print as well; a dock's fit does not listen twice.
   usePrintFit(options.onPrint === true);
-  const flow = useStoreApi();
+  const flow = useFlowStoreApi();
   return useCallback((duration = 300) => {
     const { width, height, domNode } = flow.getState();
     const viewport = viewportOverNodes(getNodes(), width, height, domNode ? canvasRooms(domNode) : NO_INSETS, domNode ? sheetOf(domNode) : undefined);
@@ -134,8 +128,8 @@ function printBounds(nodes: readonly Node[], sheet?: Rect): Rect | undefined {
  * cards in view has drawn every one of them for the copy, and put back after.
  */
 export function usePrintFit(listening = true): void {
-  const { getNodes, getViewport, setViewport } = useReactFlow();
-  const flow = useStoreApi();
+  const { getNodes, getViewport, setViewport } = useFlow();
+  const flow = useFlowStoreApi();
   const { t } = useStrings();
   useEffect(() => {
     if (!listening) return undefined;

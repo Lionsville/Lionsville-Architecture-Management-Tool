@@ -9,8 +9,8 @@
  */
 import { createContext, memo, useContext } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
-import { Handle, Position } from '@xyflow/react'
-import type { Edge, EdgeProps, Node, NodeProps } from '@xyflow/react'
+import { Handle, Position } from '../../flow'
+import type { Edge, EdgeProps, Node, NodeProps } from '../../flow'
 import { useStrings } from '../../i18n/LanguageContext'
 import type { Translate } from '../../i18n/strings'
 import type { ElementId } from '../../model/types'

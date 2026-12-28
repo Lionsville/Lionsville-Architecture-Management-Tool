@@ -9,7 +9,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { memoryRepositories } from '../adapters/memory/memoryRepositories'
 import { addCrews, step } from '../ports/Repositories.contract'
 import type { HistoryEntry } from '../ports/HistoryRepository'
@@ -20,7 +20,7 @@ import { scopeActivity } from './activityMoves'
 import { renderApp } from './testing/renderShell'
 
 afterEach(() => cleanup())
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 const entry = (over: Partial<HistoryEntry>): HistoryEntry => ({ id: '1', scope: 'rail', at: 10, by: 'Ada', labels: [], ...over })
 const history = (entries: HistoryEntry[]) => ({ entries: () => Promise.resolve({ entries }) })

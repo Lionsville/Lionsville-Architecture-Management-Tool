@@ -14,7 +14,7 @@ import type { ContextMenuState } from '../useContextMenu';
 
 /**
  * Everything a menu action may reach for. The canvas fills this in from its own
- * props and React Flow; a handler never touches anything else, which is what
+ * props and the canvas; a handler never touches anything else, which is what
  * keeps each one a few lines from `MenuActionId` to one call.
  */
 export interface MenuActionHost {

@@ -11,7 +11,7 @@
  * the spinner on its own button.
  */
 import { useCallback, useRef, useState } from 'react';
-import { useReactFlow, useStoreApi } from '@xyflow/react';
+import { useFlow, useFlowStoreApi } from '../flow';
 import type { CommandMeta } from '../model/commands';
 import type { DesignDiagram, DesignModel } from '../model/types';
 import type { Translate } from '../i18n';
@@ -176,20 +176,18 @@ function tidyBoard(model: DesignModel, diagram: DesignDiagram, options: TidyOpti
 }
 
 function useFrameBoard() {
-  const { fitView, getNodes, setViewport } = useReactFlow();
-  const flow = useStoreApi();
+  const { fitView, getNodes, setViewport } = useFlow();
+  const flow = useFlowStoreApi();
 
   /**
    * Frame the whole board once the pass's placements are on the canvas.
    *
    * Two frames, not one: the step lands on the model, the model renders the
-   * editor, and only the canvas's effect after that render hands React Flow
+   * editor, and only the board's effect after that render hands the canvas
    * the moved nodes. Then from the nodes' positions and declared sizes, the
-   * way the canvas's own first framing works (`viewportOverNodes`) — React
-   * Flow's `fitView` counts what it has measured, and right after a layout it
-   * has measured nothing at the new positions, which framed a first open
-   * zoomed in on a corner. `fitView` stays as the answer only where there is
-   * no pane size to work from.
+   * way the board's own first framing works (`viewportOverNodes`), in the room
+   * the dock and the key leave. `fitView` stays as the answer only where there
+   * is no pane size to work from: the canvas keeps it until there is.
    */
   return useCallback(() => {
     requestAnimationFrame(() => requestAnimationFrame(() => {

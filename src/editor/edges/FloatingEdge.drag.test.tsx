@@ -8,7 +8,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { HostedEditor } from '../testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from '../testing/editorHost';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import { placementRect } from '../../model/placement';
 import { edgeRoutesOf, drawnPolyline, legAxis } from '../../model/routes';
 import type { DesignModel, Point } from '../../model/types';
@@ -27,7 +27,7 @@ import type { DesignModel, Point } from '../../model/types';
  * captured element (same trick as `usePointerDrag.test.tsx`).
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 // a1: 400..600 × 300..430 (application 200×130), right-side centre y = 365.
@@ -98,12 +98,12 @@ function pointer(type: string, init: MouseEventInit = {}): MouseEvent {
 }
 
 /**
- * The viewport transform React Flow wrote. jsdom has no layout, so the pane's
+ * The viewport transform the canvas wrote. jsdom has no layout, so the pane's
  * rect is (0,0) and the transform alone maps client ↔ flow — the same arithmetic
  * `screenToFlowPosition` performs, which is what the edge maps its deltas with.
  */
 function viewport(): { tx: number; ty: number; k: number } {
-  const el = document.querySelector('.react-flow__viewport') as HTMLElement;
+  const el = document.querySelector('.lv-flow__viewport') as HTMLElement;
   const match = /translate\(([-\d.]+)px,\s*([-\d.]+)px\) scale\(([\d.]+)\)/.exec(el.style.transform);
   if (!match) throw new Error(`unexpected viewport transform: ${el.style.transform}`);
   const [, tx, ty, k] = match.map(Number);

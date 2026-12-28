@@ -48,7 +48,7 @@ export interface EditorPreferences {
   inspectorWidth: number;
   /** The width of the outline a laid-out page docks on its left — the organisation chart's (3.7.3, drag handle). */
   outlineWidth: number;
-  /** The React Flow minimap (4B): off by default — it costs board area. */
+  /** The minimap (4B): off by default — it costs board area. */
   showMinimap: boolean;
   /**
    * Every line's label chip, always. Off — the default — a board shows its

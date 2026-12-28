@@ -9,7 +9,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { testTheme } from './testing/theme';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { DesignModel } from '../model/types';
 import type { EditorPreferences } from './preferences';
 
@@ -21,7 +21,7 @@ import type { EditorPreferences } from './preferences';
  * wiring, and it is the wiring that breaks.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 function model(): DesignModel {
@@ -92,7 +92,7 @@ describe('SolutionDesignEditor — element search', () => {
 
   it('⌘F opens it and swallows the browser find bar', () => {
     const { container } = renderEditor();
-    const wrapper = container.querySelector('.react-flow') as HTMLElement;
+    const wrapper = container.querySelector('.lv-flow') as HTMLElement;
     // jsdom reports Ctrl for `Mod`; `fireEvent` returns false when the handler
     // called preventDefault, which is what keeps the browser's find bar shut.
     const notPrevented = fireEvent.keyDown(wrapper, { key: 'f', ctrlKey: true });

@@ -6,7 +6,7 @@
  *
  * The frame is worked out before anything is drawn: from the nodes' own positions
  * and declared sizes, in the layout effect, with the drawing hidden until then.
- * There is no fit of React Flow's to race with, and nothing is animated, so a first
+ * There is no fit of the canvas's to race with, and nothing is animated, so a first
  * open cannot paint one corner at full zoom and then fly out of it. A board whose
  * members nobody has placed yet stays hidden until the pass has placed them, since
  * a frame over members all at one point is that same corner; a pass that never ends
@@ -17,7 +17,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
-import { useStoreApi, type Node, type Viewport } from '@xyflow/react';
+import { useFlowStoreApi, type Node, type Viewport } from '../../flow';
 import { boardZoomProps } from '../../widgets/kit/zoom';
 import type { Rect } from '../../model/types';
 import { viewportOverNodes, viewportOverRect } from './fitAll';
@@ -32,11 +32,11 @@ const SIZE_TRIES = 60;
 export function useBoardFrame({ container, nodes, kept, awaiting, ready, emptyFrame, setViewport, drawnAs }: {
   container: RefObject<HTMLDivElement | null>;
   nodes: readonly Node[];
-  /** Where this board was left earlier in the session: it goes back there, as React Flow's default. */
+  /** Where this board was left earlier in the session: it goes back there, as the canvas's default. */
   kept: Viewport | undefined;
   /** Nobody has placed its members yet, and a pass is on its way. */
   awaiting: boolean;
-  /** React Flow can take a viewport. */
+  /** The canvas can take a viewport. */
   ready: boolean;
   /** The board's sheet, framed with what is on it (a landscape's bands), and alone on a board with nothing on it. */
   emptyFrame?: Rect;
@@ -44,7 +44,7 @@ export function useBoardFrame({ container, nodes, kept, awaiting, ready, emptyFr
   /** What changes the drawing's size besides its cards, as Where it runs grows a boundary: framed again when it changes. */
   drawnAs?: string;
 }): { framed: boolean } {
-  const flow = useStoreApi();
+  const flow = useFlowStoreApi();
   const [framed, setFramed] = useState(kept !== undefined);
   const settled = useRef(kept !== undefined);
   const latest = useRef({ nodes, emptyFrame, setViewport });
@@ -58,7 +58,7 @@ export function useBoardFrame({ container, nodes, kept, awaiting, ready, emptyFr
       if (cancelled) return;
       const box = container.current?.getBoundingClientRect();
       const { width: paneWidth, height: paneHeight } = flow.getState();
-      // What React Flow has measured where the element says nothing yet.
+      // What the canvas has measured where the element says nothing yet.
       const width = box?.width || paneWidth;
       const height = box?.height || paneHeight;
       if ((width === 0 || height === 0) && tries++ < SIZE_TRIES) {
@@ -118,7 +118,7 @@ export function useBoardFrame({ container, nodes, kept, awaiting, ready, emptyFr
 
 /** Keeps the canvas's element told how far the reader is, with no render. */
 export function useReadingDistance(container: RefObject<HTMLDivElement | null>, wordsFrom?: number): void {
-  const flow = useStoreApi();
+  const flow = useFlowStoreApi();
   const scale = useTextScale();
   useLayoutEffect(() => {
     let last = Number.NaN;

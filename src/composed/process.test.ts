@@ -32,7 +32,7 @@ const ROOT = resolve(SRC, '..')
 const FOLDERS = ['process', 'node']
 
 /** The packages a screen is made of. Any of them, anywhere in a chain, is the bug. */
-const DRAWS = [/^react$/, /^react-dom/, /^@mui\//, /^@emotion\//, /^@xyflow\//, /^html-to-image$/]
+const DRAWS = [/^react$/, /^react-dom/, /^@mui\//, /^@emotion\//, /^html-to-image$/]
 
 /** Every entry of those folders, from `src/`. */
 async function entries(): Promise<string[]> {

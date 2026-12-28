@@ -17,10 +17,10 @@ import type { ScopeSnapshot } from '../projects/scope'
 import { placeLanding, readPlaceScope } from './bootLanding'
 import { heldRepositories } from './testing/heldRepositories'
 import { renderApp } from './testing/renderShell'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 
 afterEach(() => cleanup())
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 const app = (id: string, name: string, description?: string): DesignElement => ({
   id, kind: 'application', name, lifecycle: 'live', isManaged: true, aspects: {}, ...(description ? { description } : {}),

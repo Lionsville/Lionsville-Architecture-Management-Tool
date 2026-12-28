@@ -222,9 +222,9 @@ export function withRouteRow(routes: readonly EdgeRoute[] | undefined, row: Edge
 }
 
 /**
- * The side a React Flow handle id names — `right-s`, `top-t`, one source and one
+ * The side a canvas handle id names — `right-s`, `top-t`, one source and one
  * target handle per side (see `NodeHandles`). `undefined` for anything else,
- * including the `null` React Flow reports for an edge that never chose a handle.
+ * including the `null` it reports for an edge that never chose a handle.
  */
 export function sideFromHandleId(handleId: string | null | undefined): AttachSide | undefined {
   const side = handleId?.replace(/-[st]$/u, '');

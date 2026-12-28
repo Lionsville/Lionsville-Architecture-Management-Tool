@@ -13,10 +13,10 @@ import { heldRepositories } from '../app/testing/heldRepositories'
 import { laidOut } from '../model/testFixtures'
 import type { ScopeSnapshot } from '../projects/scope'
 import { renderApp } from '../app/testing/renderShell'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 const board = () => laidOut({ id: 'l7', kind: 'layer7' as const, name: 'L7', placements: [{ id: 'billing', x: 0, y: 0 }] })
 

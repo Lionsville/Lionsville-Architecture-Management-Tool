@@ -513,6 +513,8 @@ const DIMMED: Record<string, [uses: number, what: string]> = {
   'src/editor/canvas/boardFocus.tsx': [4, 'the marks and a line under the focus, comments'],
   // The retired dim, and the comment that lists it: a design call, left as it is.
   'src/editor/nodes/NodeShell.tsx': [2, 'retired dim, comment'],
+  // The fine half of the dots behind a board, going as it is zoomed out: no words.
+  'src/flow/ui/Background.tsx': [1, 'dots fading out'],
   // A card outside the overlay's band, faded so the band stands out: a design call.
   // A logo tile that cannot be picked: a control that is off.
   'src/editor/nodes/LogoGrid.tsx': [1, 'disabled tile'],

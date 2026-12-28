@@ -7,7 +7,7 @@
  * (ADR-0007).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { getNodesBounds, useReactFlow } from '@xyflow/react';
+import { getNodesBounds, useFlow } from '../flow';
 import { createTheme, type Theme } from '@mui/material/styles';
 import type { DesignDiagram, Rect } from '../model/types';
 import { canvasRect } from '../model/zones';
@@ -217,7 +217,7 @@ type RenderRef = RefObject<(options: ExportOptions, pixelRatio?: number) => Prom
 function usePicture(args: ExportArgs, exportMode: 'light' | 'dark' | undefined) {
   const { props, wrapperRef, theme, titleBlock } = args;
   const { diagram } = titleBlock;
-  const { getNodes } = useReactFlow();
+  const { getNodes } = useFlow();
   const { themeFor } = props;
   const exportTheme = useMemo(() => exportThemeFor(theme, exportMode, themeFor), [exportMode, theme, themeFor]);
   /** The region the export captures: the whole board, and on a landscape the sheet itself. */

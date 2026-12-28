@@ -3,7 +3,7 @@
 
 import { useCallback } from 'react';
 import type { RefObject } from 'react';
-import { Panel, useReactFlow, useStore } from '@xyflow/react';
+import { Panel, useFlow, useFlowStore } from '../../flow';
 import { CanvasDock } from '../../widgets/kit/CanvasDock';
 import { steppedZoomTarget, useCanvasZoom } from '../../widgets/kit/useCanvasZoom';
 import { BOARD_ZOOM, stepZoomAlong, zoomAbout, ZOOM_HOME } from '../../widgets/kit/zoom';
@@ -11,12 +11,12 @@ import { useFitBoard } from './fitAll';
 import { useStrings } from '../../i18n/LanguageContext';
 
 /**
- * The kit's one zoom behaviour on React Flow's viewport: ⌘ or Ctrl with + − 0, and
- * Safari's pinch. React Flow takes the wheel and any other pinch itself, and the
+ * The kit's one zoom behaviour on the canvas's viewport: ⌘ or Ctrl with + − 0, and
+ * Safari's pinch. The canvas takes the wheel and any other pinch itself, and the
  * keymap has the board's own = and − and ⇧ keys. The ref goes on the canvas's element.
  */
 export function useBoardZoom(container: RefObject<HTMLDivElement | null>): (element: HTMLDivElement | null) => void {
-  const { getViewport, getZoom, setViewport } = useReactFlow();
+  const { getViewport, getZoom, setViewport } = useFlow();
   const fit = useFitBoard();
   const attach = useCanvasZoom(steppedZoomTarget({
     zoom: getZoom,
@@ -48,9 +48,9 @@ export function ZoomControls({ grid, map, note }: {
   note?: string;
 }) {
   const { t } = useStrings();
-  const { zoomTo, getZoom } = useReactFlow();
+  const { zoomTo, getZoom } = useFlow();
   const fit = useFitBoard();
-  const zoom = useStore((state) => state.transform[2]);
+  const zoom = useFlowStore((state) => state.transform[2]);
   return (
     <Panel position="bottom-left">
       <CanvasDock

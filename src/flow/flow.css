@@ -1,0 +1,140 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV */
+
+/* What the canvas needs to work, and a plain look for a caller that says nothing of its own. */
+.lv-flow {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  direction: ltr;
+  --lv-flow-line: color-mix(in srgb, currentColor 55%, transparent);
+  --lv-flow-mark: Highlight;
+  --lv-flow-map-node: color-mix(in srgb, currentColor 45%, transparent);
+  --lv-flow-map-line: color-mix(in srgb, currentColor 30%, transparent);
+}
+.lv-flow__container { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* What stands over what: the dots, the pane and the board on it, the boxes that select, and what is fixed over them. */
+.lv-flow__background { z-index: -1; pointer-events: none; }
+.lv-flow__background-pattern { fill: var(--lv-flow-line); }
+.lv-flow__renderer { z-index: 4; }
+.lv-flow__pane { z-index: 1; touch-action: none; }
+.lv-flow__pane.draggable { cursor: grab; }
+.lv-flow__pane.dragging { cursor: grabbing; }
+.lv-flow__viewport { z-index: 2; transform-origin: 0 0; pointer-events: none; }
+.lv-flow__nodesselection { z-index: 3; position: absolute; top: 0; left: 0; pointer-events: none; }
+.lv-flow__selection { position: absolute; top: 0; left: 0; z-index: 6; }
+.lv-flow__nodesselection-rect { position: absolute; pointer-events: all; cursor: grab; }
+.lv-flow__selection, .lv-flow__nodesselection-rect {
+  box-sizing: border-box;
+  border: 1px dotted var(--lv-flow-mark);
+  background: color-mix(in srgb, var(--lv-flow-mark) 8%, transparent);
+}
+
+/* The layers of the board. */
+.lv-flow__edges { position: absolute; }
+.lv-flow__edges > svg, .lv-flow__connectionline { position: absolute; overflow: visible; pointer-events: none; }
+.lv-flow__connectionline { z-index: 1001; }
+.lv-flow__edgelabel-renderer, .lv-flow__viewport-portal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lv-flow__edgelabel-renderer { pointer-events: none; }
+.lv-flow__nodes { pointer-events: none; }
+
+/* A card. */
+.lv-flow__node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  cursor: default;
+  pointer-events: all;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lv-flow__node.selectable { cursor: pointer; }
+.lv-flow__node.draggable { cursor: grab; }
+.lv-flow__node.dragging { cursor: grabbing; }
+.lv-flow__node:focus, .lv-flow__node:focus-visible { outline: none; }
+.lv-flow__plain { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid var(--lv-flow-line); }
+
+/* A line, and what takes hold of its ends. */
+.lv-flow__edge { pointer-events: visibleStroke; }
+.lv-flow__edge.selectable { cursor: pointer; }
+.lv-flow__edge.inactive { pointer-events: none; }
+.lv-flow__edge:focus, .lv-flow__edge:focus-visible { outline: none; }
+.lv-flow__edge-path, .lv-flow__connection-path { fill: none; stroke: var(--lv-flow-line); stroke-width: 1; }
+.lv-flow__edge.selected .lv-flow__edge-path { stroke: var(--lv-flow-mark); }
+.lv-flow__edgeupdater { cursor: move; pointer-events: all; }
+
+/* A handle, in the middle of its side. */
+.lv-flow__handle {
+  position: absolute;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border: 1px solid Canvas;
+  border-radius: 50%;
+  background: var(--lv-flow-line);
+  pointer-events: none;
+}
+.lv-flow__handle.connectable { cursor: crosshair; pointer-events: all; }
+.lv-flow__handle-top { top: 0; left: 50%; transform: translate(-50%, -50%); }
+.lv-flow__handle-right { top: 50%; right: 0; transform: translate(50%, -50%); }
+.lv-flow__handle-bottom { bottom: 0; left: 50%; transform: translate(-50%, 50%); }
+.lv-flow__handle-left { top: 50%; left: 0; transform: translate(-50%, -50%); }
+
+/* What makes a card larger or smaller: a line along each side, and a square on each corner. */
+.lv-flow__resize-control { position: absolute; }
+.lv-flow__resize-control:is(.left, .right) { cursor: ew-resize; }
+.lv-flow__resize-control:is(.top, .bottom) { cursor: ns-resize; }
+.lv-flow__resize-control:is(.top.left, .bottom.right) { cursor: nwse-resize; }
+.lv-flow__resize-control:is(.top.right, .bottom.left) { cursor: nesw-resize; }
+.lv-flow__resize-control.line { border: 0 solid var(--lv-flow-mark); }
+.lv-flow__resize-control.line:is(.left, .right) { top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
+.lv-flow__resize-control.line:is(.top, .bottom) { left: 0; width: 100%; height: 1px; transform: translateY(-50%); }
+.lv-flow__resize-control.line.left { left: 0; border-left-width: 1px; }
+.lv-flow__resize-control.line.right { left: 100%; border-right-width: 1px; }
+.lv-flow__resize-control.line.top { top: 0; border-top-width: 1px; }
+.lv-flow__resize-control.line.bottom { top: 100%; border-bottom-width: 1px; }
+.lv-flow__resize-control.handle {
+  box-sizing: content-box;
+  width: 5px;
+  height: 5px;
+  border: 1px solid Canvas;
+  background: var(--lv-flow-mark);
+  translate: -50% -50%;
+}
+.lv-flow__resize-control.handle.top { top: 0; }
+.lv-flow__resize-control.handle.bottom { top: 100%; }
+.lv-flow__resize-control.handle.left { left: 0; }
+.lv-flow__resize-control.handle.right { left: 100%; }
+
+/* Fixed over the board. */
+.lv-flow__panel { position: absolute; z-index: 5; margin: 15px; }
+.lv-flow__panel.top { top: 0; }
+.lv-flow__panel.bottom { bottom: 0; }
+.lv-flow__panel.left { left: 0; }
+.lv-flow__panel.right { right: 0; }
+.lv-flow__panel.center { left: 50%; transform: translateX(-15px) translateX(-50%); }
+
+/* The map. */
+.lv-flow__minimap { overflow: hidden; background: Canvas; }
+.lv-flow__minimap-map { display: block; cursor: pointer; touch-action: none; }
+.lv-flow__minimap-map:focus { outline: none; }
+.lv-flow__minimap-map:focus-visible .lv-flow__minimap-frame { stroke-width: 3; }
+.lv-flow__minimap-svg { display: block; }
+.lv-flow__minimap-region { fill: color-mix(in srgb, currentColor 6%, transparent); stroke: color-mix(in srgb, currentColor 25%, transparent); stroke-width: 1; }
+.lv-flow__minimap-node { stroke-width: 1; }
+.lv-flow__minimap-lines { fill: none; stroke-width: 1; }
+.lv-flow__minimap-mask { fill: color-mix(in srgb, currentColor 10%, transparent); pointer-events: none; }
+.lv-flow__minimap-frame { fill: transparent; stroke: var(--lv-flow-mark); stroke-width: 2; cursor: grab; }
+.lv-flow__minimap-frame:active { cursor: grabbing; }

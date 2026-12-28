@@ -145,9 +145,9 @@ export function printObstacles(board: HTMLElement): Rect[] {
   holder.appendChild(copy);
   document.body.appendChild(holder);
   try {
-    const origin = copy.querySelector('.react-flow__viewport')?.getBoundingClientRect();
+    const origin = copy.querySelector('.lv-flow__viewport')?.getBoundingClientRect();
     if (!origin) return [];
-    const kept = copy.querySelectorAll<HTMLElement>('.lv-group, .react-flow__edgelabel-renderer > *');
+    const kept = copy.querySelectorAll<HTMLElement>('.lv-group, .lv-flow__edgelabel-renderer > *');
     return [...kept].map((one) => {
       const box = one.getBoundingClientRect();
       return { x: box.left - origin.left, y: box.top - origin.top, width: box.width, height: box.height };
@@ -173,7 +173,7 @@ function drawing(board: HTMLElement, viewport: { x: number; y: number; zoom: num
     named.removeAttribute('data-guide');
     named.removeAttribute('data-testid');
   }
-  const view = copy.querySelector<HTMLElement>('.react-flow__viewport');
+  const view = copy.querySelector<HTMLElement>('.lv-flow__viewport');
   if (view) view.style.transform = `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`;
   ownMarkers(copy, ids);
   inLightInk(copy);
@@ -215,7 +215,7 @@ const INKED = ['stroke', 'fill', 'color', 'background-color', 'border-top-color'
 function inLightInk(copy: HTMLElement): void {
   const light = darkToLight();
   const inked = copy.querySelectorAll<HTMLElement | SVGElement>(
-    '.react-flow__edges *, .react-flow__edgelabel-renderer *, marker, marker *',
+    '.lv-flow__edges *, .lv-flow__edgelabel-renderer *, marker, marker *',
   );
   for (const one of inked) {
     for (const property of INKED) {

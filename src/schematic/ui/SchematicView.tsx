@@ -12,8 +12,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { ReactFlow, ReactFlowProvider, useReactFlow, useViewport } from '@xyflow/react'
-import '@xyflow/react/dist/style.css'
+import { Flow, FlowProvider, useFlow, useViewport } from '../../flow'
 import { useStrings } from '../../i18n/LanguageContext'
 import type { DesignDiagram, DesignModel, ElementId } from '../../model/types'
 import { Button } from '../../widgets/kit/Button'
@@ -82,7 +81,7 @@ function useShape(): { shape: number | undefined; watch: (element: HTMLElement |
  * fit goes by the boxes it has measured, which just after a change are the last ones.
  */
 function useFitted(layout: SchematicLayout, container: RefObject<HTMLDivElement | null>) {
-  const { setViewport } = useReactFlow()
+  const { setViewport } = useFlow()
   const moved = useRef(false)
   const fit = useCallback(() => {
     const box = container.current?.getBoundingClientRect()
@@ -99,13 +98,13 @@ function useFitted(layout: SchematicLayout, container: RefObject<HTMLDivElement 
     watching.observe(element)
     return () => watching.disconnect()
   }, [fit, container])
-  /** A move nobody's hand made is the canvas following a call, and has no event. */
-  const onMoveStart = useCallback((event: unknown) => { if (event) moved.current = true }, [])
-  return { fit, onMoveStart }
+  /** A hand on the canvas: from then on it stays where it is put when the window changes size. */
+  const byHand = useCallback(() => { moved.current = true }, [])
+  return { fit, byHand }
 }
 
 function Dock({ onFit }: { onFit: () => void }) {
-  const { zoomTo, getZoom } = useReactFlow()
+  const { zoomTo, getZoom } = useFlow()
   const { zoom } = useViewport()
   return (
     <CanvasDock
@@ -124,7 +123,7 @@ function Dock({ onFit }: { onFit: () => void }) {
 
 /** ⌘ or Ctrl with + − 0, ⇧ 1 and the board's own = and −, as on every canvas; the wheel and a pinch are the canvas's. */
 function useZoomKeys(container: RefObject<HTMLDivElement | null>, onFit: () => void) {
-  const { getViewport, getZoom, setViewport } = useReactFlow()
+  const { getViewport, getZoom, setViewport } = useFlow()
   return useCanvasZoom(steppedZoomTarget({
     zoom: getZoom,
     to: (zoom: number, at?: Point) => {
@@ -183,7 +182,7 @@ function Drawing({ schematic, layout, selectedIds = NOTHING, onSelect, onOpen, l
   const { t } = useStrings()
   const [pointed, setPointed] = useState<string>()
   const container = useRef<HTMLDivElement | null>(null)
-  const { fit, onMoveStart } = useFitted(layout, container)
+  const { fit, byHand } = useFitted(layout, container)
   const zoomKeys = useZoomKeys(container, fit)
   const attach = useCallback((element: HTMLDivElement | null) => { container.current = element; zoomKeys(element) }, [zoomKeys])
   const { nodes, edges } = useMemo(() => canvasOf(layout, partsIn(schematic), t), [layout, schematic, t])
@@ -225,26 +224,16 @@ function Drawing({ schematic, layout, selectedIds = NOTHING, onSelect, onOpen, l
         )}
         <Dock onFit={fit} />
       </div>
-      <div className="lv-schematic__canvas" ref={attach}>
-        <ReactFlow
+      <div className="lv-schematic__canvas" ref={attach} onWheelCapture={byHand} onPointerDownCapture={byHand}>
+        <Flow
           nodes={nodes}
           edges={edges}
           nodeTypes={NODE_TYPES}
           edgeTypes={EDGE_TYPES}
           onInit={() => fit()}
-          onMoveStart={onMoveStart}
           minZoom={RANGE.floor}
           maxZoom={RANGE.ceiling}
-          panOnScroll
-          zoomOnDoubleClick={false}
-          nodesDraggable={false}
-          nodesConnectable={false}
-          nodesFocusable={false}
           edgesFocusable={false}
-          elementsSelectable={false}
-          deleteKeyCode={null}
-          disableKeyboardA11y
-          proOptions={{ hideAttribution: true }}
           onPaneClick={() => { if (selectedIds.size > 0) onSelect?.([]) }}
           onEdgeClick={(_, edge) => {
             const anchor = container.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(labelId(edge.id))}"] button`)
@@ -269,9 +258,9 @@ export function SchematicView(props: SchematicViewProps) {
   return (
     <section className="lv-schematic" ref={watch} aria-label={t('schematic.region', { name: schematic.title })}>
       <Outline schematic={schematic} layout={layout} />
-      <ReactFlowProvider>
+      <FlowProvider>
         <Drawing {...props} schematic={schematic} layout={layout} onAsk={setAsked} />
-      </ReactFlowProvider>
+      </FlowProvider>
       <LinesPopover asked={asked} onClose={() => setAsked(undefined)} {...(onOpenDetailed ? { onShow: onOpenDetailed } : {})} />
     </section>
   )

@@ -57,6 +57,8 @@ export const FLOORS: ReadonlyArray<readonly [component: string, floor: Floor]> =
   ['src/platform/node', { lines: 95, branches: 82 }],
   ['src/model', { lines: 95, branches: 91 }],
   ['src/layout', { lines: 93, branches: 86 }],
+  // The canvas (ADR-0053), measured on 28 December 2026: what its own tests reach, without the editor's.
+  ['src/flow', { lines: 98, branches: 85 }],
   ['src/i18n', { lines: 100, branches: 94 }],
   ['src/platform', { lines: 96, branches: 88 }],
   ['src/widgets', { lines: 95, branches: 91 }],

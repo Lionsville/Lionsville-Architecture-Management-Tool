@@ -15,10 +15,10 @@ import type { ScopeSnapshot } from '../projects/scope'
 import type { ScopeSession } from '../ports/ScopeSession'
 import { heldRepositories } from './testing/heldRepositories'
 import { renderApp } from './testing/renderShell'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 
 afterEach(() => cleanup())
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 const board = laidOut({ id: 'd1', kind: 'layer7', name: 'L7', placements: [] })
 const tree = (): ScopeSnapshot[] => [

@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, RefObject } from 'react';
-import { getSmoothStepPath, useReactFlow, ViewportPortal, type ConnectionLineComponentProps, type FinalConnectionState } from '@xyflow/react';
+import { getSmoothStepPath, useFlow, ViewportPortal, type ConnectionLineComponentProps, type FinalConnectionState } from '../../flow';
 import { useStrings } from '../../i18n/LanguageContext';
 import { Button, IconButton } from '../../widgets/kit/Button';
 import { CloseIcon } from '../../widgets/icons';
@@ -45,7 +45,7 @@ export function BoardConnectionLine({ fromX, fromY, toX, toY, fromPosition, toPo
 
 /** *Start connection*'s line, from the card to the pointer, so the mode can be seen where it is used. */
 function StartedLine({ startedFrom }: { startedFrom: ElementId | null }) {
-  const { screenToFlowPosition, getNode } = useReactFlow();
+  const { screenToFlowPosition, getNode } = useFlow();
   const started = startedFrom !== null ? getNode(startedFrom) : undefined;
   const fromX = started ? started.position.x + (started.measured?.width ?? started.width ?? 0) : undefined;
   const fromY = started ? started.position.y + (started.measured?.height ?? started.height ?? 0) / 2 : undefined;
@@ -197,7 +197,7 @@ export function BoardChrome({ diagram, readOnly, view, startedFrom }: {
 
 /**
  * Asking what is to be added, where the person is looking: a double-click on open
- * board, or a line let go. On a handle React Flow has already answered; anywhere else
+ * board, or a line let go. Near a handle the canvas has already answered; anywhere else
  * on a card it lands on the side nearest the pointer, and on open board it asks what
  * is to come, since a person mapping a landscape draws the line first and the drag is
  * never lost. Where it lands on the board is the rule a drop follows.
@@ -207,7 +207,7 @@ export function useAskAdd(
   props: Pick<DiagramCanvasProps, 'readOnly' | 'onAskAdd' | 'resolveDrop' | 'onAddExistingAt'>,
   actions: Pick<EditorActions, 'connect'>,
 ) {
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition } = useFlow();
   const { onAskAdd, resolveDrop, onAddExistingAt, readOnly } = props;
   const askAt = useCallback((screen: Point, connectFrom?: ElementId) => {
     const position = screenToFlowPosition(screen);
@@ -217,21 +217,21 @@ export function useAskAdd(
       ...(connectFrom ? { connectFrom } : {}),
     });
   }, [onAskAdd, resolveDrop, screenToFlowPosition]);
-  const onConnectEnd = useCallback((event: MouseEvent | TouchEvent, connection: FinalConnectionState) => {
-    if (container.current) delete container.current.dataset.connecting;
-    const from = connection.fromNode?.id;
-    if (readOnly || connection.isValid || !from || !('clientX' in event)) return;
+  const onConnectEnd = useCallback((event: MouseEvent, connection: FinalConnectionState) => {
+    const from = connection.fromNode.id;
+    // Let go on the card it came from, or at its rim: the person thought better of it.
+    if (readOnly || connection.isValid || connection.toNode?.id === from) return;
     const at = { x: event.clientX, y: event.clientY };
     const under = document.elementFromPoint(at.x, at.y);
-    const card = under?.closest<HTMLElement>('.react-flow__node');
+    const card = under?.closest<HTMLElement>('.lv-flow__node');
     if (card?.dataset.id) {
       if (card.dataset.id !== from) actions.connect(from, card.dataset.id, { targetSide: nearestSide(card.getBoundingClientRect(), at) });
       return;
     }
-    if (under?.closest('.react-flow__pane')) askAt(at, from);
-  }, [actions, askAt, container, readOnly]);
+    if (under?.closest('.lv-flow__pane')) askAt(at, from);
+  }, [actions, askAt, readOnly]);
   const onDoubleClick = readOnly || !onAskAdd ? undefined : (event: ReactMouseEvent) => {
-    if ((event.target as HTMLElement).classList?.contains('react-flow__pane')) askAt({ x: event.clientX, y: event.clientY });
+    if ((event.target as HTMLElement).classList?.contains('lv-flow__pane')) askAt({ x: event.clientX, y: event.clientY });
   };
   const askMiddle = onAskAdd ? () => {
     const box = container.current?.getBoundingClientRect();

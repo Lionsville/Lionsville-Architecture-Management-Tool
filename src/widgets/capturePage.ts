@@ -9,7 +9,7 @@
  * widgets: a page is a DOM node with a size, and rasterising one knows
  * nothing about what the page is of.
  *
- * The canvas gives an agent a PNG by rasterising React Flow's viewport and
+ * The board gives an agent a PNG by rasterising its viewport and
  * handing back the transform beside it, so a pixel maps to a flow coordinate.
  * A sheet has no coordinates: it is laid out from the trees, and the only
  * honest thing to hand over is the page as drawn, at a size. So this is the

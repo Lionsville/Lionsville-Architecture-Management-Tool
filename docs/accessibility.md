@@ -126,7 +126,7 @@ drawn inside the control where a parent would clip it (a tab, a menu item).
 Until the follow-up it showed MUI's default, a faint tint of the control's
 own background, which on a quiet button in the bar was hard to find. A field's outline, which MUI draws at 1.6:1, is 3:1 now. A
 card draws its own ring. A line did not show that it had the focus at all —
-its colour is set inline, which React Flow's focus rule cannot override — and
+its colour is set inline, which a stylesheet's focus rule cannot override — and
 now turns the accent and heavier. A row in the sheet's finder showed focus by
 a background too faint to see, and now has an outline.
 

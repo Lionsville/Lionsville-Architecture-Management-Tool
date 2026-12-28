@@ -55,10 +55,10 @@ function after(command: Parameters<typeof apply>[1]): HostModel {
 }
 
 describe('a card\'s size', () => {
-  it('is declared as measured as well, so a push does not clear its handles', () => {
+  it('is declared, so its lines and a fit never wait for it to be drawn', () => {
     const [card] = buildNodes(argsOf(host));
     expect(card.width).toBeGreaterThan(0);
-    expect(card.measured).toEqual({ width: card.width, height: card.height });
+    expect(card.height).toBeGreaterThan(0);
   });
 });
 

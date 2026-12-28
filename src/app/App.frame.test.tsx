@@ -11,7 +11,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AgentAnswer, AgentRequest } from '../agent/tools'
 import { laidOut } from '../model/testFixtures'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import type { ScopeSnapshot } from '../projects/scope'
 import type { AgentGateway } from '../ports/AgentGateway'
 import { heldRepositories } from './testing/heldRepositories'
@@ -21,7 +21,7 @@ import { join } from 'node:path'
 import { renderApp, THIS_BROWSER } from './testing/renderShell'
 import { sourceKey } from '../platform/workingSource'
 
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 beforeEach(() => { window.history.replaceState(null, '', '/') })
 

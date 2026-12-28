@@ -5,23 +5,23 @@
 import { memo, useMemo, useRef } from 'react';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import { ReactFlow, type NodeTypes } from '@xyflow/react';
+import { Flow, type NodeTypes } from '../../flow';
 import { apply, fromArrays, toArrays } from '../../model';
 import type { HostModel } from '../../model/hostModel';
 import { connection, diagram, element, model, placement } from '../../model/testFixtures';
 import { buildNodes } from '../graph';
 import type { ElementNode, ElementNodeProps } from './nodeData';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 
 /**
- * The point of handing back the objects that did not change: React Flow passes
+ * The point of handing back the objects that did not change: the canvas passes
  * them straight through, and a `React.memo`'d node component does not run.
  *
  * `graph.identity.test.ts` pins the objects. This pins the consequence, which
  * is the thing anybody actually cares about — that renaming one element
- * repaints one box and not the board — and it pins it through React Flow rather
+ * repaints one box and not the board — and it pins it through the canvas rather
  * than around it, because "the same object reaches the component" is a claim
- * about React Flow and not about the derive.
+ * about the canvas and not about the derive.
  *
  * The counting node stands in for the seven real ones. It is memoised exactly
  * as they are and does nothing else, so what it counts is how often React
@@ -61,7 +61,7 @@ function Board({ host: current }: { host: HostModel }) {
   }, [current]);
   return (
     <div style={{ width: 800, height: 600 }}>
-      <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes} />
+      <Flow nodes={nodes} edges={[]} nodeTypes={nodeTypes} />
     </div>
   );
 }
@@ -72,7 +72,7 @@ function renamed(id: string, name: string): HostModel {
   return toArrays(result.model);
 }
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 
 describe('what a change repaints', () => {
   it('renders only the node whose element changed', () => {

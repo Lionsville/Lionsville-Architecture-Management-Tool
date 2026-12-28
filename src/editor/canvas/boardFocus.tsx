@@ -11,7 +11,7 @@
  * what is written: a faded word is a word nobody can read.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import type { Edge } from '@xyflow/react';
+import type { Edge } from '../../flow';
 
 export type BoardFocusState = { nodes: ReadonlySet<string>; lines: ReadonlySet<string> };
 
@@ -80,8 +80,8 @@ export function focusSheet(state: BoardFocusState): string {
   const not = (ids: ReadonlySet<string>) => (ids.size > 0 ? `:not(${[...ids].map(quoted).join(',')})` : '');
   // A line in hand lifts the fade: the card it is to land on may be one that receded.
   const board = '.lv-board:not([data-capturing]):not([data-connecting])';
-  const node = `${board} .react-flow__node${not(state.nodes)}`;
-  const line = `${board} .react-flow__edge${not(state.lines)}`;
+  const node = `${board} .lv-flow__node${not(state.nodes)}`;
+  const line = `${board} .lv-flow__edge${not(state.lines)}`;
   return [
     `${node} .kit-card{color:var(--ink-dim);border-color:var(--line)}`,
     `${node} .kit-card__sub,${node} .kit-card__about{color:inherit}`,
@@ -106,7 +106,7 @@ export type BoardFound = { ids: readonly string[]; active: string | undefined };
  */
 export function foundSheet(found: BoardFound): string {
   if (found.ids.length === 0) return '';
-  const cards = (ids: readonly string[]) => ids.map((id) => `.lv-board .react-flow__node${quoted(id)} .kit-card`).join(',');
+  const cards = (ids: readonly string[]) => ids.map((id) => `.lv-board .lv-flow__node${quoted(id)} .kit-card`).join(',');
   const rules = [`${cards(found.ids)}{outline:2px solid var(--accent);outline-offset:3px;background:var(--accent-soft)}`];
   if (found.active !== undefined) rules.push(`${cards([found.active])}{outline-width:4px}`);
   return rules.join('\n');

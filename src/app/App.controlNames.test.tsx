@@ -14,7 +14,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { act, cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { heldRepositories } from './testing/heldRepositories'
 import { laidOut } from '../model/testFixtures'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { CONTROL_NAMES, controlSelector } from '../platform/controlNames'
 import type { ControlName } from '../platform/controlNames'
 import type { ScopeSnapshot } from '../projects/scope'
@@ -27,7 +27,7 @@ import { DrawingView } from './DrawingView'
 import { NewViewDialog } from './NewViewDialog'
 
 configure({ asyncUtilTimeout: 5_000 })
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 
 // The example as the organisation itself, as the axe checks file it — plus
@@ -172,11 +172,11 @@ async function named(...names: ControlName[]) {
 
 async function onBoard() {
   show(true)
-  await waitFor(() => expect(document.querySelectorAll('.react-flow__node').length).toBeGreaterThan(0))
+  await waitFor(() => expect(document.querySelectorAll('.lv-flow__node').length).toBeGreaterThan(0))
 }
 
 async function selectCard(id: string) {
-  const card = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!
+  const card = document.querySelector<HTMLElement>(`.lv-flow__node[data-id="${id}"]`)!
   card.focus()
   fireEvent.keyDown(card, { key: 'Enter' })
   return card
@@ -636,7 +636,7 @@ const JOURNEYS: readonly (readonly Screen[])[] = [
   [['a unit asked to be deleted', ['unitDelete.end', 'unitDelete.inside'], async () => {
     const boarded = example.map((one) => (one.path === '' ? divisionOnABoard(one) : one))
     renderApp({ repositories: heldRepositories(boarded), boot: { initialProject: boarded.find((one) => one.path === '')! } })
-    await waitFor(() => expect(document.querySelector('.react-flow__node[data-id="north"]')).not.toBeNull())
+    await waitFor(() => expect(document.querySelector('.lv-flow__node[data-id="north"]')).not.toBeNull())
     await selectCard('north')
     await waitFor(() => expect(document.querySelector(controlSelector('board.inspector'))).not.toBeNull())
     fireEvent.click(within(document.querySelector<HTMLElement>(controlSelector('board.inspector'))!).getByRole('button', { name: 'More' }))

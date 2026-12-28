@@ -8,9 +8,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import type { DesignModel } from '../model/types';
 import { HostedEditor } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 
-beforeAll(installReactFlowMocks);
+beforeAll(installFlowMocks);
 afterEach(cleanup);
 
 const model = {

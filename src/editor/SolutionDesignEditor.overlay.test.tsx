@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { DesignElement, DesignModel, Relation } from '../model/types';
 
 /**
@@ -20,7 +20,7 @@ import type { DesignElement, DesignModel, Relation } from '../model/types';
  * is theirs even where the writing is not.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 const measured = () => act(async () => {});
 afterEach(() => cleanup());
 
@@ -94,7 +94,7 @@ const chooseOne = (name: string) => {
 };
 /** What a card is wearing: two cards in the same band share it and two in different bands do not. */
 const wash = (id: string) => {
-  const card = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"] .kit-card`);
+  const card = document.querySelector<HTMLElement>(`.lv-flow__node[data-id="${id}"] .kit-card`);
   return card ? `${card.style.getPropertyValue('--lv-lens-wash')}|${card.dataset.dimmed ?? ''}` : '';
 };
 
@@ -128,8 +128,8 @@ describe('colour by', () => {
     expect(band('none').textContent).toContain('On nothing yet');
     expect(colourWord().textContent).toContain('Platform');
     // Every card in a band wears the band's number, so a band is found by reading and not by matching a hue.
-    expect(within(document.querySelector('.react-flow__node[data-id="wms"]') as HTMLElement).getByTestId('overlay-tag').textContent).toBe('1');
-    expect(within(document.querySelector('.react-flow__node[data-id="crm"]') as HTMLElement).getByTestId('overlay-tag').textContent).toBe('2');
+    expect(within(document.querySelector('.lv-flow__node[data-id="wms"]') as HTMLElement).getByTestId('overlay-tag').textContent).toBe('1');
+    expect(within(document.querySelector('.lv-flow__node[data-id="crm"]') as HTMLElement).getByTestId('overlay-tag').textContent).toBe('2');
     // Closing the legend takes the overlay off.
     fireEvent.click(within(legend).getByLabelText('Turn the colouring off'));
     await measured();

@@ -11,7 +11,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { testTheme } from '../testing/theme';
 import { HostedEditor } from '../testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from '../testing/editorHost';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import { zoneRect } from '../../model/zones';
 import type { DesignModel, EdgeRoute } from '../../model/types';
 
@@ -22,10 +22,10 @@ import type { DesignModel, EdgeRoute } from '../../model/types';
  * navigation. `menuItems.test.ts` pins the contents; this pins the wiring.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 
 /**
- * Let React Flow measure the board: the ResizeObserver shim delivers its
+ * Let the canvas measure the board: the ResizeObserver shim delivers its
  * entries one microtask after the last `observe`, as a browser delivers a
  * frame's, and an edge is drawn only once both its ends have a size.
  */
@@ -95,16 +95,16 @@ function renderEditor(overrides: Partial<HostedEditorProps> = {}) {
   return { ...view, props, host, landed, sent };
 }
 
-const nodeEl = (id: string) => document.querySelector(`.react-flow__node[data-id="${id}"]`) as HTMLElement;
-const pane = () => document.querySelector('.react-flow__pane') as HTMLElement;
+const nodeEl = (id: string) => document.querySelector(`.lv-flow__node[data-id="${id}"]`) as HTMLElement;
+const pane = () => document.querySelector('.lv-flow__pane') as HTMLElement;
 
 /**
- * Client → flow, read off the viewport transform React Flow wrote. jsdom has
+ * Client → flow, read off the viewport transform the canvas wrote. jsdom has
  * no layout, so the pane's rect is (0,0) and the transform alone maps the point
  * — the same arithmetic `screenToFlowPosition` performs.
  */
 function flowPositionOf(client: { x: number; y: number }): { x: number; y: number } {
-  const viewport = document.querySelector('.react-flow__viewport') as HTMLElement;
+  const viewport = document.querySelector('.lv-flow__viewport') as HTMLElement;
   const match = /translate\(([-\d.]+)px,\s*([-\d.]+)px\) scale\(([\d.]+)\)/.exec(viewport.style.transform);
   if (!match) throw new Error(`unexpected viewport transform: ${viewport.style.transform}`);
   const [, tx, ty, k] = match.map(Number);
@@ -329,7 +329,7 @@ describe('DiagramCanvas — connection menu', () => {
       expect(someRow((r) => r.waypoints.length > 0 && r.sourceSide === 'top')).toBe(true),
     );
     // The menu now shows the side as chosen, and Automatic clears it again. The
-    // reopen is RETRIED until the menu is there: React Flow replaces the edge's
+    // reopen is RETRIED until the menu is there: the canvas replaces the edge's
     // DOM (chip and all) on the re-render the pass causes, a tick after the batch
     // lands, so an element queried between the two is detached by the time the
     // event fires and nothing hears it (measured: every other run). Firing again

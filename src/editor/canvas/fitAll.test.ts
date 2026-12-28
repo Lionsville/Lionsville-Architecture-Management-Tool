@@ -3,7 +3,7 @@
 
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import type { Node } from '@xyflow/react'
+import type { Node } from '../../flow'
 import { printViewport, PRINT_ROOM, viewportOverNodes } from './fitAll'
 
 const card = (id: string, x: number, y: number): Node => ({ id, position: { x, y }, width: 200, height: 100, data: {} })

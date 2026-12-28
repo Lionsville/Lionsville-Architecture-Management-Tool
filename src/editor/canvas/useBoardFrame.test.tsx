@@ -4,13 +4,13 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { ReactFlowProvider, type Node } from '@xyflow/react';
+import { FlowProvider, type Node } from '../../flow';
 import type { ReactNode } from 'react';
 import { atFullSize, useBoardFrame } from './useBoardFrame';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-const wrapper = ({ children }: { children: ReactNode }) => <ReactFlowProvider>{children}</ReactFlowProvider>;
+const wrapper = ({ children }: { children: ReactNode }) => <FlowProvider>{children}</FlowProvider>;
 const sized = (width: number, height: number) => ({
   current: { getBoundingClientRect: () => ({ left: 0, top: 0, right: width, bottom: height, width, height }), querySelectorAll: () => [] } as unknown as HTMLDivElement,
 });

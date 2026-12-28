@@ -20,7 +20,7 @@ describe('an icon follows the text size', () => {
   it('is drawn in rem outside a drawing and in px inside one', () => {
     const css = readFileSync('src/widgets/icons.css', 'utf8')
     expect(css).toMatch(/\.kit-icon \{[^}]*calc\(var\(--icon-size\) \* var\(--icon-unit, 0\.0625rem\)\)/)
-    expect(css).toMatch(/\.react-flow__viewport[^{]*\{ --icon-unit: 1px; \}/)
+    expect(css).toMatch(/\.lv-flow__viewport[^{]*\{ --icon-unit: 1px; \}/)
     expect(iconSize(16)).toMatchObject({ width: 16, height: 16, className: 'kit-icon' })
   })
 })

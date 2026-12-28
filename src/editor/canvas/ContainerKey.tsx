@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import { Panel } from '@xyflow/react';
+import { Panel } from '../../flow';
 import { useStrings } from '../../i18n/LanguageContext';
 import { badgeLegend } from '../../model/aspects';
 import { KeyStrip, type KeyValue } from '../../widgets/kit/KeyStrip';

@@ -8,11 +8,11 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { laidOut } from '../../model/testFixtures';
 import type { DesignModel } from '../../model/types';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import { HostedEditor } from '../testing/editorHost';
 import type { EditorHostState } from '../testing/editorHost';
 
-installReactFlowMocks();
+installFlowMocks();
 afterEach(() => cleanup());
 
 const model = (): DesignModel => ({
@@ -107,7 +107,7 @@ describe('This view', () => {
   it('gives way to what is then selected', () => {
     open();
     fireEvent.click(screen.getByRole('tab', { name: 'Landscape' }));
-    fireEvent.click(document.querySelector('.react-flow__node[data-id="a1"]')!);
+    fireEvent.click(document.querySelector('.lv-flow__node[data-id="a1"]')!);
     expect(screen.getByRole('heading', { level: 2, name: 'A1' })).toBeDefined();
     expect(screen.queryByTestId('view-elements')).toBeNull();
   });

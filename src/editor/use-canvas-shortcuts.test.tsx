@@ -8,15 +8,15 @@ import { laidOut } from '../model/testFixtures';
 import { type RefObject } from 'react';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach } from 'vitest';
-import { ReactFlowProvider } from '@xyflow/react';
+import { FlowProvider } from '../flow';
 import type { ClipboardPayload } from '../model/clipboard';
 import type { DesignDiagram, DesignModel } from '../model/types';
 import type { EditorActions, Selection } from './useEditorState';
 import { GRID_SIZE } from './canvas/DiagramCanvas';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import { useCanvasShortcuts, type CanvasShortcutHandlers } from './use-canvas-shortcuts';
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 /** jsdom reports an empty navigator.platform → the keymap resolves Mod to Ctrl. */
@@ -161,14 +161,14 @@ function setup(overrides: Partial<CanvasShortcutHandlers> = {}, mounted = true) 
   };
 
   const ui = (isMounted: boolean) => (
-    <ReactFlowProvider>
+    <FlowProvider>
       <Harness
         handlers={handlers}
         clipboardRef={clipboardRef}
         pasteCountRef={pasteCountRef}
         mounted={isMounted}
       />
-    </ReactFlowProvider>
+    </FlowProvider>
   );
 
   const view = render(ui(mounted));

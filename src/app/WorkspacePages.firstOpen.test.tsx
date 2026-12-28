@@ -26,11 +26,11 @@ afterEach(() => cleanup())
 describe('a plan made on a roadmap opened for the first time', { timeout: 20_000 }, () => {
   it('is up, holding the focus, in the same moment as the Enter that named it', async () => {
     const { heldRepositories } = await import('./testing/heldRepositories')
-    const { installReactFlowMocks } = await import('../editor/reactFlowTestSetup')
+    const { installFlowMocks } = await import('../editor/flowTestSetup')
     const { EXAMPLES, exampleScopes } = await import('./testing/examples')
     const { renderApp } = await import('./testing/renderShell')
     const { controlSelector } = await import('../platform/controlNames')
-    installReactFlowMocks()
+    installFlowMocks()
     const top = EXAMPLES[0].path
     const example = exampleScopes(EXAMPLES[0]).map((scope) => ({
       ...scope, path: scope.path === top ? '' : scope.path.slice(top.length + 1),

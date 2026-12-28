@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import { getNodesBounds, Panel, useStore, type ReactFlowState } from '@xyflow/react';
+import { getNodesBounds, Panel, useFlowStore, type FlowState } from '../../flow';
 import { useStrings } from '../../i18n/LanguageContext';
 import type { ElementId } from '../../model/types';
 import { Button } from '../../widgets/kit/Button';
@@ -17,7 +17,7 @@ export interface DepthsApi {
 }
 
 /** The card with a view under it that is being looked at from close by. */
-function lookedInto(state: ReactFlowState): string | undefined {
+function lookedInto(state: FlowState): string | undefined {
   const [x, y, zoom] = state.transform;
   const cards = (state.nodes as ElementNode[])
     .filter((node) => node.data.hasContainerDiagram && node.type !== 'applicationBoundary')
@@ -25,7 +25,7 @@ function lookedInto(state: ReactFlowState): string | undefined {
   return cards.length > 0 ? closeUpOn(cards, { x, y, zoom }, state)?.id : undefined;
 }
 
-function lookedAwayFrom(state: ReactFlowState): boolean {
+function lookedAwayFrom(state: FlowState): boolean {
   const [x, y, zoom] = state.transform;
   return state.nodes.length > 0 && farFrom(getNodesBounds(state.nodes), { x, y, zoom }, state);
 }
@@ -38,11 +38,11 @@ function lookedAwayFrom(state: ReactFlowState): boolean {
  */
 export function DepthHint({ to }: { to: DepthsApi | undefined }) {
   const { t } = useStrings();
-  const into = useStore((state) => (to ? lookedInto(state) : undefined));
-  const away = useStore((state) => (to?.above ? lookedAwayFrom(state) : false));
-  const card = useStore((state) => (into === undefined ? undefined : (state.nodes as ElementNode[]).find((node) => node.id === into)));
-  const width = useStore((state) => state.width);
-  const height = useStore((state) => state.height);
+  const into = useFlowStore((state) => (to ? lookedInto(state) : undefined));
+  const away = useFlowStore((state) => (to?.above ? lookedAwayFrom(state) : false));
+  const card = useFlowStore((state) => (into === undefined ? undefined : (state.nodes as ElementNode[]).find((node) => node.id === into)));
+  const width = useFlowStore((state) => state.width);
+  const height = useFlowStore((state) => state.height);
   if (!to) return null;
   const { above } = to;
   const offer = card

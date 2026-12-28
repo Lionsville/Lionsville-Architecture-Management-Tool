@@ -16,12 +16,12 @@ import type { AgentGateway } from '../ports/AgentGateway'
 import type { ScopeSnapshot } from '../projects/scope'
 import { heldRepositories } from './testing/heldRepositories'
 import { renderApp } from './testing/renderShell'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { placeLanding, readPlaceScope } from './bootLanding'
 import { readPlace } from '../agent/place'
 
 afterEach(() => cleanup())
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 beforeEach(() => { window.history.replaceState(null, '', '/') })
 
 const root: ScopeSnapshot = {

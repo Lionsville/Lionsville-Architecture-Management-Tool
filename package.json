@@ -54,7 +54,6 @@
     "@vitejs/plugin-react": "^5.2.0",
     "@vitest/browser-playwright": "5.0.5",
     "@vitest/coverage-v8": "^5.0.5",
-    "@xyflow/react": "^12.12.0",
     "axe-core": "^4.13.0",
     "electron": "^44.4.5",
     "electron-builder": "^26.15.3",

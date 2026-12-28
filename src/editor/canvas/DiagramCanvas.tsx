@@ -4,12 +4,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   Background,
-  BackgroundVariant,
   MiniMap,
-  ReactFlow,
+  Flow,
   applyEdgeChanges,
   applyNodeChanges,
-  useReactFlow,
+  useFlow,
   type Connection,
   type Edge,
   type EdgeChange,
@@ -18,7 +17,7 @@ import {
   type NodeChange,
   type NodePositionChange,
   type OnSelectionChangeParams,
-} from '@xyflow/react';
+} from '../../flow';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -79,7 +78,7 @@ import type { OverlayLegendProps } from './OverlayLegend';
 import { BoardChrome, BoardConnectionLine, boardAttributes, EmptyBoardNote, useAskAdd } from './BoardOverlays';
 import type { AddRequest } from '../AddPicker';
 import type { OverlayMark } from '../theme/overlayColors';
-import { FLOW_OPTIONS, linesInTabOrder, reconnectedEnds, selectGroup } from './flowParts';
+import { linesInTabOrder, mapRegions, reconnectedEnds, selectGroup } from './flowParts';
 import { MAX_ZOOM, MIN_ZOOM, useFitBoard } from './fitAll';
 import { BoardFocusProvider, BoardFocusSheet, useBoardFocusing } from './boardFocus';
 import { useBoardFrame, useReadingDistance } from './useBoardFrame';
@@ -169,7 +168,7 @@ function renderLogoIcon(key: string): ReactNode {
   return <MenuLogoIcon key={key} iconKey={key} />;
 }
 
-/** The ids whose `selected` flags the canvas last pushed into React Flow. */
+/** The ids whose `selected` flags this component last pushed into the canvas. */
 interface PushedSelection {
   elementIds: ReadonlySet<string>;
   connectionIds: ReadonlySet<string>;
@@ -180,7 +179,7 @@ function sameIdSet(reported: readonly string[], pushed: ReadonlySet<string>): bo
 }
 
 /**
- * True when React Flow's reported selection is exactly the one we last pushed
+ * True when the canvas's reported selection is exactly the one we last pushed
  * — i.e. it is telling us about our own nodes, not about a click or a marquee.
  */
 export function isEchoOfPush(
@@ -282,7 +281,7 @@ export interface DiagramCanvasProps {
    * again the moment anything about the board changes.
    *
    * Nothing that reads the MODEL is affected — the minimap, the helper lines,
-   * a marquee selection and "fit view" all work from React Flow's store, which
+   * a marquee selection and "fit view" all work from the canvas's store, which
    * holds every node whether or not it is drawn. What IS affected is anything
    * that reads the DOM, and there is one such thing: the PNG export captures
    * the viewport element. So the editor turns this on for the duration of an
@@ -481,8 +480,8 @@ export function parseDragPayload(raw: string): DragPayload {
 }
 
 /**
- * Shared React Flow wiring for both diagram kinds. Nodes/edges derive from
- * the effective model; live drag positions stay in local React Flow state and
+ * Shared canvas wiring for both diagram kinds. Nodes/edges derive from
+ * the effective model; live drag positions stay in local state and
  * are committed into the overlay on drag-stop (single batch per gesture).
  */
 /**
@@ -496,7 +495,7 @@ function drawnAsOf(showDeployment: boolean | undefined, day: string): string {
 export function DiagramCanvas(props: DiagramCanvasProps) {
   const theme = useTheme();
   const tokens = getNodeTokens(theme);
-  const { screenToFlowPosition, flowToScreenPosition, getNodes, getNodesBounds, fitView, getViewport, setViewport } = useReactFlow();
+  const { screenToFlowPosition, flowToScreenPosition, getNodes, getNodesBounds, fitView, getViewport, setViewport } = useFlow();
   const fitBoard = useFitBoard({ onPrint: true });
 
   // Where each diagram was left, for the session (`viewportMemory.ts`). The
@@ -505,7 +504,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   // a diagram left before is put back where it was; one never visited is
   // framed by `useBoardFrame`, over every node drawn or not and clear of the
   // dock and the key. The id in force is read through a ref so a change
-  // React Flow reports late is filed under the right diagram.
+  // the canvas reports late is filed under the right diagram.
   const viewports = props.viewports;
   const viewportOwner = useRef(props.diagram.id);
   viewportOwner.current = props.diagram.id;
@@ -515,7 +514,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
     viewports?.keep(viewportOwner.current, viewport);
   }, [viewports]);
 
-  // Which nodes are mid-drag, for the waypoint-free preview. React Flow reports
+  // Which nodes are mid-drag, for the waypoint-free preview. The canvas reports
   // drag state on every position change, so this is read from the changes rather
   // than tracked separately in the drag-start/stop handlers — a multi-select drag
   // and an alt-drag duplicate both come through here without special-casing.
@@ -619,7 +618,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   const [nodes, setNodes] = useState<ElementNode[]>(derivedNodes);
   const [edges, setEdges] = useState<FloatingEdgeModel[]>(derivedEdges);
   const tabbableEdges = useMemo(() => linesInTabOrder(edges, selectedElementIds, selectedConnectionIds), [edges, selectedConnectionIds, selectedElementIds]);
-  // The selection embedded in the nodes/edges we last handed React Flow. RF
+  // The selection embedded in the nodes/edges we last handed the canvas. It
   // echoes whatever it was given back through `onSelectionChange`, and a push
   // can be one render stale: a host model update landing while a click is in
   // flight renders the new model with the OLD selection first. Adopting that
@@ -649,12 +648,12 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
 
   const [helperLines, setHelperLines] = useState<HelperLineResult>(NO_HELPER_LINES);
 
-  // Read through a ref so the change handler stays identity-stable: React Flow
+  // Read through a ref so the change handler stays identity-stable: the canvas
   // re-subscribes when it changes, and this one runs on every mouse move.
   const previewRef = useRef(preview);
   previewRef.current = preview;
 
-  const onNodesChange = useCallback((changes: NodeChange<ElementNode>[]) => {
+  const onNodesChange = useCallback((changes: NodeChange[]) => {
     // Snap-to-object guides: only when a single node is dragging (multi-node
     // guide math has no clean definition — same gating as the U2 resizer).
     const positionChanges = changes.filter(
@@ -688,7 +687,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       // The changes that report `dragging: false` carry the FINAL positions, which
       // is exactly what the handover needs one last pass against.
       else if (nowDragging.size === 0) previewRef.current.endDrag(settled);
-      // Identity is compared before setting: React Flow fires position changes
+      // Identity is compared before setting: the canvas fires position changes
       // continuously during a drag, and a fresh Set each time would re-derive
       // every edge on every mouse move.
       setDraggingElementIds((prev) =>
@@ -704,24 +703,24 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
     setNodes((ns) => applyNodeChanges(changes, ns));
   }, []);
   const onEdgesChange = useCallback(
-    (changes: EdgeChange<FloatingEdgeModel>[]) => setEdges((es) => applyEdgeChanges(changes, es)),
+    (changes: EdgeChange[]) => setEdges((es) => applyEdgeChanges(changes, es)),
     [],
   );
 
   const { actions, resolveDrop, onSelectionChange } = props;
 
-  // Read the latest selection without making it a callback dependency. React
-  // Flow re-invokes its onSelectionChange subscription whenever the callback
+  // Read the latest selection without making it a callback dependency. The
+  // canvas says the selection again whenever the callback's
   // identity changes, so a selection-dependent callback would ping-pong with
-  // RF's internal selection on every change and loop the render cycle.
+  // the canvas's internal selection on every change and loop the render cycle.
   const selectionRef = useRef(props.selection);
   selectionRef.current = props.selection;
 
   const handleSelectionChange = useCallback(
     (params: OnSelectionChangeParams) => {
-      // Mirror React Flow's full selection (marquee / shift-click) into our set;
+      // Mirror the canvas's full selection (marquee / shift-click) into our set;
       // no more collapsing to the first node/edge. Bail when nothing changed —
-      // RF re-fires this with the same (often empty) selection, and emitting a
+      // the canvas re-fires this with the same (often empty) selection, and emitting a
       // fresh object each time would loop the render cycle.
       const next = mirrorGraphSelection(
         selectionRef.current,
@@ -748,7 +747,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       const next =
         resolvePaneClick?.(screenToFlowPosition({ x: event.clientX, y: event.clientY })) ??
         EMPTY_SELECTION;
-      // React Flow clears its own selection immediately after this handler, which
+      // the canvas clears its own selection immediately after this handler, which
       // re-fires `onSelectionChange` before our new selection has re-rendered.
       // Move the ref forward now so that fire compares against what we JUST
       // selected instead of the stale value, and stays a no-op.
@@ -798,7 +797,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   const handleDragStop = useCallback(
     (_event: unknown, node: Node, draggedNodes: Node[]) => {
       const altDrag = altDragRef.current;
-      // Belt and braces with the position-change path above: React Flow reports a
+      // Belt and braces with the position-change path above: the canvas reports a
       // drag ending through both, and a preview left running because one of them
       // did not fire would keep routing a board nobody is dragging.
       //
@@ -823,7 +822,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   );
 
   // Alt-connect (Phase 2d): a link dragged from or to a specific side handle WITH
-  // Alt held fixes that end to the side. React Flow hands `onConnect` no event, so
+  // Alt held fixes that end to the side. The canvas hands `onConnect` no event, so
   // the modifier is read off the gesture instead: the connect-start pointer event
   // seeds it, and keydown/keyup keep it current while the drag runs — what counts
   // is whether Alt is down when the line is dropped. Without Alt nothing changes.
@@ -851,12 +850,11 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   }, []);
   const handleConnectStart = useCallback((event: MouseEvent | TouchEvent) => {
     altConnectRef.current = 'altKey' in event && event.altKey;
-    if (containerRef.current) containerRef.current.dataset.connecting = 'true';
   }, []);
   /**
    * Which end of the line the drag has hold of (ADR-0013).
    *
-   * React Flow names the end that STAYS PUT, so the one in hand is the other;
+   * the canvas names the end that STAYS PUT, so the one in hand is the other;
    * and it is worth keeping, because the board's ends are not always the row's
    * — a container of another application is drawn at that application's box,
    * so reading the unchanged end off the edge would say both ends moved.
@@ -930,8 +928,8 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   /**
    * The drop that landed on a card rather than on one of its handles.
    *
-   * React Flow makes a connection only within twenty pixels of a handle, which
-   * is right for drawing a line and wrong for this gesture: somebody dragging
+   * The canvas makes a connection only near a handle, which is right for
+   * drawing a line and wrong for this gesture: somebody dragging
    * an interface onto a container aims at the CARD, and a drop in the middle
    * of it would otherwise do nothing at all and look broken. So the end of the
    * drag is caught here, and the node under the pointer is what it landed on.
@@ -945,9 +943,13 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       if (state.toHandle) return;
       const dropped = state.toNode?.id;
       if (dropped === undefined) return;
-      landOrMove(oldEdge.id, dropped);
+      if (landOrMove(oldEdge.id, dropped)) return;
+      const ends = draggedEndRef.current === 'source'
+        ? { sourceId: dropped, targetId: oldEdge.target }
+        : { sourceId: oldEdge.source, targetId: dropped };
+      if (ends.sourceId !== ends.targetId) actions.reconnect(oldEdge.id, ends);
     },
-    [landOrMove],
+    [actions, landOrMove],
   );
 
   const { onAddByDrop, onAddDomainGroupByDrop, onAddExistingAt, onPaletteDragOver } = props;
@@ -1038,7 +1040,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
     [actions, singleSelection],
   );
 
-  // Align / distribute: computed here (the canvas layer) from the RF nodes'
+  // Align / distribute: computed here (the canvas layer) from the the canvas nodes'
   // measured sizes — `PlacedNode.width/height` are only set for resized
   // nodes, so the overlay layer cannot do this geometry. The finished moves go
   // straight into `movePlacements` (one batched commit) with zone/group
@@ -1157,10 +1159,10 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   }, [connectFrom]);
 
   // The click that completes (or cancels) a connection is taken on the way UP,
-  // before React's root listener dispatches it to React Flow: RF's own node click
+  // before React's root listener dispatches it to the canvas: its own node click
   // would select the clicked node under the connection we just made, and the two
   // selections would then chase each other. Stopping the native event here means
-  // RF never sees it, and the new connection stays selected — the same end state
+  // the canvas never sees it, and the new connection stays selected — the same end state
   // as drawing the line by hand.
   useEffect(() => {
     if (connectFrom === null) return;
@@ -1168,14 +1170,14 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
     if (!container) return;
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
-      const targetId = target?.closest<HTMLElement>('.react-flow__node')?.dataset.id;
+      const targetId = target?.closest<HTMLElement>('.lv-flow__node')?.dataset.id;
       if (targetId) {
         event.stopPropagation();
         if (targetId !== connectFrom) actions.connect(connectFrom, targetId);
         setConnectFrom(null);
         return;
       }
-      if (target?.classList.contains('react-flow__pane')) {
+      if (target?.classList.contains('lv-flow__pane')) {
         event.stopPropagation();
         setConnectFrom(null);
       }
@@ -1353,11 +1355,8 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
 
   const handlePaneContextMenu = useCallback(
     (event: React.MouseEvent | MouseEvent) => {
-      // ReactFlow hangs this on the pane CONTAINER, so a right-click on a node,
-      // an edge or the selection box bubbles up here too — and those have their
-      // own handlers. Only act on clicks whose target IS the pane (which includes
-      // anything drawn `pointer-events: none` over it, e.g. the domain-group boxes).
-      if (!(event.target as HTMLElement | null)?.classList.contains('react-flow__pane')) return;
+      // The pane's own right-click, which includes one on anything drawn
+      // `pointer-events: none` over it, e.g. the domain-group boxes.
       setConnectFrom(null);
       const point = screenToFlowPosition({ x: event.clientX, y: event.clientY });
       const target = resolvePaneMenuTarget?.(point) ?? { kind: 'pane' as const };
@@ -1480,14 +1479,12 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   );
 
   // What a screen reader is told a card and a line answer to: the keys this
-  // canvas binds, in the app's language, not React Flow's English defaults.
-  // Both of a card's keys, because which one React Flow shows with its own
-  // keyboard handling off is its business.
+  // canvas binds, in the app's language.
   const ariaLabels = useMemo(() => ({
     'node.a11yDescription.default': t('canvas.a11yNode'),
-    'node.a11yDescription.keyboardDisabled': t('canvas.a11yNode'),
     'edge.a11yDescription.default': t('canvas.a11yEdge'),
   }), [t]);
+  const regions = useMemo(() => mapRegions(props.diagram, tokens.minimap), [props.diagram, tokens]);
 
   useTakeArrangeSeat(useMemo(() => ({
     align: handleAlign,
@@ -1577,12 +1574,9 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
    * Enter / Space on a TAB-FOCUSED card or line (4B, and the accessibility
    * audit): select it, or end the line being drawn there (`keyboardIntent`).
    *
-   * React Flow's own key handling is off (`disableKeyboardA11y`) because the
-   * keymap owns the arrow keys — RF's arrow move is visual-only and never
-   * committed, so leaving both on moved a node twice and persisted half of it.
-   * What that also took away was Enter-to-select, and Tab-focus without it is a
-   * ring you cannot do anything with. This puts back the one key, on the one
-   * element, and leaves the arrows where they belong.
+   * The canvas takes no keys of its own: the keymap owns the arrows, whose moves
+   * it commits. Tab-focus without a way to select is a ring you cannot do
+   * anything with, so this is the one key, on the one element.
    */
   const handleContainerKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -1599,10 +1593,8 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
   /**
    * Tab to a node parked off-screen, and the board follows it (4B review).
    *
-   * React Flow's own auto-pan-on-focus is part of the keyboard-a11y bundle we
-   * had to switch off — `disableKeyboardA11y` also hands RF the arrow keys, and
-   * those belong to the keymap, which actually commits the move. So focus put a
-   * ring on a node the viewport had never heard of and the screen sat still.
+   * The canvas does not move for a focus, so without this a ring went on a card
+   * outside the window and the screen sat still.
    *
    * Two deliberate narrownesses. It pans only when the node is not ALREADY in the
    * free room the dock and the key leave (`panInto`), so tabbing across a board
@@ -1612,7 +1604,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
    */
   const handleContainerFocus = useCallback(
     (event: React.FocusEvent<HTMLDivElement>) => {
-      const nodeEl = (event.target as HTMLElement | null)?.closest?.('.react-flow__node') as
+      const nodeEl = (event.target as HTMLElement | null)?.closest?.('.lv-flow__node') as
         | HTMLElement
         | null;
       const id = nodeEl?.getAttribute('data-id');
@@ -1654,12 +1646,12 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
         // The ring itself is drawn by `NodeShell` from a theme token; the
         // browser's own outline would sit outside the card's rounded corner and
         // read as a second, squarer box.
-        '& .react-flow__node:focus-visible': { outline: 'none' },
-        // A line's stroke is inline, which React Flow's focus rule cannot beat:
+        '& .lv-flow__node:focus-visible': { outline: 'none' },
+        // A line's stroke is inline, which a stylesheet's focus rule cannot beat:
         // without this a line the keyboard reached looked like every other.
-        '& .react-flow__edge:focus-visible .react-flow__edge-path': FOCUSED_LINE,
+        '& .lv-flow__edge:focus-visible .lv-flow__edge-path': FOCUSED_LINE,
         ...(connectFrom !== null
-          ? { cursor: 'crosshair', '& .react-flow__pane, & .react-flow__node': { cursor: 'crosshair' }, '& .react-flow__node-applicationBoundary': PICKABLE }
+          ? { cursor: 'crosshair', '& .lv-flow__pane, & .lv-flow__node': { cursor: 'crosshair' }, '& .lv-flow__node-applicationBoundary': PICKABLE }
           : {}),
       }}
     >
@@ -1668,32 +1660,20 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
       <CanvasMenuContext.Provider value={canvasMenu}>
       <RouteEditingContext.Provider value={routeEditing}>
         <NodeResizeContext.Provider value={nodeResize}>
-        <ReactFlow
+        <Flow
           nodes={nodes}
-          edges={tabbableEdges} edgesFocusable={false} proOptions={FLOW_OPTIONS}
+          edges={tabbableEdges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
-          colorMode={theme.palette.mode}
           onlyRenderVisibleElements={virtualise}
           // Put back where it was left, or framed by `useBoardFrame` before it is shown.
           {...(kept.current ? { defaultViewport: kept.current } : {})}
           onInit={() => setInitialised(true)}
           minZoom={MIN_ZOOM}
           maxZoom={MAX_ZOOM}
-          deleteKeyCode={null}
-          // The keymap owns arrow keys (nudge → movePlacements, persisted). RF's
-          // built-in arrow-key node move is visual-only (never committed), so we
-          // suppress it here to avoid a double-move (U4c, OQ2).
-          disableKeyboardA11y
           ariaLabelConfig={ariaLabels}
-          zoomOnDoubleClick={false}
-          // The wheel moves around, as on every canvas; ⌘ or Ctrl with it zooms, and so does a pinch.
-          panOnScroll
           nodesDraggable={!props.readOnly}
           nodesConnectable={!props.readOnly}
-          elementsSelectable
-          elevateNodesOnSelect={false}
-          multiSelectionKeyCode="Shift"
           snapToGrid={!props.readOnly && props.snapToGrid}
           snapGrid={[GRID_SIZE, GRID_SIZE]}
           onNodesChange={onNodesChange}
@@ -1731,21 +1711,23 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
           onDrop={props.readOnly ? undefined : handleDrop}
         >
           {props.showGrid && (
-            <Background variant={BackgroundVariant.Dots} gap={GRID_SIZE} size={1.4} color={tokens.canvas.dot} />
+            <Background gap={GRID_SIZE} size={1.4} color={tokens.canvas.dot} />
           )}
           {/* Off by default and toggled from the toolbar: on a landscape that
               already fills the window a minimap is 200×150 of board you cannot
               use, and on a big one it is the fastest way back to where you were.
               Colours come from the node tokens, so it follows the theme. */}
           {props.showMinimap && (
-            <MiniMap
-              pannable
-              zoomable
+            <MiniMap<ElementNode>
               ariaLabel={t('canvas.minimap')}
+              extent={props.emptyFrame}
+              regions={regions}
               maskColor={tokens.minimap.mask}
               bgColor={tokens.minimap.bg}
-              nodeColor={tokens.minimap.node}
-              nodeStrokeColor={tokens.minimap.nodeBorder}
+              nodeColor={(node) => (node.type === 'applicationBoundary' ? 'none' : tokens.minimap.node)}
+              nodeStrokeColor={(node) => (node.type === 'applicationBoundary' ? tokens.minimap.node : 'none')}
+              lineColor={tokens.minimap.line}
+              frameColor={theme.palette.primary.main}
               style={{ border: `1px solid ${tokens.card.border}`, borderRadius: 4 }}
             />
           )}
@@ -1757,7 +1739,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
             color={theme.palette.primary.main}
           />
           {props.children}
-        </ReactFlow>
+        </Flow>
         {framed && nodes.length === 0 && props.diagram.kind === 'layer7' && (
           <EmptyBoardNote viewId={props.diagram.id} board={containerRef} readOnly={props.readOnly} onAdd={asking.askMiddle} onExisting={asking.askExisting} />
         )}

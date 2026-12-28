@@ -6,7 +6,6 @@
  * same day, with the same thing selected. Loaded when it is first asked for.
  */
 import { lazy, Suspense, useMemo } from 'react';
-import Box from '@mui/material/Box';
 import { findContainerDiagram } from '../model/containerDiagram';
 import { today } from '../model/lifecycle';
 import type { DesignDiagram } from '../model/types';
@@ -17,6 +16,7 @@ import type { Translate } from '../i18n/strings';
 import type { EditorParts } from './editorParts';
 import { downloadBlob } from './useExport';
 import { EMPTY_SELECTION } from './useEditorState';
+import './canvas/board.css';
 
 const SchematicView = lazy(async () => ({ default: (await import('../schematic/ui/SchematicView')).SchematicView }));
 
@@ -24,7 +24,7 @@ export function BoardSchematic({ parts, diagram }: { parts: EditorParts; diagram
   const { state, board, view, panel } = parts;
   const selected = useMemo(() => new Set(state.selection.elementIds), [state.selection.elementIds]);
   return (
-    <Box data-testid="board-schematic" sx={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative', '& > *': { flex: 1, minWidth: 0 } }}>
+    <div className="lv-board-schematic" data-testid="board-schematic">
       <Suspense fallback={null}>
         <SchematicView
           model={state.model}
@@ -44,7 +44,7 @@ export function BoardSchematic({ parts, diagram }: { parts: EditorParts; diagram
           }}
         />
       </Suspense>
-    </Box>
+    </div>
   );
 }
 

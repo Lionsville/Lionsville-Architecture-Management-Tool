@@ -5,7 +5,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { ReactFlowProvider } from '@xyflow/react';
+import { FlowProvider } from '../../flow';
 import { ActorNode } from './ActorNode';
 import { InputChannelNode } from './InputChannelNode';
 import { ManagementToolNode } from './ManagementToolNode';
@@ -13,7 +13,7 @@ import type { NodeFigure } from '../../model/kinds';
 import { HOME_ZONE } from '../../model/zones';
 import type { ElementNodeProps } from './nodeData';
 import { testResizeLimits } from './nodeTestData';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 
 /**
  * Regression cover for the "descriptions never render" bug: actor, input
@@ -24,7 +24,7 @@ import { installReactFlowMocks } from '../reactFlowTestSetup';
  */
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 afterEach(() => cleanup());
 
@@ -67,9 +67,9 @@ function props(figure: NodeFigure, description?: string): ElementNodeProps {
 function renderNode(node: React.ReactNode) {
   return render(
     <ThemeProvider theme={createTheme()}>
-      <ReactFlowProvider>
+      <FlowProvider>
         <div style={{ width: '160px', height: '56px' }}>{node}</div>
-      </ReactFlowProvider>
+      </FlowProvider>
     </ThemeProvider>,
   );
 }

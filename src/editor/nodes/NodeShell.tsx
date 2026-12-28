@@ -101,11 +101,11 @@ export function NodeShell({
            * another way. On the wrapper's hover for the focus ring's reason.
            */
           ...(!selected && selectionRing
-            ? { '.react-flow__node:hover &': { boxShadow: `0 0 0 1px ${alpha(tokens.card.selectedRing, 0.7)}, ${restingShadow}` } }
+            ? { '.lv-flow__node:hover &': { boxShadow: `0 0 0 1px ${alpha(tokens.card.selectedRing, 0.7)}, ${restingShadow}` } }
             : {}),
           /**
-           * The keyboard focus ring (4B). React Flow puts `tabIndex` on its own
-           * `.react-flow__node` wrapper, which is this box's PARENT — so the
+           * The keyboard focus ring (4B). The canvas puts `tabIndex` on its own
+           * `.lv-flow__node` wrapper, which is this box's PARENT — so the
            * selector reaches up rather than using `&:focus-visible`, which would
            * never match. Last in the object so a node's own `sx` cannot lose it.
            *
@@ -113,7 +113,7 @@ export function NodeShell({
            * too, and a ring that appeared on every click would just be a second,
            * uglier selection ring.
            */
-          '.react-flow__node:focus-visible &': {
+          '.lv-flow__node:focus-visible &': {
             boxShadow: `0 0 0 2px ${tokens.card.focusRing}, 0 0 0 5px ${alpha(tokens.card.focusRing, 0.3)}`,
           },
         }}

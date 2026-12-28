@@ -5,11 +5,11 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { ReactFlowProvider } from '@xyflow/react';
+import { FlowProvider } from '../../flow';
 import { ApplicationBoundaryNode } from './ApplicationBoundaryNode';
 import type { ElementNodeProps } from './nodeData';
 import { testResizeLimits } from './nodeTestData';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 
 /**
  * Characterization test for the container-view click-through bug: the
@@ -22,7 +22,7 @@ import { installReactFlowMocks } from '../reactFlowTestSetup';
  */
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 afterEach(() => cleanup());
 
@@ -59,11 +59,11 @@ function baseProps(overrides: Partial<ElementNodeProps> = {}): ElementNodeProps 
 function renderNode(props: ElementNodeProps) {
   return render(
     <ThemeProvider theme={createTheme()}>
-      <ReactFlowProvider>
+      <FlowProvider>
         <div style={{ width: '400px', height: '300px' }}>
           <ApplicationBoundaryNode {...props} />
         </div>
-      </ReactFlowProvider>
+      </FlowProvider>
     </ThemeProvider>,
   );
 }

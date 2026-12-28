@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { laidOut } from '../model/testFixtures';
-import { MarkerType } from '@xyflow/react';
+import { MarkerType } from '../flow';
 import { buildEdges } from './graph';
 import type { DesignDiagram, DesignModel, Relation } from '../model/types';
 

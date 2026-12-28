@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import type { NodeTypes } from '@xyflow/react';
+import type { NodeTypes } from '../../flow';
 import { ActorNode } from './ActorNode';
 import { ApplicationBoundaryNode } from './ApplicationBoundaryNode';
 import { ApplicationCardNode } from './ApplicationCardNode';
@@ -11,7 +11,7 @@ import { InputChannelNode } from './InputChannelNode';
 import { ManagementToolNode } from './ManagementToolNode';
 
 /**
- * React Flow node type registry, keyed by {@link ../../model/kinds.NodeFigure} —
+ * The canvas's node type registry, keyed by {@link ../../model/kinds.NodeFigure} —
  * what a box is DRAWN as, which stopped being its kind at ADR-0012 §4 — plus
  * 'applicationBoundary' for the application-as-boundary on container diagrams.
  */

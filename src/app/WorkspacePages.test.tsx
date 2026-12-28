@@ -13,14 +13,14 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { heldRepositories } from './testing/heldRepositories'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { controlSelector } from '../platform/controlNames'
 import { EXAMPLES, exampleScopes } from './testing/examples'
 import { renderApp } from './testing/renderShell'
 import { axeFindings } from './testing/axe'
 
 configure({ asyncUtilTimeout: 5_000 })
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 
 const top = EXAMPLES[0].path
@@ -33,8 +33,8 @@ const billing = landscape.model.elements.find((element) => element.id === 'billi
 /** The landscape open, and an application's own page: Enter on its card, and Enter again. */
 async function recordOf(id: string) {
   renderApp({ repositories: heldRepositories(example), boot: { initialProject: landscape } })
-  await waitFor(() => expect(document.querySelectorAll('.react-flow__node').length).toBeGreaterThan(0))
-  const card = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!
+  await waitFor(() => expect(document.querySelectorAll('.lv-flow__node').length).toBeGreaterThan(0))
+  const card = document.querySelector<HTMLElement>(`.lv-flow__node[data-id="${id}"]`)!
   card.focus()
   fireEvent.keyDown(card, { key: 'Enter' })
   fireEvent.keyDown(card, { key: 'Enter' })

@@ -59,7 +59,7 @@ describe('isShortcutIgnoredTarget', () => {
   });
 
   it('is false for the canvas and for nothing at all', () => {
-    expect(isShortcutIgnoredTarget(el('<div class="react-flow__node"></div>'))).toBe(false);
+    expect(isShortcutIgnoredTarget(el('<div class="lv-flow__node"></div>'))).toBe(false);
     expect(isShortcutIgnoredTarget(null)).toBe(false);
   });
 });

@@ -28,9 +28,9 @@ describe('a line drawn after the boxes', () => {
     const observer = new MutationObserver((changes) => { seen.push(changes.some(isLine)); });
     observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['d'] });
     const line = document.createElement('div');
-    line.className = 'react-flow__edge';
+    line.className = 'lv-flow__edge';
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('class', 'react-flow__edge-path');
+    path.setAttribute('class', 'lv-flow__edge-path');
     line.append(path);
     root.append(line);
     await Promise.resolve();

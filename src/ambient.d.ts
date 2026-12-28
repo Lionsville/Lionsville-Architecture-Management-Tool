@@ -17,5 +17,5 @@ declare module 'elkjs/lib/elk-api.js' {
   export default ELK;
 }
 
-// Allow importing @xyflow/react's stylesheet from TypeScript.
+// Allow importing a stylesheet from TypeScript.
 declare module '*.css';

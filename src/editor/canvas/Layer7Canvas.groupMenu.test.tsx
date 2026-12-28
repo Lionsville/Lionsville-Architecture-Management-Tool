@@ -6,12 +6,12 @@ import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { laidOut } from '../../model/testFixtures';
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { ReactFlowProvider, useReactFlow, type ReactFlowInstance } from '@xyflow/react';
+import { FlowProvider, useFlow, type FlowInstance } from '../../flow';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { DEFAULT_TIDY_OPTIONS, type TidyOptions } from '../../layout/tidy';
 import type { DesignDiagram, DesignModel } from '../../model/types';
 import type { EditorActions, Selection } from '../useEditorState';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import { Layer7Canvas } from './Layer7Canvas';
 
 /**
@@ -22,7 +22,7 @@ import { Layer7Canvas } from './Layer7Canvas';
  * name pill (the only interactive part of the box) must open the same menu.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 const GROUP = { id: 'core', x: 200, y: 200, width: 400, height: 300 };
@@ -49,8 +49,8 @@ function model(): DesignModel {
 }
 
 /** Grabs the flow instance so the tests can aim clicks in FLOW coordinates. */
-function FlowProbe({ onReady }: { onReady(instance: ReactFlowInstance): void }) {
-  onReady(useReactFlow());
+function FlowProbe({ onReady }: { onReady(instance: FlowInstance): void }) {
+  onReady(useFlow());
   return null;
 }
 
@@ -65,7 +65,7 @@ function renderCanvas(
     /**
      * Apply selection changes to the canvas (the default, mirroring the editor).
      * Off for the tests that select a NODE: this minimal harness — with or
-     * without the context menu — loops React Flow's store on a selected node
+     * without the context menu — loops the canvas's store on a selected node
      * (a pre-existing quirk of the stubbed actions/model here, not of the
      * editor, whose own tests select nodes freely), so those tests observe
      * the selection call instead of rendering its result.
@@ -79,7 +79,7 @@ function renderCanvas(
   }
   const diagram = design.diagrams[0] as DesignDiagram;
   const onSelectionChange = vi.fn();
-  let flow: ReactFlowInstance | undefined;
+  let flow: FlowInstance | undefined;
   const actions = {
     addElement: vi.fn(),
     addDomainGroup: vi.fn(),
@@ -93,7 +93,7 @@ function renderCanvas(
   /**
    * The selection is CONTROLLED here, exactly as the editor owns it. A spy that
    * swallowed the change would leave the canvas rendering a stale selection —
-   * and React Flow's post-click selection reset would then look like a bug that
+   * and the canvas's post-click selection reset would then look like a bug that
    * production never has.
    */
   function Harness() {
@@ -125,10 +125,10 @@ function renderCanvas(
 
   render(
     <ThemeProvider theme={createTheme()}>
-      <ReactFlowProvider>
+      <FlowProvider>
         <Harness />
         <FlowProbe onReady={(instance) => (flow = instance)} />
-      </ReactFlowProvider>
+      </FlowProvider>
     </ThemeProvider>,
   );
 
@@ -139,16 +139,16 @@ function renderCanvas(
    * coords or the hit-test aims at the wrong place.
    */
   const rightClickAt = (point: { x: number; y: number }) => {
-    const element = document.querySelector('.react-flow__pane');
-    if (!element || !flow) throw new Error('no react-flow pane rendered');
+    const element = document.querySelector('.lv-flow__pane');
+    if (!element || !flow) throw new Error('no lv-flow pane rendered');
     const screen = flow.flowToScreenPosition(point);
     fireEvent.contextMenu(element, { clientX: screen.x, clientY: screen.y });
   };
 
   /** Left-click the pane at a FLOW point — same click-through as above. */
   const clickAt = (point: { x: number; y: number }) => {
-    const element = document.querySelector('.react-flow__pane');
-    if (!element || !flow) throw new Error('no react-flow pane rendered');
+    const element = document.querySelector('.lv-flow__pane');
+    if (!element || !flow) throw new Error('no lv-flow pane rendered');
     const screen = flow.flowToScreenPosition(point);
     fireEvent.click(element, { clientX: screen.x, clientY: screen.y });
   };
@@ -191,7 +191,7 @@ describe('Layer7Canvas — domain-group context menu', () => {
 
     // Bubbles up to the pane container, so without the target guard this would
     // open the group menu on top of the node's own.
-    const node = document.querySelector('.react-flow__node');
+    const node = document.querySelector('.lv-flow__node');
     fireEvent.contextMenu(node!, { clientX: 300, clientY: 300, bubbles: true });
 
     expect(screen.queryByText('Remove group')).toBeNull();
@@ -308,7 +308,7 @@ describe('Layer7Canvas — domain-group context menu', () => {
 describe('Layer7Canvas — a group name over the lines', () => {
   it('says each name again among the line labels, hidden from the reader and the pointer', () => {
     renderCanvas();
-    const copy = document.querySelector('.react-flow__edgelabel-renderer .lv-group-name');
+    const copy = document.querySelector('.lv-flow__edgelabel-renderer .lv-group-name');
     expect(copy?.textContent).toBe('Core');
     expect(copy?.getAttribute('aria-hidden')).toBe('true');
     // The name pressed is the box's own, which is still there.
@@ -451,7 +451,7 @@ describe('Layer7Canvas — domain-group selection', () => {
     });
   });
 
-  // The other half of this story — React Flow clearing its own selection right
+  // The other half of this story — the canvas clearing its own selection right
   // after a pane click, which must NOT clear the group that click just selected
   // — is covered as a unit in `selection.test.ts` (`mirrorGraphSelection`).
 

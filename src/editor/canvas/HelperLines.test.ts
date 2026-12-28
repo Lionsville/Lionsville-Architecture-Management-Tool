@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { describe, expect, it } from 'vitest';
-import type { NodePositionChange } from '@xyflow/react';
+import type { NodePositionChange } from '../../flow';
 import { getHelperLines } from './HelperLines';
 import type { ElementNode } from '../nodes/nodeData';
 import { element, placement } from '../../model/testFixtures';
