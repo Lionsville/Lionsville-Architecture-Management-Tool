@@ -12,7 +12,8 @@ The board, its layout and its lines no longer run on third-party libraries.
 - **Tidy uses the space.** Boards come out two to six times smaller. A container diagram
   whose containers have a category is laid out in layers: people above, the outside below.
 - **Cleaner lines.** Lines go round boxes, keep to lanes of their own, and hop over each
-  other in a half arc where they cross. A label never leaves its line.
+  other in a half arc where they cross. A label never leaves its line. They follow a card you
+  move; switch that off per board under *Arrange*, *Route after every move*.
 - **A map that works.** It always shows the whole board, and your window as a frame on it
   to drag.
 - **Schematic.** Any board can be read as a schematic: layers, blocks and the main flows

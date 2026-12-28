@@ -639,11 +639,8 @@ geführt, wenn sich etwas bewegt. Wenn automatisch nicht das ist, was Sie wollen
 - Ziehen Sie die Beschriftung von ihrer Standardposition weg;
   **Beschriftungsposition zurücksetzen** bringt sie zurück.
 
-Auf einem sehr vollen Board — mehr als etwa hundertfünfzig Linien, die um einen
-Kanal konkurrieren — lehnt das automatische Routing ab, statt Minuten darauf zu
-verwenden, und sagt es in der unteren Leiste. Nichts geht verloren: die Linien
-behalten die Routen, die sie hatten, und alles, was Sie von Hand gezeichnet
-haben, bleibt genau so, wie Sie es hinterlassen haben.` },
+Das automatische Führen bewegt nie eine Linie, die Sie von Hand gezeichnet haben. Wo
+zwei Linien sich kreuzen, springt die waagerechte über die andere.` },
     { title: `Layout`, text: `**Anordnen** in der Leiste enthält alles. **Board aufräumen** lässt ein
 automatisches Layout über das Diagramm laufen, mit einer Leserichtung (quer,
 abwärts, oder Gruppen quer und ihre Anwendungen abwärts), dem Abstand und dem,
@@ -652,11 +649,15 @@ lässt jedes Element, wo es ist; **Alle Linien neu führen** übergeht, was Sie
 fixiert haben; **Nach jeder Bewegung führen** hält sie geführt. Eine
 Domänengruppe lässt sich aus ihrem Menü für sich anordnen.
 
-Das Anordnen arbeitet neben der App statt in ihr, sodass das Fenster am Leben
-bleibt, während es läuft, und **Anordnen** derweil zu **Abbrechen** wird. Auf
-einem Diagramm mit mehr als vierhundert Kästen lehnt es ab und sagt es, statt
-mehrere Minuten nachzudenken: Verteilen Sie das Board auf mehrere Diagramme,
-oder ordnen Sie eine Domänengruppe nach der anderen an.
+Linien folgen einer Karte, die Sie verschieben, außer denen, die Sie selbst gezeichnet
+haben. Schalten Sie **Nach jeder Bewegung führen** aus, und auf diesem Board bleiben die
+Linien einer verschobenen Karte, wie sie waren. Das Anordnen zeichnet das Innere einer
+Anwendung in Schichten, wenn ihre Container eine Kategorie haben, mit den Menschen
+darüber und dem Außen darunter.
+
+**Schematisch**, neben **Detailliert** am Anfang der Leiste, liest dasselbe Board als
+seine Schichten, seine Blöcke und die wichtigsten Flüsse dazwischen. Es entsteht jedes
+Mal aus dem Modell, und **Exportieren** speichert es als SVG.
 
 Von Hand: eine Auswahl **ausrichten** und **verteilen** aus dem Panel
 oder dem Rechtsklickmenü, ein **Raster** mit optionalem Einrasten,

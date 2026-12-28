@@ -303,7 +303,7 @@ export interface DiagramCanvasProps {
    * Live auto-routing is on for this diagram. The canvas uses it for ONE thing:
    * while it is on, an edge incident to a dragging node renders waypoint-free so
    * it follows the cursor. With it off the user's routes must not visibly
-   * dissolve and reappear on every drag, so nobody who has not opted in ever
+   * dissolve and reappear on every drag, so nobody who switched it off ever
    * sees the preview.
    */
   autoRoute?: boolean;
@@ -523,7 +523,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
 
   // Routes for the drag in flight, computed from the live rects and drawn instead
   // of the stored ones — so the drop changes nothing on screen. Gated on the same
-  // `autoRoute` as the suppression above: nobody who has not opted in sees either.
+  // `autoRoute` as the suppression above: nobody who switched it off sees either.
   const preview = useDragRoutePreview({
     model: props.model,
     diagram: props.diagram,

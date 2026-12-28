@@ -87,6 +87,9 @@ what they meant, and a hand-drawn route is still never replaced by a pass.
   bend to go round, and the line is routed. A pinned one never is.
 - **Only drawn lines are routed.** A row that hosts, and an interface that landed, used to
   take a lane nobody saw. A line that ends at an application's boundary is routed too.
+- **Lines follow a card that moves, unless somebody switched that off** on the board
+  (`autoRoute`; nothing said is on, where it was off). A card moved used to leave its lines at
+  a slant. The lines beside them may shift a little to make room.
 - **A label never leaves its own line.** Where it would cover a card or another label it
   slides along the line; it used to move up or down until it was clear.
 - **Distances on a board**: from 150% a card shows the names of what is inside it; from 70%

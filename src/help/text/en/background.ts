@@ -560,10 +560,8 @@ moves. When automatic is not what you want:
 - Drag the label off its default position; **Reset label position** puts it
   back.
 
-On a very crowded board — more than about a hundred and fifty lines competing
-for one channel — automatic routing declines rather than spending minutes on it,
-and says so in the bottom bar. Nothing is lost: the lines keep the routes they
-had, and everything you drew by hand stays exactly as you left it.` },
+Automatic routing never moves a line you drew by hand. Where two lines cross, the
+level one hops over the other.` },
     { title: `Layout`, text: `**Arrange** on the bar holds it all. **Tidy the board** runs an automatic layout
 over the diagram, with a reading direction (across, down, or groups across and their
 applications down), the spacing, and what to leave alone. **Route the lines** redraws
@@ -571,11 +569,14 @@ only the lines and leaves every element where it is; **Route all lines again**
 ignores what you pinned; **Route after every move** keeps them routed. A
 domain group can be tidied on its own from its menu.
 
-Tidy works beside the app rather than inside it, so the window stays alive while
-it runs and **Arrange** becomes a **Cancel** while it does. On a diagram of
-more than four hundred boxes it declines and says so, rather than thinking for
-several minutes: split the board across diagrams, or tidy one domain group at a
-time.
+Lines follow a card you move, the ones you drew by hand excepted. Switch **Route
+after every move** off and a moved card leaves its lines as they were, on that
+board. Tidy draws an application's inside in layers where its containers have a
+category, with the people above and the outside below.
+
+**Schematic**, beside **Detailed** at the start of the bar, reads the same board as
+its layers, its blocks and the main flows between them. It is made from the model
+each time, and **Export** saves it as an SVG.
 
 By hand: **align** and **distribute** a selection from the panel or the
 right-click menu, a **grid** with optional snapping, nudge with the arrows,

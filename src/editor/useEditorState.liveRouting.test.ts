@@ -235,23 +235,23 @@ describe('the auto-route toggle is a mode, not content', () => {
     const { result, host } = render();
 
     act(() => {
-      result.current.actions.setAutoRoute(true);
+      result.current.actions.setAutoRoute(false);
     });
 
     expect(host.current.commands.at(-1)).toMatchObject({
-      type: 'diagram.update', patch: { autoRoute: true }, undoable: false,
+      type: 'diagram.update', patch: { autoRoute: false }, undoable: false,
     });
-    expect(result.current.model.diagrams[0].autoRoute).toBe(true);
+    expect(result.current.model.diagrams[0].autoRoute).toBe(false);
   });
 
   it('never enters the undo stack', () => {
-    // Undoing a node move must not silently switch live routing off. A mode the
+    // Undoing a node move must not silently switch live routing on again. A mode the
     // user chose disappearing as a side effect of undoing something else is the
     // kind of behaviour nobody can reason about.
     const { result } = render();
 
     act(() => {
-      result.current.actions.setAutoRoute(true);
+      result.current.actions.setAutoRoute(false);
     });
     expect(result.current.canUndo).toBe(false);
 
@@ -262,13 +262,13 @@ describe('the auto-route toggle is a mode, not content', () => {
       result.current.undo();
     });
 
-    expect(result.current.model.diagrams[0].autoRoute).toBe(true);
+    expect(result.current.model.diagrams[0].autoRoute).toBe(false);
   });
 
-  it('sends nothing when the value did not change', () => {
+  it('is on for a board nobody has said anything about, and sends nothing when that is asked for', () => {
     const { result, host } = render();
     act(() => {
-      result.current.actions.setAutoRoute(false);
+      result.current.actions.setAutoRoute(true);
     });
     expect(host.current.commands).toEqual([]);
   });

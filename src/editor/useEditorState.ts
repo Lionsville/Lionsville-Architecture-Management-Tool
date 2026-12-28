@@ -30,6 +30,7 @@ import { edgeRoutesOf,
   routeFor,
   routeSides,
   routeWithSides,
+  routesItself,
   type AttachSidesPatch,
   type RouteSides,
 } from '../model/routes';
@@ -1286,7 +1287,7 @@ export function useEditorState(props: SolutionDesignEditorProps): EditorState {
         // The same two roads as `resetEdgeRoute`: live routing follows a geometry
         // bump by itself; otherwise the caller runs the pass and folds it into
         // the token.
-        return diagram.autoRoute ? geometry(command) : dispatch(command);
+        return routesItself(diagram) ? geometry(command) : dispatch(command);
       },
 
       resetEdgeRoute(relationId) {
@@ -1298,7 +1299,7 @@ export function useEditorState(props: SolutionDesignEditorProps): EditorState {
         // With live routing on, the geometry bump is what queues the reroute that
         // brings the line back routed; off, the caller runs that pass itself and
         // the plain change hands it the token to fold into.
-        return diagram.autoRoute ? geometry(command) : dispatch(command);
+        return routesItself(diagram) ? geometry(command) : dispatch(command);
       },
 
       setZoneSize(zone, size) {
@@ -1434,7 +1435,7 @@ export function useEditorState(props: SolutionDesignEditorProps): EditorState {
 
       setAutoRoute(on) {
         const diagram = currentDiagram();
-        if (!diagram || (diagram.autoRoute ?? false) === on) return;
+        if (!diagram || routesItself(diagram) === on) return;
         // `undoable: false`: a mode is not content. Undoing a node move must not
         // switch live routing off (see the action's doc comment).
         dispatch({

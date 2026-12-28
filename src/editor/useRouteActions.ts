@@ -13,6 +13,7 @@ import { routeDiagramEdges } from '../layout/routeOnly';
 import {
   diagramWithRoutes, edgeRoutesOf, manualRouteIds, routeFor, routeSource, routeWithSides, withRouteRow,
   type AttachSidesPatch,
+  routesItself,
 } from '../model/routes';
 import type { CommitToken } from './useEditorState';
 import { useLiveRouting } from './useLiveRouting';
@@ -22,7 +23,8 @@ import type { LayoutArgs, LayoutRunning } from './useLayoutActions';
  * The line under the auto-route toggle, or none. A board whose stored routes all
  * predate provenance has nothing live mode is allowed to move — every one
  * backfilled to `manual` — and is worth saying out loud: otherwise the first person to try
- * the toggle drags a node, watches nothing happen, and concludes it is broken.
+ * the toggle drags a node, watches nothing happen, and concludes it is broken. So `autoRoute`
+ * is here whether somebody switched it on, and not the default nobody asked about.
  */
 export function autoRouteNote(
   diagram: DesignDiagram | undefined,
@@ -37,7 +39,7 @@ export function autoRouteNote(
 export function useRouteActions(args: LayoutArgs, running: LayoutRunning) {
   const { state, diagram, t } = args;
   const { busy, setBusy, reportLayoutError, reportSkippedLines } = running;
-  const autoRoute = diagram?.autoRoute ?? false;
+  const autoRoute = routesItself(diagram);
 
   // Re-route the edges around the CURRENT node positions without moving
   // anything: the pass a user reaches for after nudging nodes by hand. It
@@ -92,7 +94,7 @@ function useAutoRouting(args: LayoutArgs, running: LayoutRunning, autoRoute: boo
     state,
     busy: running.busy !== undefined,
   });
-  return { autoRouteNote: autoRouteNote(diagram, autoRoute, t), handleToggleAutoRoute };
+  return { autoRouteNote: autoRouteNote(diagram, diagram?.autoRoute === true, t), handleToggleAutoRoute };
 }
 
 /**

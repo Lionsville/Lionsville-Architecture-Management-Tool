@@ -999,7 +999,9 @@ export interface DesignDiagram {
   showAspects?: boolean;
   /**
    * Live auto-routing for this diagram: while on, any geometry or topology change
-   * re-routes the whole board. Absent = off, which is the default.
+   * re-routes the board's lines, but none a person drew. Absent = on (ADR-0053): it
+   * was off, and a card moved then left its lines at a slant. `false` is somebody
+   * having switched it off, and stays. Read it through `routesItself`.
    *
    * Persisted per diagram rather than held in editor state, because it changes
    * behaviour every time the diagram is opened — a session-only flag would

@@ -601,11 +601,8 @@ als er iets verschuift. Als automatisch niet is wat je wilt:
 - Sleep het label van zijn standaardplek; **Labelpositie herstellen** zet het
   terug.
 
-Op een heel druk bord — meer dan ongeveer honderdvijftig lijnen die om dezelfde
-ruimte strijden — slaat het automatisch leggen over in plaats van er minuten
-aan te besteden, en zegt dat in de balk onderin. Er gaat niets verloren: de
-lijnen houden de routes die ze hadden, en alles wat je met de hand tekende
-blijft precies zoals je het achterliet.` },
+Automatisch routeren verplaatst nooit een lijn die je met de hand tekende. Waar twee
+lijnen kruisen, springt de liggende over de andere heen.` },
     { title: `Lay-out`, text: `**Ordenen** in de balk bevat het allemaal. **Bord ordenen** legt het diagram
 automatisch, met een leesrichting (dwars, omlaag, of groepen dwars en hun
 applicaties omlaag), de ruimte, en wat het moet laten staan. **Lijnen routeren**
@@ -613,11 +610,15 @@ tekent alleen de lijnen opnieuw en laat elk element staan;
 **Alle lijnen opnieuw routeren** negeert wat je vastzette; **Routeren na elke verplaatsing** houdt ze
 gerouteerd. Een domeingroep orden je apart vanuit zijn menu.
 
-Ordenen werkt naast de app in plaats van erin, dus het venster blijft reageren
-terwijl het loopt, en **Ordenen** is intussen een **Annuleren**. Op een diagram
-van meer dan vierhonderd blokken slaat het over en zegt dat, in plaats van er
-minuten over te doen: verdeel het bord over meerdere diagrammen, of orden één
-domeingroep tegelijk.
+Lijnen volgen een kaart die je verplaatst, behalve de lijnen die je zelf tekende. Zet
+**Routeren na elke verplaatsing** uit, en op dat bord blijven de lijnen van een
+verplaatste kaart zoals ze waren. Ordenen tekent de binnenkant van een applicatie in
+lagen als haar containers een categorie hebben, met de mensen erboven en de
+buitenwereld eronder.
+
+**Schematisch**, naast **Gedetailleerd** aan het begin van de balk, leest hetzelfde bord
+als zijn lagen, zijn blokken en de belangrijkste stromen ertussen. Het wordt telkens uit
+het model gemaakt, en **Exporteren** bewaart het als SVG.
 
 Met de hand: **uitlijnen** en **verdelen** van een selectie via het paneel
 of het rechtsklikmenu, een **raster** met optioneel uitlijnen, verplaatsen

@@ -81,6 +81,11 @@ export function splitRoutes(
   };
 }
 
+/** Whether this board's lines are routed again as its cards move: unless somebody switched it off. */
+export function routesItself(diagram: Pick<DesignDiagram, 'autoRoute'> | undefined): boolean {
+  return diagram !== undefined && diagram.autoRoute !== false;
+}
+
 /**
  * This view with `rows` standing in for its routes — the two halves rewritten
  * from one list.
