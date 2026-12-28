@@ -115,6 +115,14 @@ describe('a container view as a schematic', () => {
     expect(schematic.subject?.name).toBe('Timetable solver')
     expect(said(schematic)).toEqual(['band:Search > outside 1'])
   })
+
+  it('files another application\'s parts under that application, and not under its layers', () => {
+    const theirs = ['Ingest', 'Routes', 'Charts'].map((category) => element(category, { kind: 'component', parentId: 'payroll', category }))
+    const made = atlas({ elements: [...ATLAS_ELEMENTS, ...theirs] })
+    const members = [...(made.diagram.members ?? []).filter((one) => one.id !== 'payroll'), ...theirs.map(({ id }) => ({ id }))]
+    const blocks = schematicOf(made.model, { ...made.diagram, members }).outside?.blocks ?? []
+    expect(blocks.map((block) => block.name)).toEqual(['City systems', 'Payroll'])
+  })
 })
 
 describe('a landscape as a schematic', () => {

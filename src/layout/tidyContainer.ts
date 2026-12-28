@@ -8,7 +8,7 @@
  */
 import { nodeFigure } from '../model/kinds';
 import { containerBoxSize, placedNodes, placementSize } from '../model/placement';
-import type { DesignDiagram, DesignElement, DesignModel, ElementId, PlacedNode } from '../model/types';
+import type { DesignDiagram, DesignElement, DesignModel, ElementId, PlacedNode, Rect } from '../model/types';
 import { arrange, type ArrangeBox, type ArrangeCluster, type ArrangeLink, type ArrangeOptions } from './arrange';
 import { asCategory, layerOf, layersOf, placesLayers } from '../model/categories';
 import { LAYER_NAME_ROOM, PLACED_PAD } from './categoryLayers';
@@ -19,6 +19,12 @@ import { LAYER_NAME_ROOM, PLACED_PAD } from './categoryLayers';
  * drawn one are the same, and its name has the head of it.
  */
 export const BOUNDARY_PAD = { top: 56, right: 56, bottom: 56, left: 56 } as const;
+/** …and at the side where its layers say their names. */
+const NAMED_PAD = { ...BOUNDARY_PAD, left: LAYER_NAME_ROOM + 12 } as const;
+/** The boundary round containers that stand in named rows. */
+export const layeredBoundary = ({ x, y, width, height }: Rect): Rect => ({
+  x: x - NAMED_PAD.left, y: y - NAMED_PAD.top, width: width + NAMED_PAD.left + NAMED_PAD.right, height: height + NAMED_PAD.top + NAMED_PAD.bottom,
+});
 /** Room for what an empty boundary says, and for the first few to land in it. */
 const EMPTY = { width: 620 - 112, height: 400 - 112 } as const;
 const EMPTY_ID = 'empty:';
@@ -138,7 +144,7 @@ function contentsOf(
     boxes: contents.map(({ element, placement }) => ({ ...drawnBox(element, placement), cluster: clusterOf(element) })),
     clusters: [
       // The bands say their name at their head, and are drawn only where every container is in one.
-      { id: boundary, padding: banded && named && layers.size >= 2 && say === contents.length ? { ...BOUNDARY_PAD, left: LAYER_NAME_ROOM + 12 } : BOUNDARY_PAD },
+      { id: boundary, padding: banded && named && layers.size >= 2 && say === contents.length ? NAMED_PAD : BOUNDARY_PAD },
       ...(banded ? [...categories].map((category) => ({
         id: `block:${category}`, parent: boundary, band: layerOf(category), padding: { top: 0, right: 0, bottom: 0, left: 0 },
       })) : []),

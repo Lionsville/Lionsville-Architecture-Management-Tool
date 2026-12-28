@@ -10,13 +10,15 @@ import type { ElementNodeData } from '../nodes/nodeData';
 /**
  * The layers behind the containers, measured off the live nodes as the deployment boxes
  * are: where the application put them, with their blocks, or else a row per category.
+ * Only its own containers are in them: another application's, drawn here for the lines
+ * to it, are in that one's layers and say nothing about these.
  */
 export function CategoryBands({ owner }: { owner?: DesignElement }) {
   const nodes = useNodes();
   const boxes: CategoryBox[] = [];
   for (const node of nodes) {
     const { element } = node.data as ElementNodeData;
-    if (element.kind !== 'component') continue;
+    if (element.kind !== 'component' || element.parentId !== owner?.id) continue;
     boxes.push({
       id: node.id,
       x: node.position.x,

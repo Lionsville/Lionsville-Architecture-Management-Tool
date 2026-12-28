@@ -15,7 +15,7 @@ import { drawnLinks } from './drawnLinks';
 import { LayoutRefused } from './layoutRefusal';
 import type { SkippedLines } from './router';
 import { routeDiagramEdges } from './routeOnly';
-import { layOutContainers } from './tidyContainer';
+import { layeredBoundary, layOutContainers } from './tidyContainer';
 import { layOutGroup, layOutGroupsWhole, layOutInsideGroups, layOutLandscape, leaveLandscape, type LandscapeResult, type LandscapeTask } from './tidyLandscape';
 
 /**
@@ -496,23 +496,28 @@ export async function tidyContainer(
 }
 
 /**
- * A row per category on a container diagram, and the lines routed for it, as one result
- * and so one step. Every line, whoever bent it: none of its old bends still fits.
+ * A row per category of the application's own containers, in the order they stand, and
+ * everything else laid out round them, as one result and so one step. Another
+ * application's containers are in that one's layers, and stand outside with the rest.
+ * Every line, whoever bent it: none of its old bends still fits.
  */
 export async function layersByCategory(model: DesignModel, diagram: DesignDiagram): Promise<TidyResult> {
   const byId = new Map(model.elements.map((element) => [element.id, element]));
+  const options: TidyOptions = { ...DEFAULT_TIDY_OPTIONS, pinAnchorPoints: false };
   // An application that says where its layers stand has them there, however the board is now.
-  if (placesLayers(byId.get(diagram.applicationElementId ?? ''))) return tidyContainer(model, diagram, { ...DEFAULT_TIDY_OPTIONS, pinAnchorPoints: false });
-  const moves = new Map(categoryLayerMoves(placedNodes(diagram).flatMap((placement) => {
+  if (placesLayers(byId.get(diagram.applicationElementId ?? ''))) return tidyContainer(model, diagram, options);
+  const own = placedNodes(diagram).flatMap((placement) => {
     const element = byId.get(placement.id);
-    if (element?.kind !== 'component') return [];
+    if (element?.kind !== 'component' || element.parentId !== diagram.applicationElementId) return [];
     // At the size it is drawn, as every layout of a container diagram measures a box.
     return [{ id: placement.id, x: placement.x, y: placement.y, ...containerBoxSize('component', placement), ...(element.category ? { category: element.category } : {}) }];
-  })).map((move) => [move.id, move]));
+  });
+  const moves = new Map(categoryLayerMoves(own).map((move) => [move.id, move]));
+  const held = unionRects(own.map((box) => ({ ...box, ...moves.get(box.id) })));
   const placements = placedNodes(diagram).map((placement) => {
+    if (held && placement.id === diagram.applicationElementId) return { ...placement, ...layeredBoundary(held) };
     const move = moves.get(placement.id);
     return move ? { ...placement, x: move.x, y: move.y } : placement;
   });
-  const { edgeRoutes, routingError, skipped } = await routeOrDegrade(model, boardWith(diagram, placements), 'clear');
-  return { placements, edgeRoutes, routingError, skipped };
+  return tidyContainer(model, boardWith(diagram, placements), { ...options, pinGroupContents: held !== undefined });
 }

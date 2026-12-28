@@ -165,6 +165,23 @@ describe('tidyContainer — the board as a whole', () => {
     const bands = categoryBands(CONTAINERS.map((id) => ({ id, ...boxes.get(id)!, category: model.elements.find((one) => one.id === id)!.category })));
     expect(bands).toHaveLength(3);
   });
+
+  it('gives rows to its own containers only, with another application\'s outside, clear of them', async () => {
+    const { model } = shop();
+    const theirs = ['feed', 'store', 'relay'];
+    const elements = [...model.elements, element('hub', 'application'), ...theirs.map((id) => element(id, 'component', { parentId: 'hub', category: `Hub ${id}` }))];
+    // Where an earlier Layers left them: a row each under the application's own.
+    const board = laidOut({ id: 'd', kind: 'container', name: 'd', applicationElementId: 'shop',
+      placements: elements.filter((one) => one.id !== 'hub').map((one, index) => ({ id: one.id, x: 200, y: index * 200 })) });
+    const mixed = { ...model, elements, diagrams: [board] };
+    const { boxes, boundary } = drawn(mixed, await layersByCategory(mixed, board));
+    const bands = categoryBands(CONTAINERS.map((id) => ({ id, ...boxes.get(id)!, category: elements.find((one) => one.id === id)!.category })));
+    expect(bands).toHaveLength(3);
+    for (const band of bands) expect(inside(boundary, band.rect)).toBe(true);
+    for (const id of theirs) expect(meet(boundary, boxes.get(id)!)).toBe(false);
+    const all = [...boxes.values()];
+    expect(all.some((one, index) => all.slice(index + 1).some((other) => meet(one, other)))).toBe(false);
+  });
 });
 
 describe('the size a Tidy takes', () => {

@@ -216,8 +216,10 @@ const OUTSIDE_BLOCKS = 4
 function outsideBand(reading: Reading, parts: readonly Part[]): SchematicBand | undefined {
   if (parts.length === 0) return undefined
   const { t, model } = reading
-  const partyName = (id: ElementId | undefined) => model.elements.find((element) => element.id === id)?.name
-  const wordOf = ({ element }: Part) => element.category?.trim() || (element.outside ? partyName(element.partyId) : undefined)
+  const nameOf = (id: ElementId | undefined) => model.elements.find((element) => element.id === id)?.name
+  // A container's category is a layer of the application it is in, and out here that application is what says where it is from.
+  const wordOf = ({ element }: Part) => (element.kind === 'component' ? nameOf(element.parentId)
+    : element.category?.trim() || (element.outside ? nameOf(element.partyId) : undefined))
   const groups = grouped(parts, wordOf)
   const all = t(parts.every((part) => part.element.outside || part.member.zone === 'externalSystems') ? 'schematic.outside' : 'schematic.around')
   if (groups.length === 1) return bandOf(reading, 'outside', 'outside', parts.length > 1 ? groups[0].word ?? all : all, groups)
