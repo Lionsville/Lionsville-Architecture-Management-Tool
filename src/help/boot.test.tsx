@@ -8,7 +8,15 @@
  */
 import { act, cleanup } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Root } from 'react-dom/client'
 import { bootHelp } from './boot'
+
+/** The page's own root is never taken down; here it is, or what it still has to draw comes after the window has gone. */
+const roots = vi.hoisted((): Root[] => [])
+vi.mock('react-dom/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-dom/client')>()
+  return { ...actual, createRoot: (...args: Parameters<typeof actual.createRoot>) => { const root = actual.createRoot(...args); roots.push(root); return root } }
+})
 
 /** A system that prefers dark, or not, and says when that changes. */
 function system(dark: boolean) {
@@ -21,7 +29,8 @@ function system(dark: boolean) {
   return { query, turn: (to: boolean) => { query.matches = to; for (const listener of listeners) listener() } }
 }
 
-afterEach(() => {
+afterEach(async () => {
+  await act(async () => { for (const root of roots.splice(0)) root.unmount() })
   cleanup()
   vi.unstubAllGlobals()
   document.body.innerHTML = ''
