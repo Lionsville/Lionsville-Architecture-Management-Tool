@@ -18,7 +18,7 @@ import type { FlowInstance } from '../instance'
 import { DEFAULTS, selectedBounds } from '../store'
 import type { FlowState } from '../store'
 import type {
-  AriaLabelConfig, ConnectionLineComponentProps, Edge, EdgeTypes, FlowHandlers, Node, NodeTypes, Viewport,
+  AriaLabelConfig, ConnectionLineComponentProps, Edge, EdgeTypes, FlowHandlers, Node, NodeTypes, OnSelectionChangeParams, Viewport,
 } from '../types'
 import { cssTransform, transformOf } from '../viewport'
 import { answerPane } from './answerPane'
@@ -198,7 +198,7 @@ function Marquee() {
 /** What a marquee selected, in one box: any place in it moves them all, and has their menu. */
 function SelectionBox() {
   const { store } = useHeld()
-  const on = useFlowStore((state) => state.selectionBox && state.nodes.some((node) => node.selected))
+  const on = useFlowStore((state) => state.selectionBox && state.nodes.some(isSelected))
   const element = useRef<HTMLDivElement>(null)
   useOver(element, (state) => {
     const bounds = selectedBounds(state)
@@ -211,20 +211,31 @@ function SelectionBox() {
       <div
         ref={element} className="lv-flow__nodesselection-rect"
         onPointerDown={(event) => { if (event.button === 0 && !event.ctrlKey) dragNodes(store, event.nativeEvent) }}
-        onContextMenu={(event) => store.handlers.onSelectionContextMenu?.(event, store.getState().nodes.filter((node) => node.selected))}
+        onContextMenu={(event) => store.handlers.onSelectionContextMenu?.(event, store.getState().nodes.filter(isSelected))}
       />
     </div>
   )
 }
 
+const isSelected = (one: { selected?: boolean }) => one.selected === true
 const sameItems = (a: readonly { id: string }[], b: readonly { id: string }[]) => a.length === b.length && a.every((one, i) => one.id === b[i].id)
 
-/** Says which cards and lines are selected, once as the canvas opens and then whenever others are. */
+/** Says which cards and lines are selected, once as the canvas opens and then whenever others are, or another asks. */
 function SelectionTeller() {
   const { store } = useHeld()
-  const nodes = useFlowStore((state) => state.nodes.filter((node) => node.selected), sameItems)
-  const edges = useFlowStore((state) => state.edges.filter((edge) => edge.selected), sameItems)
+  const nodes = useFlowStore((state) => state.nodes.filter(isSelected), sameItems)
+  const edges = useFlowStore((state) => state.edges.filter(isSelected), sameItems)
   const { onSelectionChange } = store.handlers
-  useEffect(() => { onSelectionChange?.({ nodes, edges }) }, [nodes, edges, onSelectionChange])
+  const last = useRef<OnSelectionChangeParams & { told: FlowHandlers['onSelectionChange'] } | undefined>(undefined)
+  useEffect(() => {
+    // What the canvas holds now and not when this was rendered: as it opens it is rendered before its cards
+    // come, and to say then that nothing is selected would be to unselect what is.
+    const state = store.getState()
+    const now = { nodes: state.nodes.filter(isSelected), edges: state.edges.filter(isSelected) }
+    const held = last.current
+    if (held && held.told === onSelectionChange && sameItems(held.nodes, now.nodes) && sameItems(held.edges, now.edges)) return
+    last.current = { ...now, told: onSelectionChange }
+    onSelectionChange?.(now)
+  }, [store, nodes, edges, onSelectionChange])
   return null
 }

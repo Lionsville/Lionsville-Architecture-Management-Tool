@@ -56,7 +56,7 @@ export function MiniMap<N extends Node = Node>({
   ariaLabel, extent, regions, nodeColor = 'var(--lv-flow-map-node)', nodeStrokeColor = 'none', lineColor = 'var(--lv-flow-map-line)', bgColor, maskColor, frameColor,
   position = 'bottom-right', className, style,
 }: MiniMapProps<N>) {
-  const { store } = useHeld()
+  const root = useFlowStore((state) => state.domNode)
   const lookup = useFlowStore((state) => state.nodeLookup)
   // By what it says: a caller may work its sheet out afresh on every render.
   const sheet = extent ? `${extent.x},${extent.y},${extent.width},${extent.height}` : ''
@@ -69,10 +69,9 @@ export function MiniMap<N extends Node = Node>({
 
   // How tall the map is, on the canvas, for what else stands in its corner.
   useLayoutEffect(() => {
-    const root = store.getState().domNode
     root?.style.setProperty('--lv-flow-map-height', `${map.height}px`)
     return () => { root?.style.removeProperty('--lv-flow-map-height') }
-  }, [store, map.height])
+  }, [root, map.height])
 
   return (
     <Panel position={position} className={classes('lv-flow__minimap', className)} style={{ background: bgColor, ...style }} data-testid="rf__minimap">

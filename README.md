@@ -378,6 +378,7 @@ pure files at its root, and a `ui/` folder for its React side where it has one.
 src/model/          the model, the commands that change it, interchange, keys
                     testing/ — the generated landscape, and the perf budgets
 src/layout/         tidy, ELK, libavoid on WebAssembly, the router worker
+src/flow/           the canvas: cards, lines and a window over them. React, and no model
 src/editor/         the canvas: nodes, edges, palette, inspectors, PNG export
 src/documentation/  descriptions as documents, and the page that reads them
 src/decisions/      architecture decision records, and the page that reads them
@@ -407,7 +408,7 @@ Who may import whom is a **matrix**, declared as data at the top of
 sentence. `model` is the bottom of the tree and knows nobody; `app` is the top
 and knows everyone; nobody imports `app`. `model`, `layout`, `platform`,
 `ports`, `projects`, `i18n` and `agent` may not import React, MUI, Emotion or
-React Flow at all — nor a `ui/` file, nor the barrel of a module that
+the canvas at all — nor a `ui/` file, nor the barrel of a module that
 re-exports one; those modules name the file they want. `platform/node/` is the
 only folder in `src/` that may say `node:`, and no module may import it, `app`
 included. `localStorage`, `sessionStorage` and IndexedDB are an error outside

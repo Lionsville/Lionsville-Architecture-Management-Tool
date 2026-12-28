@@ -91,8 +91,10 @@ export function stepPoints({ sourceX, sourceY, sourcePosition = Position.Bottom,
   const a = { x: sourceX + out.x * STUB, y: sourceY + out.y * STUB }
   const b = { x: targetX + into.x * STUB, y: targetY + into.y * STUB }
   const mid = halfway(source, target)
-  const across: XYPosition[][] = [mid.x, Math.max(a.x, b.x), Math.min(a.x, b.x)].map((x) => [{ x, y: a.y }, { x, y: b.y }])
-  const down: XYPosition[][] = [mid.y, Math.max(a.y, b.y), Math.min(a.y, b.y)].map((y) => [{ x: a.x, y }, { x: b.x, y }])
+  // Halfway, past either end, or — where the two are in line — aside from both.
+  const places = (one: 'x' | 'y') => [mid[one], Math.max(a[one], b[one]), Math.min(a[one], b[one]), Math.max(a[one], b[one]) + STUB]
+  const across: XYPosition[][] = places('x').map((x) => [{ x, y: a.y }, { x, y: b.y }])
+  const down: XYPosition[][] = places('y').map((y) => [{ x: a.x, y }, { x: b.x, y }])
   const ways = out.x !== 0 ? [...across, ...down] : [...down, ...across]
   const facing = out.x === -into.x && out.y === -into.y && (b.x - a.x) * out.x + (b.y - a.y) * out.y >= 0
   // Two sides that face each other with room between turn in the middle, always.

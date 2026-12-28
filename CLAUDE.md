@@ -456,7 +456,17 @@ src/people/       The people register (ADR-0036): who the organisation's people
                                       `usePersonNames`), with the register's
                                       half of a search (`matching`)
 src/layout/       Where things end up: tidy, ELK, libavoid, the router worker.
-src/editor/       The canvas and everything docked to it. React.
+src/flow/         The canvas itself (ADR-0053): cards, lines and a window over them,
+                  with no model, no words and no kit; imports nothing. The root
+                  computes (viewport, bounds, handles, paths, resize, dots,
+                  minimap) and holds the store; React is in ui/.
+                    store.ts          what a canvas holds, outside React: a pan
+                                      or a zoom writes one element (`ui/Flow`)
+                                      and renders no card and no line
+                    ui/follow         one press followed until it is let go: what
+                                      dragNodes, connect, answerPane, NodeResizer
+                                      and MiniMap are each written over
+src/editor/       A board: what the canvas draws, and everything docked to it. React.
                     canvas/ · nodes/ · edges/ · theme/ · export/
                     props.ts          what the editor is handed (13 groups); `pages`
                                       is the slot a laid-out view is drawn through
@@ -1484,7 +1494,7 @@ a specifier goes (`../units/ChartPage`) and not by a name in it, since files
 elsewhere carry their names (`model/units.ts`), and for the same reason **a
 composed module has no `index.ts`**. `build/layering.test.ts` asks the linter
 each of these. `model`, `layout`, `platform`, `ports`, `projects`, `i18n` and
-`agent` may not import React, MUI, Emotion or React Flow at all — nor a `ui/`
+`agent` may not import React, MUI, Emotion or the canvas at all — nor a `ui/`
 file, nor the barrel of a module that re-exports one, which is the same rule one
 step out: `agent/commandFor.ts` said `from '../business'` for six pure functions
 and got three dialogs with them. Those modules name the file they want.
@@ -1559,6 +1569,7 @@ it there.
 | where something ends up on the board | `src/layout/` | node |
 | talking to a browser/OS/network API | `src/adapters/<flavour>/` | its own suite |
 | a new kind of place to keep things | its repositories under `src/adapters/`, a provider under `src/providers/`, and a `registerSourceProvider` in `composition.ts` | the five repository suites |
+| the canvas's own gestures and sums, whatever is on it | `src/flow/` | node; `ui/` jsdom, and `*.browser.test.tsx` where layout decides |
 | inside the canvas/palette/inspector | `src/editor/` | jsdom (`// @vitest-environment jsdom`) |
 | a screen that is not the canvas | that module's `ui/` | jsdom |
 | a screen made of several features (the chart, a scope's home) | the composed module it belongs to (`src/units/`, `src/guidance/`, `src/organisation/`), or a new one with a row after them | jsdom |
@@ -2138,7 +2149,7 @@ generated landscape of a few thousand elements, a budget per operation, and a
 `perf` step in the gate — which is how four things that had never been timed
 turned out to be wrong. Search folded every description on every keystroke; the
 canvas handed every box a new object saying what the old one said, so
-`React.memo` had nothing to compare and React Flow re-measured the whole board;
+`React.memo` had nothing to compare and the canvas took the whole board for a new one;
 every card re-read its element's page twice per render; and nothing was
 virtualised.
 
