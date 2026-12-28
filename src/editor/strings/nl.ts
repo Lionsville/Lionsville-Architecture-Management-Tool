@@ -175,7 +175,6 @@ export const NL: Record<keyof typeof EN, string> = {
   'toolbar.undoTip': 'Ongedaan maken ({key:Mod+Z})',
   'toolbar.redo': 'Opnieuw',
   'toolbar.redoTip': 'Opnieuw ({key:Mod+Shift+Z})',
-  'toolbar.cancelTidy': 'Opschonen annuleren',
   'export.theme': 'Thema',
   'export.themeLight': 'Licht',
   'export.themeDark': 'Donker',

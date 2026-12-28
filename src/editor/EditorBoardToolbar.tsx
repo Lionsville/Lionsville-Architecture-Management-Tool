@@ -7,7 +7,6 @@
  */
 import type { DesignDiagram } from '../model/types';
 import { isBoardKind } from '../model/placement';
-import { cancelElkLayout, canCancelElkLayout } from '../layout/elkLayout';
 import { EditorToolbar, type EditorToolbarProps, type NewViewProps } from './EditorToolbar';
 import { labelsOn } from './useViewSettings';
 import { addableKinds } from './AddPicker';
@@ -44,7 +43,6 @@ export function BoardToolbar({ parts, diagram, laidOut, onPageBar }: { parts: Ed
       // toast AND went to the console as an unhandled rejection. The button has
       // already been told; there is nothing further to do with the error here.
       onTidy={() => void layout.handleTidy().catch(() => {})}
-      onCancelTidy={canCancelElkLayout() ? cancelElkLayout : undefined}
       tidyOptions={view.tidyOptions}
       onTidyOptionsChange={view.setTidyOptions}
       onRouteEdges={() => void layout.handleRouteEdges()}

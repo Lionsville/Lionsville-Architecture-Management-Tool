@@ -4,9 +4,8 @@
 import type { DesignConnection } from '../model/types';
 
 /**
- * Estimated on-canvas size of an edge's label chip, fed to ELK so the layered
- * algorithm can reserve room for center edge labels (it inserts label dummy
- * nodes when a labelled edge carries dimensions).
+ * Estimated on-canvas size of an edge's label chip: what the router pins one
+ * by, and what the placement holds a little room for between two layers.
  *
  * Calibrated to FloatingEdge's label chip (edges/FloatingEdge.tsx:252-339):
  *   - box: `padding: '2px 7px'`, `maxWidth: 240`

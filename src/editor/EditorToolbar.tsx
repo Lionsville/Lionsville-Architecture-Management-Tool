@@ -38,9 +38,8 @@ import { daysWorthLooking } from '../model/daysWorthLooking';
 import { type Language, type StringKey } from '../i18n/strings';
 
 /**
- * Which layout action is currently running. Both of them go through a WASM
- * engine (ELK for Tidy, libavoid for route-only) and both commit one undo step,
- * so they must not overlap: whichever is running disables the other. Naming the
+ * Which layout action is currently running. Both of them wait for the router
+ * and both commit one undo step, so they must not overlap: whichever is running disables the other. Naming the
  * action rather than carrying a bare boolean keeps the spinner on the button the
  * user actually pressed.
  */
@@ -106,12 +105,6 @@ export interface EditorToolbarProps {
   /** Offer a business architecture beside a landscape under the `+`. */
   onCreateSheet?(): void;
   onTidy(): void;
-  /**
-   * Stop the tidy that is running. Absent when the layout has no thread of its
-   * own to stop, in which case the button stays a disabled spinner — a Cancel
-   * that cannot cancel is worse than no Cancel.
-   */
-  onCancelTidy?(): void;
   /** Session Tidy settings, opened from the caret beside the Tidy button. */
   tidyOptions: TidyOptions;
   onTidyOptionsChange(options: TidyOptions): void;

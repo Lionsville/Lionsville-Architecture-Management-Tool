@@ -44,16 +44,13 @@ function ArrangeBar({ props }: { props: EditorToolbarProps }) {
   const { t } = useStrings();
   const options = props.tidyOptions;
   const set = (patch: Partial<TidyOptions>) => props.onTidyOptionsChange({ ...options, ...patch });
-  const tidying = props.busy === 'tidy';
   const container = props.activeDiagram.kind === 'container';
   return (
     <ViewBarPanel
       label={t('bar.arrange')}
       data-guide="board.arrange"
       {...(props.busy ? {
-        busy: tidying && props.onCancelTidy
-          ? { label: t('toolbar.cancelTidy'), onPress: props.onCancelTidy }
-          : { label: t('bar.arranging') },
+        busy: { label: t('bar.arranging') },
       } : {})}
     >
       {(close) => (

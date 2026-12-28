@@ -10,7 +10,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { laidOut } from '../model/testFixtures';
 import { DEFAULT_TRANSLATE } from '../i18n/strings'
-import { LayoutRefused } from '../layout/elkLayout'
+import { LayoutRefused } from '../layout/layoutRefusal'
 import { summarise } from '../model/activity'
 import type { StepSummary } from '../model/activity'
 import { placeOn } from '../model/commands'

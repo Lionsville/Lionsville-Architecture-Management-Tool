@@ -184,7 +184,6 @@ export const EN = {
   'toolbar.undoTip': 'Undo ({key:Mod+Z})',
   'toolbar.redo': 'Redo',
   'toolbar.redoTip': 'Redo ({key:Mod+Shift+Z})',
-  'toolbar.cancelTidy': 'Cancel tidy',
   'export.theme': 'Theme',
   'export.themeLight': 'Light',
   'export.themeDark': 'Dark',

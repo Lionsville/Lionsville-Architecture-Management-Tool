@@ -68,7 +68,7 @@ function interiorOf(result: { placements: PlacedNode[]; domainGroups?: { id: str
 }
 
 describe('Tidy — box position × member layout', () => {
-  it('(free, free): ELK places everything', async () => {
+  it('(free, free): everything is placed', async () => {
     const model = landscape();
     const before = byId(placedNodes(model.diagrams[0]));
     const result = await tidyLayer7(model, model.diagrams[0], DEFAULT_TIDY_OPTIONS);
@@ -121,7 +121,7 @@ describe('Tidy — box position × member layout', () => {
 
   it('(free box, pinned members): loose nodes ARE placed, unlike with a pinned box', async () => {
     // `pinGroups`'s carve-out is about pinned POSITIONS and does not transfer:
-    // here the boxes move, so ELK can place the loose nodes too, and it should.
+    // here the boxes move, so the loose nodes can be placed too, and it should.
     const model = landscape();
     const result = await tidyLayer7(model, model.diagrams[0], options({ pinGroupContents: true }));
     expect(byId(result.placements).get('loose')).not.toMatchObject({ x: 1300, y: 700 });
@@ -153,7 +153,7 @@ describe('Tidy — box position × member layout', () => {
   it('sizes a group with NO stored rect from its members instead of emitting a zero box', async () => {
     // A domain group exists as soon as a placement names it; its rect only exists
     // once a Tidy or a drag wrote one. That is a normal state, not an edge case,
-    // and a zero-sized leaf would collapse the group under ELK.
+    // and a zero-sized leaf would collapse the group.
     const model = landscape();
     model.diagrams[0].geometry = { ...model.diagrams[0].geometry!, groups: [] };
     const result = await tidyLayer7(model, model.diagrams[0], options({ pinGroupContents: true }));
@@ -221,7 +221,7 @@ describe('Tidy — the pins on a container diagram, where the group is the bound
     const model = container();
     const result = await tidyContainer(model, model.diagrams[0], DEFAULT_TIDY_OPTIONS);
     const after = byId(result.placements);
-    // The boundary is sized by ELK to hug what it laid out, not kept verbatim.
+    // The boundary is sized to hug what was laid out in it, not kept verbatim.
     expect(after.get('app')!.width).not.toBe(640);
   });
 });

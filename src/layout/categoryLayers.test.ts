@@ -23,6 +23,11 @@ describe('categoryBands', () => {
     expect(bands.map((band) => band.category)).toEqual(['Channels', 'Data']);
   });
 
+  it('draws one band for a layer whose blocks stand side by side in it', () => {
+    const bands = categoryBands([box('a', 0, 0, 'Services · One'), box('b', 200, 10, 'Services · Two'), box('c', 0, 100, 'Data')]);
+    expect(bands.map((band) => band.category)).toEqual(['Services', 'Data']);
+  });
+
   it('draws none while two categories share a height', () => {
     expect(categoryBands([box('a', 0, 0, 'Channels'), box('b', 200, 20, 'Data')])).toEqual([]);
   });

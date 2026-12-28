@@ -19,7 +19,7 @@ import { tidyGroup } from './tidy';
  * intra-group route to its box — so an edge nudged out of a tight box would be drawn
  * straight through a card the router never knew about.
  *
- * ELK is real here; only the router is mocked, because the assertion is about the
+ * The placement is real here; only the router is mocked, because the assertion is about the
  * inputs it receives, and the routing itself is covered in `libavoidRouter.test.ts`
  * and `routeOnly.test.ts`.
  */

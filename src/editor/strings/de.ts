@@ -175,7 +175,6 @@ export const DE: Record<keyof typeof EN, string> = {
   'toolbar.undoTip': 'Rückgängig ({key:Mod+Z})',
   'toolbar.redo': 'Wiederholen',
   'toolbar.redoTip': 'Wiederholen ({key:Mod+Shift+Z})',
-  'toolbar.cancelTidy': 'Anordnen abbrechen',
   'export.theme': 'Farbschema',
   'export.themeLight': 'Hell',
   'export.themeDark': 'Dunkel',

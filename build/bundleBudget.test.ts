@@ -59,7 +59,6 @@ describe('one ELK', () => {
 
   it('answers the self-contained bundle with the worker-backed engine', () => {
     expect(resolveId(ELK_BUNDLE, '/repo/node_modules/mermaid/dist/elk.mjs')).toBe('/repo/src/app/elkInWorker.ts')
-    expect(resolveId(ELK_BUNDLE, '/repo/src/layout/elkLayout.ts')).toBe('/repo/src/app/elkInWorker.ts')
   })
 
   it('leaves the API, the worker and everything else to Vite', () => {

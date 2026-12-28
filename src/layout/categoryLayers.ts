@@ -14,6 +14,11 @@ export type CategoryBand = { readonly category: string; readonly rect: Rect };
 
 /** Room at the head of a row for the category's name. */
 export const LAYER_NAME_ROOM = 120;
+/** The layer a category is in: `Intelligence · Record` is the block Record of the layer Intelligence. */
+export function layerOf(category: string): string {
+  return category.split(' · ')[0].trim();
+}
+
 const COLUMN_GAP = 28;
 const ROW_GAP = 96;
 const PADDING = 12;
@@ -26,8 +31,13 @@ function rowsOf(boxes: readonly CategoryBox[]): CategoryBox[][] {
     rows.set(key, [...(rows.get(key) ?? []), box]);
   }
   const middle = (row: readonly CategoryBox[]) => row.reduce((sum, box) => sum + box.y, 0) / row.length;
+  // The blocks of one layer stay together, so its band is one.
+  const layers = new Map<string, CategoryBox[]>();
+  for (const [key, row] of rows) layers.set(layerOf(key), [...(layers.get(layerOf(key)) ?? []), ...row]);
+  const layer = (key: string) => middle(layers.get(layerOf(key)) ?? []);
   return [...rows.entries()]
-    .sort(([a, one], [b, other]) => Number(a === '') - Number(b === '') || middle(one) - middle(other) || a.localeCompare(b))
+    .sort(([a, one], [b, other]) => Number(a === '') - Number(b === '') || layer(a) - layer(b)
+      || layerOf(a).localeCompare(layerOf(b)) || middle(one) - middle(other) || a.localeCompare(b))
     .map(([, row]) => [...row].sort((a, b) => a.x - b.x || a.id.localeCompare(b.id)));
 }
 
@@ -48,14 +58,15 @@ export function categoryLayerMoves(boxes: readonly CategoryBox[]): CategoryMove[
 }
 
 /**
- * The bands to draw around rows that stand as rows: nothing while two categories
+ * The bands to draw around layers that stand as rows: nothing while two layers
  * share a height, as a band there would say something the drawing does not. Derived,
  * so a person who drags a box out of its row sees the bands go and nothing is kept.
  */
 export function categoryBands(boxes: readonly CategoryBox[]): CategoryBand[] {
   const named = boxes.filter((box) => box.category?.trim());
   if (named.length < boxes.length || boxes.length === 0) return [];
-  const rows = rowsOf(boxes);
+  // By layer: the blocks of one stand side by side in it, and their names are its members' own.
+  const rows = rowsOf(boxes.map((box) => ({ ...box, category: layerOf(box.category ?? '') })));
   if (rows.length < 2) return [];
   const bands = rows.map((row) => {
     const top = Math.min(...row.map((box) => box.y));
