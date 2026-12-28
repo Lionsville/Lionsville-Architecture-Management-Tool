@@ -15,12 +15,12 @@ import { tidyGroup } from './tidy';
  * placements are the OBSTACLE set (the whole board — a loose landscape card is an
  * obstacle whether or not this tidy may move it), while the owned-endpoint set is
  * what decides which edges get re-routed. Narrowing the placements to the group's
- * members narrows both at once, and tier 2 in `libavoidRouter` does not confine an
+ * members narrows both at once, and a tier of the router does not confine an
  * intra-group route to its box — so an edge nudged out of a tight box would be drawn
  * straight through a card the router never knew about.
  *
  * The placement is real here; only the router is mocked, because the assertion is about the
- * inputs it receives, and the routing itself is covered in `libavoidRouter.test.ts`
+ * inputs it receives, and the routing itself is covered in `router/`
  * and `routeOnly.test.ts`.
  */
 vi.mock('./routeOnly', async (importOriginal) => ({

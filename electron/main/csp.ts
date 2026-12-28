@@ -76,9 +76,9 @@ export function pageOrigins(named: readonly HookOrigin[]): {
 /**
  * The renderer's own budget.
  *
- * `'wasm-unsafe-eval'` is the libavoid router: compiling WebAssembly is barred by
- * a plain `script-src 'self'`, and without it the editor silently draws straight
- * lines. `'unsafe-inline'` for styles is Emotion, which injects the MUI theme as
+ * `'wasm-unsafe-eval'` is the interpreter an agent's script runs in (ADR-0051):
+ * compiling WebAssembly is barred by a plain `script-src 'self'`, and without it
+ * every script is refused. `'unsafe-inline'` for styles is Emotion, which injects the MUI theme as
  * style tags — MUI cannot run without it. `blob:` covers the module worker and
  * the PNG export; `connect-src` needs `data:`/`blob:` for the same two.
  *

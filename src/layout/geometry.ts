@@ -8,11 +8,9 @@ import type { Point, Rect } from '../model/types';
  * that answer one question: does a segment (or a whole polyline) pass through a box
  * it should have steered around?
  *
- * It used to grade the output of this package's own `detour` heuristic. libavoid
- * routes the edges now, and this module became the INDEPENDENT check on the
- * router's output — {@link pathHitsObstacles} is how the test suites assert that a
- * libavoid route really clears what it claims to, without trusting the router's
- * word for it.
+ * It is the INDEPENDENT check on the router's output: {@link pathHitsObstacles} is how
+ * the test suites assert that a route really clears what it claims to, without
+ * trusting the router's word for it.
  *
  * Everything here is side-effect free and free of `Math.random`/time, because the
  * routes it grades are persisted in the one-undo Tidy commit and asserted in tests

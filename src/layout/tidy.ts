@@ -11,7 +11,7 @@ import { BAND_AXIS, bandNeeds, bandTargets, flowBand } from './bandFlow';
 import { categoryLayerMoves } from './categoryLayers';
 import { drawnLinks } from './drawnLinks';
 import { LayoutRefused } from './layoutRefusal';
-import type { SkippedTier } from './libavoidRouter';
+import type { SkippedLines } from './router';
 import { routeDiagramEdges } from './routeOnly';
 import { layOutContainers } from './tidyContainer';
 import { layOutGroup, layOutGroupsWhole, layOutInsideGroups, layOutLandscape, leaveLandscape, type LandscapeResult, type LandscapeTask } from './tidyLandscape';
@@ -239,7 +239,7 @@ export interface TidyResult {
    * reported as success", because a dropped tier is a filter rather than a
    * `routingError` and nothing downstream ever fired.
    */
-  skipped?: SkippedTier[];
+  skipped?: SkippedLines[];
 }
 
 /**

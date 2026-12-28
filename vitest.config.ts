@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 // Every test in the repository, in one runner, with one convention.
 //
 // Deliberately its own config and not `vite.config.ts`: that one copies
-// libavoid.wasm into public/ on load, which is no use to a test runner.
+// quickjs.wasm into public/ on load, which is no use to a test runner.
 //
 // One project, and it took the move to make that possible. `node` is the
 // default because most of the tree is arithmetic — the model, the layout, the

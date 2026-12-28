@@ -5,8 +5,8 @@
  * The desktop smoke run: the packaged renderer, in a real window, over `app://`,
  * driven the way a person and an agent drive it, against real folders.
  *
- * It began as the go/no-go for one question — do WebAssembly routing on a
- * module worker and a DOM export survive being served off `app://` — and it
+ * It began as the go/no-go for one question — do routing on a module
+ * worker and a DOM export survive being served off `app://` — and it
  * still asks that first, because a router that quietly fell back to the main
  * thread would pass every visual check while being exactly the failure a
  * desktop build is for. It then walks the product's core features in the
@@ -821,17 +821,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
 
   // Fetched over app:// and compiled under the CSP: this is where a missing
   // 'wasm-unsafe-eval' or a mis-typed response would surface.
-  results.push(await check(window, 'libavoid.wasm loads and compiles', `
-    (async () => {
-      const response = await fetch('/libavoid.wasm')
-      if (!response.ok) throw new Error('fetch ' + response.status)
-      const type = response.headers.get('content-type')
-      const bytes = await response.arrayBuffer()
-      await WebAssembly.compile(bytes)
-      return bytes.byteLength + ' bytes, ' + type
-    })()`))
-
-  // The interpreter an agent's script runs in (ADR-0051), published the same way and for the same reason.
+  // The interpreter an agent's script runs in (ADR-0051).
   results.push(await check(window, 'quickjs.wasm loads and compiles', `
     (async () => {
       const response = await fetch('/quickjs.wasm')
@@ -949,7 +939,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
     return `Back (Go menu) landed on ${decodeURIComponent(home)}; Forward (the bar's button) on the board again; the bar greyed at each end`
   }))
 
-  // --- the canvas: routing in wasm on a worker, and a picture out ------------
+  // --- the canvas: routing on a worker, and a picture out --------------------
   section('the canvas')
 
   results.push(await check(window, 'the canvas renders nodes and routed edges', `
@@ -976,7 +966,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
               the router, so waiting to see a worker appear is a race. Tidy is
               the affordance that always re-lays-out and re-routes, so press it
               and the question becomes deterministic: Tidy completing under
-              app:// is what proves wasm-in-a-worker works here. */}
+              app:// is what proves a module worker works here. */}
       const tidy = () => {
         const act = document.querySelector('[data-testid="arrange-tidy"]')
         if (!act) document.querySelector('[data-guide="board.arrange"] button, button[data-guide="board.arrange"]')?.click()

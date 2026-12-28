@@ -8,7 +8,7 @@ import { placedNodes } from '../../model/placement';
 import { laidOut } from '../../model/testFixtures';
 import { act, cleanup, render } from '@testing-library/react';
 import { useDragRoutePreview, type DragRoutePreview } from './useDragRoutePreview';
-import { MAX_CONNECTIONS_FOR_DRAG_PREVIEW } from '../../layout/libavoidRouter';
+import { MAX_CONNECTIONS_FOR_DRAG_PREVIEW } from '../../layout/routerTransport';
 import type { DesignDiagram, DesignModel } from '../../model/types';
 
 /**
@@ -24,10 +24,10 @@ import type { DesignDiagram, DesignModel } from '../../model/types';
 const routeDiagramEdges = vi.hoisted(() => vi.fn());
 vi.mock('../../layout/routeOnly', () => ({ routeDiagramEdges }));
 
-const terminateLibavoidWorker = vi.hoisted(() => vi.fn());
-vi.mock('../../layout/libavoidRouter', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../layout/libavoidRouter')>()),
-  terminateLibavoidWorker,
+const terminateRouterWorker = vi.hoisted(() => vi.fn());
+vi.mock('../../layout/routerTransport', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../layout/routerTransport')>()),
+  terminateRouterWorker,
 }));
 
 function board(connectionCount: number): DesignModel {
@@ -98,7 +98,7 @@ describe('useDragRoutePreview', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     routeDiagramEdges.mockReset();
-    terminateLibavoidWorker.mockReset();
+    terminateRouterWorker.mockReset();
     routeDiagramEdges.mockResolvedValue({
       placements: [],
       edgeRoutes: [{ relationId: 'c0', waypoints: [{ x: 1, y: 2 }], source: 'auto' }],
@@ -163,7 +163,8 @@ describe('useDragRoutePreview', () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
-    const [, , declined, only, preserved] = routeDiagramEdges.mock.calls[0];
+    const [, , declined, only, preserved, steady] = routeDiagramEdges.mock.calls[0];
+    expect(steady).toBe(true);
     expect(declined).toBe('keep-stored');
     expect(only).toBeUndefined();
     // Every manual route, and only those. A manual route rerouted mid-drag but
@@ -332,12 +333,12 @@ describe('useDragRoutePreview', () => {
       handle.current.onDragPositions(move());
       await vi.advanceTimersByTimeAsync(0);
     });
-    expect(terminateLibavoidWorker).not.toHaveBeenCalled();
+    expect(terminateRouterWorker).not.toHaveBeenCalled();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(6000);
     });
-    expect(terminateLibavoidWorker).toHaveBeenCalledTimes(1);
+    expect(terminateRouterWorker).toHaveBeenCalledTimes(1);
 
     // Not walking back into the same wall for the rest of the gesture.
     await act(async () => {

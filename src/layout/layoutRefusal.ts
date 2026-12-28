@@ -9,7 +9,7 @@ export type LayoutRefusal = 'cancelled' | 'tooLarge';
  *
  * A reason rather than a sentence: the words belong to whoever is showing them,
  * and this module has no string table of its own — the same arrangement as
- * `SkippedTier`, which the router reports and the editor words.
+ * `SkippedLines`, which the router reports and the editor words.
  */
 export class LayoutRefused extends Error {
   readonly reason: LayoutRefusal;

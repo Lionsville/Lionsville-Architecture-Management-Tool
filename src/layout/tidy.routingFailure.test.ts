@@ -19,7 +19,7 @@ import { tidyContainer, tidyGroup, tidyLayer7 } from './tidy';
  * editor to show.
  *
  * The placement is real here — only the router is mocked, since its own failure modes are
- * covered in `libavoidRouter.test.ts`.
+ * covered in `routerTransport.test.ts`.
  */
 vi.mock('./routeOnly', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./routeOnly')>()),

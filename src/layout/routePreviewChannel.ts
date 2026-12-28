@@ -12,7 +12,7 @@
  *
  * Three properties are load-bearing, and each one is a failure mode that has a name:
  *
- * 1. **Coalescing, not queueing.** Above roughly 30 connections a whole-board pass
+ * 1. **Coalescing, not queueing.** Above roughly 80 connections a whole-board pass
  *    costs more than a frame, so an unthrottled preview would build a backlog for
  *    the length of the gesture and then deliver routes for positions the card left
  *    seconds ago — falling further behind the harder you drag. Keeping only the
@@ -23,12 +23,10 @@
  *    longer live. {@link RoutePreviewChannel.stop} drops the generation, and a
  *    result from a stopped generation is discarded rather than applied.
  * 3. **The worker is never terminated for supersession.** Terminating replaces the
- *    worker, and the replacement re-initialises the libavoid WASM module before it
- *    can route anything (3.4 ms in dev, 11.8 ms in a production build) — at frame
- *    rate that is a permanent cold start and the preview would never complete a
- *    pass. `onStuck` fires for one thing only: a pass that has not answered within
- *    `watchdogMs`, which is the case where an answer is not late but absent (an
- *    emscripten `abort()` takes the worker thread with it). See
+ *    worker, and the replacement has to load its module before it can route anything
+ *    — at frame rate that is a permanent cold start and the preview would never
+ *    complete a pass. `onStuck` fires for one thing only: a pass that has not answered
+ *    within `watchdogMs`, which is the case where an answer is not late but absent. See
  *    `docs/decisions/2026-08-08-drag-preview-coalesces-instead-of-terminating.md`.
  *
  * Deliberately generic and free of both React and the router: everything above is

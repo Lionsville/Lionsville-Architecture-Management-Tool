@@ -28,7 +28,7 @@ import { tidyLayer7 } from '../layout/tidy';
  * told, and a Tidy whose ROUTING failed still keeps the placements it computed.
  *
  * The router itself is mocked here on purpose. Its own failure paths are covered
- * against a stand-in module in `libavoidRouter.test.ts`; what is under test in this
+ * in `routerTransport.test.ts`; what is under test in this
  * file is only what the editor does with a rejection.
  */
 vi.mock('../layout/routeOnly', async (importOriginal) => ({
@@ -193,27 +193,21 @@ describe('SolutionDesignEditor — a failed layout action is reported, not swall
 });
 
 /**
- * A board the router REFUSED, as opposed to one it broke on.
+ * Lines the router would not answer for, as opposed to a pass that broke.
  *
- * An over-cap tier is dropped whole, and its connections then come back absent
- * from the result — byte-identical to "nothing needed routing". Measured on a
- * 120-app board that read as 0 of 200 connections routed, in 0.3 ms, reported as
- * success. Declining is the right call (the alternative is a multi-minute
- * unkillable freeze); presenting it as success is not.
- *
- * Both button paths report it, and they report it now, before live mode exists —
- * otherwise the silence would be fixed only in the mode least likely to meet it.
+ * A box at no valid position leaves its lines as they are stored, and that looks the
+ * same as "nothing needed routing". So both buttons say it.
  */
-describe('SolutionDesignEditor — a board the router refused is reported', () => {
-  const overCap = (count: number) => [
+describe('SolutionDesignEditor — lines the router would not answer for are reported', () => {
+  const skipped = (count: number) => [
     {
       connectorCount: count,
       connectionIds: Array.from({ length: count }, (_, i) => `c${i}`),
     },
   ];
 
-  it('reports an over-cap board on a Tidy press', async () => {
-    mockTidy.mockResolvedValue({ placements: PLACEMENTS, edgeRoutes: [], skipped: overCap(200) });
+  it('says how many lines were left on a Tidy press', async () => {
+    mockTidy.mockResolvedValue({ placements: PLACEMENTS, edgeRoutes: [], skipped: skipped(200) });
     const { onLayoutError } = renderEditor();
 
     pressTidy();
@@ -222,14 +216,11 @@ describe('SolutionDesignEditor — a board the router refused is reported', () =
     const message = onLayoutError.mock.calls[0][0];
     // Says what is wrong with the BOARD, in the board's own terms.
     expect(message).toContain('200');
-    expect(message).toMatch(/could not be routed automatically/i);
-    // And does NOT send them to "Route connections", which cannot route this
-    // board either — pointing there would be pointing at a second failure.
-    expect(message).not.toMatch(/route connections/i);
+    expect(message).toMatch(/no valid position/i);
   });
 
-  it('reports an over-cap board on a route-only press', async () => {
-    mockRoute.mockResolvedValue({ placements: [], edgeRoutes: [], skipped: overCap(180) });
+  it('says it on a route-only press', async () => {
+    mockRoute.mockResolvedValue({ placements: [], edgeRoutes: [], skipped: skipped(180) });
     const { onLayoutError } = renderEditor();
 
     pressRoute();
@@ -239,7 +230,7 @@ describe('SolutionDesignEditor — a board the router refused is reported', () =
   });
 
   it('answers EVERY press, because the user asked every time', async () => {
-    mockRoute.mockResolvedValue({ placements: [], edgeRoutes: [], skipped: overCap(180) });
+    mockRoute.mockResolvedValue({ placements: [], edgeRoutes: [], skipped: skipped(180) });
     const { onLayoutError } = renderEditor();
 
     pressRoute();
@@ -249,7 +240,7 @@ describe('SolutionDesignEditor — a board the router refused is reported', () =
     await waitFor(() => expect(onLayoutError).toHaveBeenCalledTimes(2));
   });
 
-  it('says nothing when no tier was refused', async () => {
+  it('says nothing when no line was left', async () => {
     // Silence has to stay meaningful, or the message becomes noise people learn
     // to dismiss — which is the failure mode the reporting work exists to avoid.
     mockRoute.mockResolvedValue({ placements: [], edgeRoutes: [], skipped: [] });
@@ -263,11 +254,11 @@ describe('SolutionDesignEditor — a board the router refused is reported', () =
 
   it('prefers the routing FAILURE message when both could be reported', async () => {
     // One message per press. A router that threw is the more useful thing to say
-    // than a cap it never reached.
+    // than the lines it never came to.
     mockTidy.mockResolvedValue({
       placements: PLACEMENTS,
       routingError: wasmDown(),
-      skipped: overCap(200),
+      skipped: skipped(200),
     });
     const { onLayoutError } = renderEditor();
 
@@ -279,17 +270,10 @@ describe('SolutionDesignEditor — a board the router refused is reported', () =
 });
 
 /**
- * Live mode meeting a board the router refuses.
- *
- * Nobody pressed anything, so the rules are different from the two button paths
- * above: the mode turns itself OFF (and persists that, so reopening the diagram
- * does not re-enter a mode that cannot work), and it says so exactly once. A live
- * mode that emitted a toast per drag would turn the failure-reporting work into
- * noise, which is the failure it exists to avoid.
+ * The live pass, which nobody pressed for: it says nothing of its own, whatever it
+ * comes back with, and it stays on. A message per drag would be noise.
  */
-describe('SolutionDesignEditor — live routing on an over-cap board', () => {
-  const overCap = [{ connectorCount: 200, connectionIds: ['c1'] }];
-
+describe('SolutionDesignEditor — live routing says nothing', () => {
   function renderLive() {
       const onLayoutError = vi.fn<(message: string) => void>();
     const live = model();
@@ -338,20 +322,17 @@ describe('SolutionDesignEditor — live routing on an over-cap board', () => {
     expect(screen.getByTestId('arrange-auto').getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('turns itself off and reports once when the board is over the cap', async () => {
-    mockRoute.mockResolvedValue({ placements: [], edgeRoutes: [], skipped: overCap });
+  it('stays on, and quiet, when some lines were left', async () => {
+    mockRoute.mockResolvedValue({ placements: [], edgeRoutes: [], skipped: [{ connectorCount: 2, connectionIds: ['c1', 'c2'] }] });
     const { host, onLayoutError } = renderLive();
     ownTheClock();
 
-    // Two geometry changes: the message must still arrive exactly once.
-    changeGeometry();
     changeGeometry();
     await pastTheDebounce();
 
-    expect(onLayoutError).toHaveBeenCalledTimes(1);
-    expect(onLayoutError.mock.calls[0][0]).toContain('200');
-    // Persisted off, so reopening does not re-enter a mode that cannot work.
-    expect(host.current.model.diagrams[0].autoRoute).toBe(false);
+    expect(mockRoute).toHaveBeenCalledTimes(1);
+    expect(onLayoutError).not.toHaveBeenCalled();
+    expect(host.current.model.diagrams[0].autoRoute).toBe(true);
   });
 
   it('does not report a live pass that FAILED, because nobody asked for it', async () => {
@@ -435,7 +416,7 @@ describe('SolutionDesignEditor — an automatic layout that failed', () => {
     expect(onLayoutSettled).not.toHaveBeenCalled();
   });
 
-  it('reports an over-cap board once, and still settles', async () => {
+  it('says once which lines were left, and still settles', async () => {
     mockTidy.mockResolvedValue({
       placements: PLACEMENTS,
       edgeRoutes: [],

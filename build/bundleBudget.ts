@@ -23,8 +23,8 @@
  * (`widgets/lazyPart`): the app at 2.37 MB against 2.55 MB, the whole at
  * 7.9 MB against 8.3 MB; the desktop's renderer at 4.60 MB against 4.9 MB and
  * 15.1 MB against 16 MB. Room that is not taken back is room the next page
- * grows into without anybody deciding it may. `libavoid.wasm` is published from
- * `public/` beside the bundle rather than through it (`libavoidWasm.ts`), and is
+ * grows into without anybody deciding it may. `quickjs.wasm` is published from
+ * `public/` beside the bundle rather than through it (`quickjsWasm.ts`), and is
  * not counted.
  *
  * **The whole raised on 30 September 2026**, to 8.4 MB, for local and global

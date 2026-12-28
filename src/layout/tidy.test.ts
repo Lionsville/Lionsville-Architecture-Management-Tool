@@ -91,7 +91,7 @@ function segmentCrossings(a: Point[], b: Point[]): number {
 
 /**
  * Tidy end to end: the real placement, and the
- * real libavoid WASM router routing. So every assertion here is a geometric
+ * real line router routing. So every assertion here is a geometric
  * invariant — group rects hug their members, a route clears what it must, a chip
  * clears a box — and never an exact coordinate. Bend coordinates in particular are
  * the router's business, and asserting them would turn a router upgrade into a test

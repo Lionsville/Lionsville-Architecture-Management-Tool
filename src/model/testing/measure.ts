@@ -45,6 +45,10 @@
  * | search: twenty scopes folded after the tree was read | 116 ms | 500 ms |
  * | search: one keystroke across twenty scopes, no early exit | 7.2 ms | 20 ms |
  * | placing a board of 45 boxes, and of 400 (ADR-0053) | 30 ms, 340 ms | 200 ms, 1500 ms |
+ * | routing 60 lines round 45 boxes | 15 ms | 60 ms |
+ * | routing 300 lines round 150 boxes | 170 ms | 1000 ms |
+ * | routing 1,000 lines round 400 boxes | 690 ms | 6000 ms |
+ * | the hops of 1,000 lines | 0.9 ms | 20 ms |
  *
  * The index row was measured 12 September 2026 (ADR-0012 §2), on the same
  * machine, over twenty copies of the `large` fixture under twenty paths.
@@ -73,8 +77,16 @@ export const BUDGET = {
   open: 1500,
   /** One character typed into an inspector field, through the reducer. */
   keystroke: 5,
-  /** Dropping ten dragged nodes. Routing is a separate, capped pass. */
+  /** Dropping ten dragged nodes. Routing is a separate pass, with budgets of its own. */
   dragStop: 30,
+  /** Routing sixty lines round forty-five boxes: a board as people draw them, after every drop and all through a drag. */
+  routeBoard: 60,
+  /** Three hundred lines round a hundred and fifty boxes. */
+  routeLargeBoard: 1000,
+  /** A thousand lines round four hundred boxes, beside the thread: a wait, and never a hang. */
+  routeHugeBoard: 6000,
+  /** Where a thousand lines cross, which a canvas asks again whenever one of them moves. */
+  lineJumps: 20,
   /** One keystroke in the search box against a warm index. */
   search: 20,
   /** One step of undo, or of redo. */

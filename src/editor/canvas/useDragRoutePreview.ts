@@ -7,8 +7,8 @@ import {
   MAX_CONNECTIONS_FOR_DRAG_PREVIEW,
   PREVIEW_HANDOVER_MS,
   PREVIEW_WATCHDOG_MS,
-  terminateLibavoidWorker,
-} from '../../layout/libavoidRouter';
+  terminateRouterWorker,
+} from '../../layout/routerTransport';
 import { routeDiagramEdges } from '../../layout/routeOnly';
 import { createRoutePreviewChannel, type RoutePreviewChannel } from '../../layout/routePreviewChannel';
 import { placedNodes, diagramWithLivePlacements, type LivePlacement } from '../../model/placement';
@@ -28,11 +28,11 @@ import { edgeRoutesOf, manualRouteIds, routeSource } from '../../model/routes';
  * - the same preserved set, from the shared {@link manualRouteIds} — a manual route
  *   preserved on drop but rerouted mid-drag would snap BACK on release, which is the
  *   bug this removes, wearing a different hat;
- * - the whole board, never the incident edges. Four parallel edges routed together
- *   get four channels 32 px apart; re-route one alone and it lands exactly on a
- *   sibling's, 0.0 px apart, one line invisible. A subset preview also could not
- *   agree with the whole-board pass that follows it, which would move the snap
- *   earlier instead of removing it;
+ * - both `steady`, over the routes stored when the drag began, so the lines that have
+ *   nothing to do with the card stay as they are;
+ * - the whole board, never the incident edges. Lines share channels, so a line that
+ *   moves shifts its neighbours, and a subset preview could not agree with the
+ *   whole-board pass that follows it: the snap would come earlier instead of going;
  * - and the only difference: a diagram carrying the in-flight positions, which are
  *   the positions the drop then commits.
  *
@@ -204,6 +204,7 @@ export function useDragRoutePreview(options: DragRoutePreviewOptions): DragRoute
               'keep-stored',
               undefined,
               manualRouteIds(diagram),
+              true,
             );
             return result.edgeRoutes ?? [];
           },
@@ -212,11 +213,10 @@ export function useDragRoutePreview(options: DragRoutePreviewOptions): DragRoute
           },
           watchdogMs: PREVIEW_WATCHDOG_MS,
           onStuck: () => {
-            // A pass that never answered means the worker is gone, not slow (an
-            // emscripten abort takes the thread with it). Replace it so the
-            // drag-end pass has something to run on, and stop previewing for the
+            // A pass that never answered means the worker is gone, not slow. Replace it
+            // so the drag-end pass has something to run on, and stop previewing for the
             // rest of this gesture rather than walking into the same wall.
-            terminateLibavoidWorker('The routing worker stopped responding.');
+            terminateRouterWorker('The routing worker stopped responding.');
             previewingRef.current = false;
             clearPreview();
           },

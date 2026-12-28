@@ -65,7 +65,6 @@
     "fflate": "^0.8.3",
     "html-to-image": "^1.11.13",
     "jsdom": "^29.1.1",
-    "libavoid-js": "0.4.5",
     "mermaid": "^12.0.0",
     "playwright": "1.64.1",
     "quickjs-emscripten-core": "0.32.0",

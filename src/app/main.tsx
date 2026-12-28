@@ -46,7 +46,7 @@
 import { StrictMode } from 'react'
 import { watchDrafts } from '../widgets/kit/drafts'
 import { createRoot } from 'react-dom/client'
-import { configureLibavoidWasm, configureLibavoidWorker } from '../layout'
+import { configureRouterWorker } from '../layout'
 import RouterWorker from '../layout/routerWorker.ts?worker'
 import { detectBrowserLanguage, translator } from '../i18n'
 import {
@@ -76,29 +76,15 @@ import type { ExampleOffer } from '../projects/examples/catalogue'
 import { preferencesHere } from './preferencesHere'
 
 /**
- * The edge router runs on WebAssembly, and not on this thread.
- *
- * The wasm reference goes out absolute. Vite gives the worker its own URL under
- * `/assets/`, and a path like `/libavoid.wasm` resolves inside a worker against
- * that worker URL — on the same origin that works out, but this way the intent
- * is on the page without having to know the rule. The path stays unhashed (see
- * `vite.config.ts`): that is what the LGPL-2.1 of `libavoid-js` asks for here,
- * since a self-built libavoid can then be dropped in its place.
- */
-configureLibavoidWasm(new URL('/libavoid.wasm', window.location.origin).href)
-
-/**
- * `processTransaction()` is synchronous wasm with no timeout: on this thread a
- * large drawing is a frozen tab rather than a slow spinner. Beside the thread it
- * is neither, and a wasm `abort()` only takes the worker down — which the
- * package replaces on the next request (`terminateLibavoidWorker`).
+ * The line router runs beside this thread. A pass over a crowded board takes longer
+ * than a frame, and in a worker the window stays live meanwhile.
  *
  * Vite's `?worker` import: the build
  * bundles the worker and hands back its constructor, an ES module worker
  * (`worker.format` in `vite.config.ts`), where a computed URL would build
  * cleanly and then 404.
  */
-configureLibavoidWorker(() => new RouterWorker())
+configureRouterWorker(() => new RouterWorker())
 
 /**
  * Fresh ids for diagrams the shell creates itself.

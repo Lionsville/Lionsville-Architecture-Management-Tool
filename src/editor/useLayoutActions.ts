@@ -16,7 +16,7 @@ import type { CommandMeta } from '../model/commands';
 import type { DesignDiagram, DesignModel } from '../model/types';
 import type { Translate } from '../i18n';
 import { layersByCategory, MAX_TIDY_NODES, tidyContainer, tidyGroup, tidyLayer7, type TidyOptions, type TidyResult } from '../layout/tidy';
-import { MAX_CONNECTORS_PER_TIER, type SkippedTier } from '../layout/libavoidRouter';
+import type { SkippedLines } from '../layout/router';
 import { isLayoutRefusal } from '../layout/layoutRefusal';
 import type { StringKey } from '../i18n/strings';
 import type { LayoutAction } from './EditorToolbar';
@@ -47,31 +47,28 @@ export function layoutFailureMessage(error: unknown, otherwise: StringKey, t: Tr
 }
 
 /**
- * Layout failures are REPORTED, not swallowed. The router is WASM fetched at
- * runtime, so "it never loaded" is a real deployment state, and `finally`
+ * Layout failures are REPORTED, not swallowed. The router runs in a worker fetched
+ * at runtime, so "it never loaded" is a real deployment state, and `finally`
  * alone only frees the button again: the user clicks, the spinner blinks,
  * nothing happens, and the one message that would tell them to reload the
  * page goes to the console. Every layout action funnels its failures here.
  *
- * A board the router REFUSED is said in terms of the board rather than of our
- * internals. A tier over the connector cap is dropped whole and its
- * connections come back absent, which is byte-identical to "nothing needed
- * routing" — measured on a 120-app board as 0 of 200 connections routed, in
- * 0.3 ms, reported as success. It deliberately does NOT send them to "Route
- * connections", which cannot route an over-cap board either.
+ * Lines the router would not answer for are said too. A box at no valid position
+ * leaves its lines as they are stored, and that looks the same as "nothing needed
+ * routing" unless somebody says it.
  */
 export function useLayoutReports(onError: ((message: string) => void) | undefined, t: Translate) {
   const reportLayoutError = useCallback((message: string, cause: unknown) => {
     console.error(message, cause);
     onError?.(message);
   }, [onError]);
-  const reportSkippedTiers = useCallback((skipped: SkippedTier[] | undefined): boolean => {
+  const reportSkippedLines = useCallback((skipped: SkippedLines[] | undefined): boolean => {
     if (!skipped || skipped.length === 0) return false;
-    const total = skipped.reduce((sum, tier) => sum + tier.connectorCount, 0);
-    reportLayoutError(t('error.overCap', { total, max: MAX_CONNECTORS_PER_TIER }), skipped);
+    const total = skipped.reduce((sum, lines) => sum + lines.connectorCount, 0);
+    reportLayoutError(t('error.linesSkipped', { total }), skipped);
     return true;
   }, [reportLayoutError, t]);
-  return { reportLayoutError, reportSkippedTiers };
+  return { reportLayoutError, reportSkippedLines };
 }
 
 export type LayoutReports = ReturnType<typeof useLayoutReports>;
@@ -104,7 +101,7 @@ export function useLayoutActions(args: LayoutArgs) {
       const result = await layersByCategory(state.model, diagram);
       state.actions.applyTidyResult(result);
       if (result.routingError !== undefined) running.reportLayoutError(t('error.tidyRouting'), result.routingError);
-      else running.reportSkippedTiers(result.skipped);
+      else running.reportSkippedLines(result.skipped);
       frameBoard();
     } catch (error) {
       const message = layoutFailureMessage(error, 'error.tidy', t);
@@ -201,7 +198,7 @@ function useFrameBoard() {
 
 function useTidy(args: LayoutArgs, running: LayoutRunning, frameBoard: () => void) {
   const { state, diagram, tidyOptions, t } = args;
-  const { busy, setBusy, reportLayoutError, reportSkippedTiers } = running;
+  const { busy, setBusy, reportLayoutError, reportSkippedLines } = running;
 
   /**
    * `override` exists so the settling pass can force the pin options off — see
@@ -227,7 +224,7 @@ function useTidy(args: LayoutArgs, running: LayoutRunning, frameBoard: () => voi
       // that ran by itself on open. One message per press, the failure first.
       if (result.routingError !== undefined) {
         reportLayoutError(t(unattended ? 'error.tidyRoutingUnattended' : 'error.tidyRouting'), result.routingError);
-      } else reportSkippedTiers(result.skipped);
+      } else reportSkippedLines(result.skipped);
       frameBoard();
     } catch (error) {
       const message = layoutFailureMessage(error, unattended ? 'error.tidyUnattended' : 'error.tidy', t);
@@ -236,7 +233,7 @@ function useTidy(args: LayoutArgs, running: LayoutRunning, frameBoard: () => voi
     } finally {
       setBusy(undefined);
     }
-  }, [diagram, busy, state.model, state.actions, frameBoard, tidyOptions, reportLayoutError, reportSkippedTiers, t, setBusy]);
+  }, [diagram, busy, state.model, state.actions, frameBoard, tidyOptions, reportLayoutError, reportSkippedLines, t, setBusy]);
   return handleTidy;
 }
 
@@ -253,7 +250,7 @@ function useTidy(args: LayoutArgs, running: LayoutRunning, frameBoard: () => voi
  */
 function useLayForReading(args: LayoutArgs, reports: LayoutReports) {
   const { state, t } = args;
-  const { reportLayoutError, reportSkippedTiers } = reports;
+  const { reportLayoutError, reportSkippedLines } = reports;
   /** The boards, by id, a reader has been told something about. */
   const toldRef = useRef(new Set<string>());
   return useCallback(async (diagram: DesignDiagram, options: TidyOptions) => {
@@ -265,7 +262,7 @@ function useLayForReading(args: LayoutArgs, reports: LayoutReports) {
         if (result.routingError !== undefined) {
           told.add(diagram.id);
           reportLayoutError(t('error.tidyRoutingUnattended'), result.routingError);
-        } else if (reportSkippedTiers(result.skipped)) told.add(diagram.id);
+        } else if (reportSkippedLines(result.skipped)) told.add(diagram.id);
       }
       return laidOutForReading(model, diagram, result);
     } catch (error) {
@@ -276,12 +273,12 @@ function useLayForReading(args: LayoutArgs, reports: LayoutReports) {
       }
       throw error;
     }
-  }, [state.model, reportLayoutError, reportSkippedTiers, t]);
+  }, [state.model, reportLayoutError, reportSkippedLines, t]);
 }
 
 function useTidyGroup(args: LayoutArgs, running: LayoutRunning) {
   const { state, diagram, groupTidyOptions, t } = args;
-  const { busy, setBusy, reportLayoutError, reportSkippedTiers } = running;
+  const { busy, setBusy, reportLayoutError, reportSkippedLines } = running;
   // Per-group tidy (right-click a group label). Deliberately does NOT fitView:
   // the change is local to one box, so yanking the viewport would lose the
   // user's place. The same answers to a failure as the board's, and none
@@ -293,13 +290,13 @@ function useTidyGroup(args: LayoutArgs, running: LayoutRunning) {
       const result = await tidyGroup(state.model, diagram, name, groupTidyOptions);
       state.actions.applyTidyResult(result);
       if (result.routingError !== undefined) reportLayoutError(t('error.tidyGroup'), result.routingError);
-      else reportSkippedTiers(result.skipped);
+      else reportSkippedLines(result.skipped);
     } catch (error) {
       const message = layoutFailureMessage(error, 'error.tidyGroupFailed', t);
       if (message !== undefined) reportLayoutError(message, error);
     } finally {
       setBusy(undefined);
     }
-  }, [diagram, busy, state.model, state.actions, groupTidyOptions, reportLayoutError, reportSkippedTiers, t, setBusy]);
+  }, [diagram, busy, state.model, state.actions, groupTidyOptions, reportLayoutError, reportSkippedLines, t, setBusy]);
 }
 
