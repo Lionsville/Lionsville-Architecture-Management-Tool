@@ -39,6 +39,54 @@
 .lv-board[data-overview] .lv-tile[data-context] { background: transparent; }
 .lv-board[data-overview] .kit-zone__name { text-shadow: 0 0 calc(3px / var(--region-zoom, 1)) var(--canvas-ground); }
 
+/*
+ * From close by, a card with a view under it shows what is inside: blocks over its lower
+ * part, in the board's own units, so they grow as one comes nearer and the zoom that goes
+ * on into the card ends on the view they are of.
+ */
+.lv-tile__inside { display: none; }
+.lv-board[data-close] .lv-tile__inside {
+  position: absolute;
+  inset: auto 6px 6px;
+  height: 62%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--r-1);
+  background: var(--canvas-ground);
+  pointer-events: none;
+}
+.lv-board[data-close] .lv-tile__inside[data-many] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lv-tile__block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 2px;
+  border: .5px solid var(--c4-container-line);
+  border-radius: 1.5px;
+  background: var(--c4-container-fill);
+  color: var(--ink);
+  font-size: 5px;
+  font-weight: var(--fw-strong);
+  line-height: 1.1;
+  text-align: center;
+}
+.lv-tile__block::before { content: attr(data-name); }
+.lv-tile__block[data-more] { border-style: dashed; color: var(--ink-2); }
+.lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__sub,
+.lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__about,
+.lv-board[data-close] :has(> .lv-tile__inside) .lv-tile .kit-card__marks { display: none; }
+
+/* A view gone into, or come out to, by zooming: it carries on the movement that brought it. */
+@media (prefers-reduced-motion: no-preference) {
+  .lv-board[data-arrived] .react-flow__renderer { animation: lv-arrive 220ms ease-out; }
+  .lv-board[data-arrived='out'] .react-flow__renderer { --lv-from: 1.08; }
+}
+@keyframes lv-arrive { from { opacity: 0; transform: scale(var(--lv-from, .9)); } }
+
 /* Say it once for a tile: fills its stored box and never spills out of it. */
 .lv-tile { width: 100%; height: 100%; overflow: hidden; }
 .lv-tile--outside { border-style: dashed; }

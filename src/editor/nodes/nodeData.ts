@@ -49,6 +49,8 @@ export interface ElementNodeData extends Record<string, unknown> {
   hasContainerDiagram?: boolean;
   /** How many containers it holds, which the card says in words. */
   containerCount?: number;
+  /** Their names, a line each: what the card shows of its inside from close by (ADR-0053). */
+  inside?: string;
   /** A box drawn around a container diagram's subject: it says its type, and recedes. */
   c4Context?: boolean;
   /** On a container's own diagram: the container, drawn as the boundary, or a component in it (ADR-0053). */

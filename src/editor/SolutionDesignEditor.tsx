@@ -35,8 +35,8 @@ import { InspectorDock } from './EditorInspectorDock';
 import { ArrangeSeatProvider } from './inspector/arrangeSeat';
 import type { ArrangeActs } from './inspector/arrangeSeat';
 import type { EditorParts } from './editorParts';
-import { findContainerDiagram } from '../model/containerDiagram';
-import { levelUpOf, NewViewMenu } from './EditorToolbar';
+import { levelIn, levelOut } from './levels';
+import { NewViewMenu } from './EditorToolbar';
 import { usePlaceHost } from '../widgets/kit/placeHost';
 import { createPortal } from 'react-dom';
 import { PageState } from '../widgets/kit/PageState';
@@ -265,21 +265,6 @@ function useEditorSession() {
  * ref are attached to the same node, so the listener (re)binds whenever the
  * wrapper mounts — it only renders once the active diagram resolves.
  */
-/** ⌘↓: what the selected application holds. Enter stays with its documentation, ⇧Enter with the selection. */
-function levelIn({ state, props }: EditorParts): void {
-  const element = state.selectedElement;
-  if (element?.kind !== 'application') return;
-  const under = findContainerDiagram(state.model, element.id);
-  if (under) props.document.onActiveDiagramChange(under.id);
-}
-
-/** ⌘↑: back where this diagram was opened from. */
-function levelOut(parts: EditorParts, diagram: DesignDiagram | undefined): void {
-  if (diagram?.kind !== 'container') return;
-  const up = levelUpOf(parts.state.model, diagram, parts.cameFrom);
-  if (up) parts.props.document.onActiveDiagramChange(up.id);
-}
-
 function useKeyboard(
   parts: EditorParts,
   activeDiagram: DesignDiagram | undefined,

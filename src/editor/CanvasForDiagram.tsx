@@ -41,6 +41,7 @@ export interface CanvasForDiagramProps {
   onCreateContainer?(elementId: ElementId): void;
   onCreateDrawing?(elementId: ElementId): void;
   viewports?: ViewportMemory;
+  zoomThrough?: DiagramCanvasProps['zoomThrough'];
   /** The way down from a landscape line (ADR-0013). */
   onLineDoubleClick(relationId: string): void;
   onOpenDocumentation(elementId: ElementId): void;

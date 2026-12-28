@@ -139,12 +139,7 @@ export function buildNodes(args: BuildGraphArgs, previous?: readonly ElementNode
   );
 
   // What the card says it holds: only asked of a board that can go down.
-  const containerCounts = new Map<ElementId, number>();
-  for (const element of args.model.elements) {
-    if (element.kind !== 'component' || !element.parentId) continue;
-    if (!containerDiagramApps.has(element.parentId) && element.parentId !== args.diagram.applicationElementId) continue;
-    containerCounts.set(element.parentId, (containerCounts.get(element.parentId) ?? 0) + 1);
-  }
+  const insides = insidesOf(args.model, (id) => containerDiagramApps.has(id) || id === args.diagram.applicationElementId);
 
   const aspectConfig = aspectConfigFor(args.diagram);
   const componentView = isComponentView(args.diagram, (id) => elementsById.get(id));
@@ -199,9 +194,9 @@ export function buildNodes(args: BuildGraphArgs, previous?: readonly ElementNode
         aspectConfig,
         hasContainerDiagram:
           (element.kind === 'application' || element.kind === 'component') && containerDiagramApps.has(element.id),
-        ...(containerCounts.has(element.id) ? { containerCount: containerCounts.get(element.id) } : {}),
+        ...insideData(insides.get(element.id), isBoundary),
         ...c4Data(args.diagram, element, isBoundary, componentView),
-        ...(isBoundary && !containerCounts.has(element.id) ? { c4Empty: true } : {}),
+        ...(isBoundary && !insides.has(element.id) ? { c4Empty: true } : {}),
         resizeLimits: {
           min: nodeMinSize(figure),
           max: nodeMaxSize(figure, placement.zone, args.diagram.geometry),
@@ -218,6 +213,25 @@ export function buildNodes(args: BuildGraphArgs, previous?: readonly ElementNode
   const boundaryAt = nodes.findIndex((node) => node.type === 'applicationBoundary');
   if (boundaryAt > 0) nodes.unshift(...nodes.splice(boundaryAt, 1));
   return keepingUnchanged(withoutHelpOverContent(nodes), previous, sameNode);
+}
+
+/** What sits in each element that can be gone into: its containers' or components' names, a category's together. */
+function insidesOf(model: DesignModel, open: (id: ElementId) => boolean): Map<ElementId, string[]> {
+  const held = new Map<ElementId, DesignElement[]>();
+  for (const element of model.elements) {
+    if (element.kind !== 'component' || !element.parentId || !open(element.parentId)) continue;
+    const list = held.get(element.parentId);
+    if (list) list.push(element);
+    else held.set(element.parentId, [element]);
+  }
+  const order = (a: string | undefined, b: string | undefined) => (a ?? '\uffff').localeCompare(b ?? '\uffff');
+  return new Map([...held].map(([id, list]) => [id, [...list].sort((a, b) => order(a.category, b.category)).map((one) => one.name)]));
+}
+
+/** The count a card says, and the names it shows from close by, as one string so a derive compares it cheaply. */
+function insideData(names: readonly string[] | undefined, isBoundary: boolean): Partial<ElementNodeData> {
+  if (!names) return {};
+  return { containerCount: names.length, ...(isBoundary ? {} : { inside: names.join('\n') }) };
 }
 
 /** What a box is on a container diagram: around the subject, or — inside a container — one of its components. */
@@ -639,6 +653,7 @@ function sameNodeData(held: ElementNodeData, next: ElementNodeData): boolean {
     held.aspectConfig === next.aspectConfig &&
     held.hasContainerDiagram === next.hasContainerDiagram &&
     held.containerCount === next.containerCount &&
+    held.inside === next.inside &&
     held.c4Context === next.c4Context &&
     held.c4Empty === next.c4Empty &&
     held.c4Inner === next.c4Inner &&

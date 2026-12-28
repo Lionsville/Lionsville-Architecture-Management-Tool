@@ -83,6 +83,7 @@ export function BoardTile({ data, selected, shape, outside, sub, about, statuses
         marks={marks}
         {...c4Attributes(data, shape)}
       />
+      {data.hasContainerDiagram && data.inside && <Inside names={data.inside.split('\n')} />}
       {corner.length > 0 && <span className="lv-tile__corner" style={lens}>{corner}</span>}
     </NodeShell>
   );
@@ -165,6 +166,24 @@ function cornerMarks(data: ElementNodeProps['data'], t: Translate): ReactNode[] 
     marks.push(<Tooltip key="doc" title={t('node.hasDocumentation')}><span role="img" data-testid="doc-glyph"><DocGlyph /></span></Tooltip>);
   }
   return marks;
+}
+
+/** As many names as a card holds legibly; the rest are a number. */
+const INSIDE_MOST = 15;
+
+/**
+ * What is inside a card, as blocks on it: seen from close by, where zooming on goes in
+ * (ADR-0053). For the eye only: its count is said in words and its view is the way in,
+ * so the names are drawn by the stylesheet and are no text of the page's.
+ */
+function Inside({ names }: { names: readonly string[] }) {
+  const shown = names.length > INSIDE_MOST ? names.slice(0, INSIDE_MOST - 1) : names;
+  return (
+    <span className="lv-tile__inside" aria-hidden data-many={names.length > 6 || undefined}>
+      {shown.map((name, at) => <span key={at} className="lv-tile__block" data-name={name} />)}
+      {shown.length < names.length && <span className="lv-tile__block" data-more data-name={`+${names.length - shown.length}`} />}
+    </span>
+  );
 }
 
 const element = (data: ElementNodeProps['data']) => data.element.kind;

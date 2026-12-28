@@ -156,6 +156,9 @@ export function canvasZoomProps(zoom: number, wordsFrom = LABEL_WORDS_FROM, scal
 /** From here down words stop holding their size on screen and shrink with the board, slower than it does. */
 const WORDS_HOLD_TO = 0.6
 
+/** From here in a card has room to show what is inside it. */
+export const CLOSE_FROM = 1.5
+
 /** From here down a card is a shape in its place: what is read is the names of what holds them. */
 export const OVERVIEW_BELOW = 0.3
 
@@ -170,7 +173,7 @@ export const OVERVIEW_BELOW = 0.3
  * on screen at any distance, through `--region-zoom`, and is what an overview is read by.
  */
 export function boardZoomProps(zoom: number, wordsFrom = LABEL_WORDS_FROM, scale = 1): {
-  'data-distance': ReadingDistance; 'data-labels': 'words' | 'numbers'; 'data-overview': boolean
+  'data-distance': ReadingDistance; 'data-labels': 'words' | 'numbers'; 'data-overview': boolean; 'data-close': boolean
   style: Record<'--canvas-zoom' | '--region-zoom', string>
 } {
   const said = canvasZoomProps(zoom, wordsFrom, scale)
@@ -178,7 +181,7 @@ export function boardZoomProps(zoom: number, wordsFrom = LABEL_WORDS_FROM, scale
   const held = read < WORDS_HOLD_TO ? Math.sqrt(read * WORDS_HOLD_TO) : Math.min(read, 1)
   const three = (value: number) => String(Math.round(value * 1000) / 1000)
   return {
-    'data-distance': said['data-distance'], 'data-labels': said['data-labels'], 'data-overview': read < OVERVIEW_BELOW,
+    'data-distance': said['data-distance'], 'data-labels': said['data-labels'], 'data-overview': read < OVERVIEW_BELOW, 'data-close': read >= CLOSE_FROM,
     style: { '--canvas-zoom': three(held), '--region-zoom': three(Math.min(read, 1)) },
   }
 }

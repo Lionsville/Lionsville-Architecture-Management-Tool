@@ -130,6 +130,7 @@ export function useReadingDistance(container: RefObject<HTMLDivElement | null>, 
       element.dataset.distance = said['data-distance'];
       element.dataset.labels = said['data-labels'];
       element.toggleAttribute('data-overview', said['data-overview']);
+      element.toggleAttribute('data-close', said['data-close']);
       element.style.setProperty('--canvas-zoom', said.style['--canvas-zoom']);
       element.style.setProperty('--region-zoom', said.style['--region-zoom']);
     };
@@ -147,12 +148,14 @@ export function atFullSize(element: Element | null | undefined): () => void {
   if (!canvas) return () => undefined;
   const { distance, labels } = canvas.dataset;
   const overview = canvas.hasAttribute('data-overview');
+  const close = canvas.hasAttribute('data-close');
   const zoom = canvas.style.getPropertyValue('--canvas-zoom');
   const region = canvas.style.getPropertyValue('--region-zoom');
   canvas.dataset.capturing = 'true';
   canvas.dataset.distance = 'middle';
   canvas.dataset.labels = 'words';
   canvas.removeAttribute('data-overview');
+  canvas.removeAttribute('data-close');
   canvas.style.setProperty('--canvas-zoom', '1');
   canvas.style.setProperty('--region-zoom', '1');
   return () => {
@@ -160,6 +163,7 @@ export function atFullSize(element: Element | null | undefined): () => void {
     if (distance) canvas.dataset.distance = distance;
     if (labels) canvas.dataset.labels = labels;
     canvas.toggleAttribute('data-overview', overview);
+    canvas.toggleAttribute('data-close', close);
     canvas.style.setProperty('--canvas-zoom', zoom);
     canvas.style.setProperty('--region-zoom', region);
   };

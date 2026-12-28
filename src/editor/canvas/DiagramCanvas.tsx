@@ -86,6 +86,7 @@ import { useBoardFrame, useReadingDistance } from './useBoardFrame';
 import { DENSE_LABEL_WORDS_FROM } from '../../widgets/kit/zoom';
 import { awaitsLayout } from '../useAutoLayout';
 import './board.css';
+import { ZoomThrough, type ZoomThroughApi } from './ZoomThrough';
 import { useDragRoutePreview } from './useDragRoutePreview';
 import { NodeResizeContext, type NodeResizeApi } from './NodeResizeContext';
 import { RouteEditingContext, type RouteEditingApi } from './RouteEditingContext';
@@ -350,6 +351,8 @@ export interface DiagramCanvasProps {
   onLineDoubleClick?(relationId: string): void;
   /** A person asked to add something at a point, by double-click or a line let go. Absent: nobody here may. */
   onAskAdd?(request: AddRequest): void;
+  /** Where a zoom goes on to, past a card or this whole view (ADR-0053). Absent: nowhere. */
+  zoomThrough?: ZoomThroughApi;
   /** What Show says about the cards and the canvas. */
   showStatus?: boolean;
   showDescriptions?: boolean;
@@ -1746,6 +1749,7 @@ export function DiagramCanvas(props: DiagramCanvasProps) {
               style={{ border: `1px solid ${tokens.card.border}`, borderRadius: 4 }}
             />
           )}
+          <ZoomThrough to={props.zoomThrough} />
           <BoardChrome diagram={props.diagram} readOnly={props.readOnly} view={props} startedFrom={connectFrom} />
           <HelperLines
             horizontal={helperLines.horizontal}
