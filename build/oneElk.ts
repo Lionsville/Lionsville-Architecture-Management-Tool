@@ -5,12 +5,11 @@
  * One ELK engine in the build, not two.
  *
  * `elkjs/lib/elk.bundled.js` is the engine and its API in one file, run on the
- * calling thread; the app already ships the engine as a worker (`main.tsx`),
- * and anything that imported the bundle — the layout's fallback, mermaid's
- * ELK renderer — added the same 1.4 MB again. This answers that import with
- * `src/app/elkInWorker.ts`, the same API over the worker the app ships
- * anyway. `build/bundleBudget.ts` counts the engines in the output, so a
- * third way in is a failed build rather than a quiet megabyte.
+ * calling thread, and mermaid's ELK renderer imports it. This answers that
+ * import with `src/app/elkInWorker.ts`, the same API over the engine as a
+ * worker, so it is in the build once and never runs on the page's own thread.
+ * `build/bundleBudget.ts` counts the engines in the output, so a second way in
+ * is a failed build rather than a quiet megabyte.
  *
  * A plugin rather than an alias so the two configs (`vite.config.ts`,
  * `electron.vite.config.ts`) cannot disagree about it, and `pre` so it is

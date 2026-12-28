@@ -109,7 +109,7 @@ re-layout, a reload, and a round trip through a saved copy.
 
 ### Layout you can hand off or keep
 
-**Tidy layout** runs an ELK pass over the diagram with a direction (across,
+**Tidy layout** lays the diagram out compactly, with a direction (across,
 down, or hybrid: groups across and the applications inside each one down), a
 density, and pins for the things you have already placed by hand — anchor
 points, group placements, group contents, the container boundary. There is also
@@ -377,7 +377,7 @@ pure files at its root, and a `ui/` folder for its React side where it has one.
 ```
 src/model/          the model, the commands that change it, interchange, keys
                     testing/ — the generated landscape, and the perf budgets
-src/layout/         tidy, ELK, libavoid on WebAssembly, the router worker
+src/layout/         tidy, the placement engine (arrange/), libavoid on WebAssembly, the router worker
 src/editor/         the canvas: nodes, edges, palette, inspectors, PNG export
 src/documentation/  descriptions as documents, and the page that reads them
 src/decisions/      architecture decision records, and the page that reads them

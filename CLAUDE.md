@@ -82,7 +82,7 @@ npm run check:all
 
 Adds a production build. Run it once before you hand work back, not during.
 The build has a budget (`build/bundleBudget.ts`): a ceiling per file and one
-for the whole, and ELK's engine in one file only — it ships as the worker, and
+for the whole, and ELK's engine in one file only — mermaid's, shipped as a worker:
 `build/oneElk.ts` answers the self-contained bundle's import with it. Over the
 budget the build fails; raising it is a commit that says why. Every build also
 reads its own output (`build/bundleChecks.ts`): React once, nothing only Node
@@ -455,7 +455,17 @@ src/people/       The people register (ADR-0036): who the organisation's people
                                       once by the shell (`PersonNamesProvider`,
                                       `usePersonNames`), with the register's
                                       half of a search (`matching`)
-src/layout/       Where things end up: tidy, ELK, libavoid, the router worker.
+src/layout/       Where things end up: tidy, libavoid, the router worker.
+                    arrange/          placement of our own (ADR-0053): rects, ids,
+                                      links and clusters in, positions and
+                                      cluster rects out, the best of several by
+                                      one score (`score.ts`); it never sees the
+                                      model
+                    tidyLandscape · tidyContainer · bandFlow · settleBoard   a
+                                      view turned into what `arrange` takes and
+                                      back: domain groups, the people above and
+                                      the outside below an application's bands,
+                                      a landscape's four bands, its board
 src/editor/       The canvas and everything docked to it. React.
                     canvas/ · nodes/ · edges/ · theme/ · export/
                     props.ts          what the editor is handed (13 groups); `pages`
