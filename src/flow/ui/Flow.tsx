@@ -228,11 +228,11 @@ function SelectionTeller() {
   const { onSelectionChange } = store.handlers
   const last = useRef<OnSelectionChangeParams & { told: FlowHandlers['onSelectionChange'] } | undefined>(undefined)
   useEffect(() => {
-    // What the canvas holds now and not when this was rendered: as it opens it is rendered before its cards
-    // come, and to say then that nothing is selected would be to unselect what is.
-    const state = store.getState()
-    const now = { nodes: state.nodes.filter(isSelected), edges: state.edges.filter(isSelected) }
     const held = last.current
+    // As it opens this is rendered before the canvas's cards come: to say then that nothing is
+    // selected would be to unselect what is, so the first time it is what the canvas holds now.
+    const { nodes: cards, edges: lines } = store.getState()
+    const now = held ? { nodes, edges } : { nodes: cards.filter(isSelected), edges: lines.filter(isSelected) }
     if (held && held.told === onSelectionChange && sameItems(held.nodes, now.nodes) && sameItems(held.edges, now.edges)) return
     last.current = { ...now, told: onSelectionChange }
     onSelectionChange?.(now)
