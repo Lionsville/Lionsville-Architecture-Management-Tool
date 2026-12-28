@@ -11,7 +11,7 @@ import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { laidOut } from '../../model/testFixtures';
 import type { DesignElement, DesignModel } from '../../model/types';
 import { HostedEditor } from '../testing/editorHost';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 
 /**
  * With line labels hidden, a line's label comes up while the pointer is on it and
@@ -22,7 +22,7 @@ import { installReactFlowMocks } from '../reactFlowTestSetup';
  * browser walk is what showed the boundary taking it.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const el = (id: string, kind: DesignElement['kind'], over: Partial<DesignElement> = {}): DesignElement =>
@@ -83,7 +83,7 @@ async function hideLabels(diagram: string) {
   await act(async () => {});
 }
 
-/** The group React Flow draws a line in: where the hover is carried. */
+/** The group the canvas draws a line in: where the hover is carried. */
 const lineGroup = (id: string) => screen.getByTestId(`rf__edge-${id}`).querySelector('g')!;
 
 describe.each([
@@ -115,12 +115,12 @@ const boardSheet = () => readFileSync(join(dirname(fileURLToPath(import.meta.url
 
 describe('the boundary over the lines inside it', () => {
 
-  it('lets the pointer through its box, beating React Flow\'s inline pointer-events', () => {
-    expect(boardSheet()).toMatch(/\.lv-board \.react-flow__node-applicationBoundary \{ pointer-events: none !important; \}/);
+  it('lets the pointer through its box, beating the canvas\'s own rule', () => {
+    expect(boardSheet()).toMatch(/\.lv-board \.lv-flow__node-applicationBoundary \{ pointer-events: none !important; \}/);
   });
 
   it('takes it again while a line is being drawn, so a line still lands on it', () => {
-    expect(boardSheet()).toMatch(/\.lv-board\[data-connecting\] \.react-flow__node-applicationBoundary \{ pointer-events: all !important; \}/);
+    expect(boardSheet()).toMatch(/\.lv-board \.lv-flow\[data-connecting\] \.lv-flow__node-applicationBoundary \{ pointer-events: all !important; \}/);
   });
 
   it('takes it on its rim', () => {

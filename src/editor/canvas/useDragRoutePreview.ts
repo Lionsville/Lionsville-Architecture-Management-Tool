@@ -146,7 +146,7 @@ export function useDragRoutePreview(options: DragRoutePreviewOptions): DragRoute
     (finalMoves: LivePlacement[] = [], handOver = true) => {
       // A gesture that will not commit these positions can arrive at either of the
       // two paths that end a drag, and it can arrive SECOND — the position change
-      // reporting `dragging: false` may beat React Flow's own drag-stop handler. So
+      // reporting `dragging: false` may beat the canvas's own drag-stop handler. So
       // this also downgrades a handover that has already begun, rather than bailing
       // on the guard below.
       if (!handOver && handingOverRef.current) clearPreview();

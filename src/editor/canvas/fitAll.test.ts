@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { describe, expect, it } from 'vitest'
-import type { Node } from '@xyflow/react'
+import type { Node } from '../../flow'
 import { keptAtTextSize, printViewport, PRINT_ROOM } from './fitAll'
 
 const card = (id: string, x: number, y: number): Node => ({ id, position: { x, y }, width: 200, height: 100, data: {} })

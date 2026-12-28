@@ -16,14 +16,14 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { DesignDiagram, DesignModel } from '../model/types';
 import { formatDay } from '../i18n/dates';
 
 /** A day as the bar says it: the way the rest of the screen does (`formatDay`). */
 const day = (value: string) => formatDay(value, 'en');
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 function model(board: Partial<DesignDiagram> = {}): DesignModel {

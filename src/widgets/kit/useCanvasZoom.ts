@@ -155,7 +155,7 @@ export function zoomCanvasInUse(how: ZoomHow): boolean {
  * or with the focus in it: everywhere else these keys keep their usual meaning.
  *
  * Returns the callback ref for the canvas's element. `wheel: false` is for a
- * canvas that already zooms on the wheel by itself, which is React Flow.
+ * canvas that already zooms on the wheel by itself, which is a board.
  * `plainKeys: false` is for one whose keymap has those keys.
  */
 export function useCanvasZoom(target: ZoomTarget, options: { wheel?: boolean; plainKeys?: boolean } = {}): (element: HTMLElement | null) => void {

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useEffect } from 'react';
-import { useStore, useStoreApi } from '@xyflow/react';
+import { useFlowStore, useFlowStoreApi } from '../../flow';
 import { slideAlong, spreadLabels } from '../../widgets/kit/labelSpread';
 import { useRouteEditing } from './RouteEditingContext';
 
@@ -20,8 +20,8 @@ export function LabelSpread({ maxMove, alongLine = false }: {
   /** A label that covers a box first slides along its own line to where it is clear, and only then spreads. */
   alongLine?: boolean
 } = {}) {
-  const flow = useStoreApi();
-  const edges = useStore((state) => state.edges);
+  const flow = useFlowStoreApi();
+  const edges = useFlowStore((state) => state.edges);
   // Turning the labels on adds them all with no line changing.
   const { showLabels } = useRouteEditing();
   useEffect(() => {
@@ -37,7 +37,7 @@ export function LabelSpread({ maxMove, alongLine = false }: {
         const inner = (label.firstElementChild ?? label).getBoundingClientRect();
         return { id: String(index), x: inner.x - nudged(label, 'x') * zoom, y: inner.y - nudged(label, 'y') * zoom, width: inner.width, height: inner.height };
       });
-      const cards = [...root.querySelectorAll<HTMLElement>('.react-flow__node:not(.react-flow__node-applicationBoundary)')].map((card, index) => {
+      const cards = [...root.querySelectorAll<HTMLElement>('.lv-flow__node:not(.lv-flow__node-applicationBoundary)')].map((card, index) => {
         const box = card.getBoundingClientRect();
         return { id: `card${index}`, x: box.x, y: box.y, width: box.width, height: box.height };
       });
@@ -86,7 +86,7 @@ const LINE_SAMPLES = 48;
 /** Points along the line a label says, on screen. */
 function lineOf(root: Element, label: HTMLElement): { x: number; y: number }[] {
   const id = label.dataset.testid?.replace(/^edge-label-/u, '');
-  const path = id === undefined ? null : root.querySelector<SVGPathElement>(`[data-testid="rf__edge-${CSS.escape(id)}"] path.react-flow__edge-path`);
+  const path = id === undefined ? null : root.querySelector<SVGPathElement>(`[data-testid="rf__edge-${CSS.escape(id)}"] path.lv-flow__edge-path`);
   const matrix = path?.getScreenCTM();
   if (!path || !matrix || typeof path.getTotalLength !== 'function') return [];
   const length = path.getTotalLength();

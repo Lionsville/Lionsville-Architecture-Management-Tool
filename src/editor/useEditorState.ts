@@ -80,7 +80,7 @@ function sameMembers(a: readonly string[], b: readonly string[]): boolean {
 }
 
 /**
- * Order-independent set equality. React Flow re-fires `onSelectionChange` with
+ * Order-independent set equality. The canvas re-fires `onSelectionChange` with
  * the *same* selection on many renders (including empty); mirroring each fire
  * into fresh state would feed a re-render → re-fire loop ("Maximum update depth
  * exceeded"). The canvas guards its emit with this.
@@ -127,9 +127,9 @@ export function selectAllContent(
 }
 
 /**
- * Fold React Flow's own selection (nodes + edges) into ours. RF knows nothing
+ * Fold the canvas's own selection (nodes + edges) into ours. It knows nothing
  * about domain groups, so picking a node or an edge clears them — but an EMPTY
- * fire must PRESERVE them: RF resets its selection right after every pane click,
+ * fire must PRESERVE them: the canvas resets its selection right after every pane click,
  * and treating that as "deselect everything" would wipe the group the click had
  * just selected, one tick later.
  */

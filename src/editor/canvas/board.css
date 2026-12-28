@@ -1,4 +1,4 @@
-/* The drawing of a board: what the kit's parts cannot say for themselves because React Flow draws them. */
+/* The drawing of a board: what the kit's parts cannot say for themselves because the canvas draws them. */
 
 /* What recedes under the focus. A line only: what is written recedes by its ink. */
 .lv-board { --focus-fade: .25; }
@@ -6,15 +6,14 @@
  * Whatever stands on a board stays in it. A page is drawn over the view in the main
  * column (`.kit-place`, z-index 3) while the board stays mounted under it; without a
  * stacking context of its own, the empty board's note and the connect hint, which sit
- * outside React Flow's, were stacked against the page and drawn over it.
+ * outside the canvas's, were stacked against the page and drawn over it.
  */
 .lv-board { isolation: isolate; }
 
 /* Decided before it is shown (`useBoardFrame`). */
-.lv-board[data-unframed] .react-flow__viewport { visibility: hidden; }
+.lv-board[data-unframed] .lv-flow__viewport { visibility: hidden; }
 
-.lv-board .react-flow__renderer,
-.lv-board .react-flow { background: var(--canvas-ground); }
+.lv-board .lv-flow { background: var(--canvas-ground); --lv-flow-mark: var(--selected-edge); }
 
 /*
  * A selected group keeps its edge's width: the heavier look is the ring drawn outside it
@@ -135,10 +134,10 @@
  * pressed as one outside is. Its head and its rim are what take it, and the whole box
  * again while a line is being drawn, so a line can still be dropped onto it (and while
  * a card is picked to end one: DiagramCanvas's PICKABLE).
- * React Flow says the wrapper's pointer-events inline, hence the !important.
+ * The canvas's own rule on a card is met here, hence the !important.
  */
-.lv-board .react-flow__node-applicationBoundary { pointer-events: none !important; }
-.lv-board[data-connecting] .react-flow__node-applicationBoundary { pointer-events: all !important; }
+.lv-board .lv-flow__node-applicationBoundary { pointer-events: none !important; }
+.lv-board .lv-flow[data-connecting] .lv-flow__node-applicationBoundary { pointer-events: all !important; }
 .lv-boundary__rim { position: absolute; pointer-events: auto; --rim: calc(8px / var(--canvas-zoom, 1)); }
 .lv-boundary__rim[data-side='top'], .lv-boundary__rim[data-side='bottom'] { left: 0; right: 0; height: var(--rim); }
 .lv-boundary__rim[data-side='left'], .lv-boundary__rim[data-side='right'] { top: 0; bottom: 0; width: var(--rim); }
@@ -296,7 +295,7 @@
 .lv-life[data-phase='retired'] { color: var(--ink-2); }
 
 /* One nub on the card under the pointer; the rest of the handles are there, and quiet. */
-.lv-board .react-flow__handle {
+.lv-board .lv-flow__handle {
   width: calc(10px / var(--canvas-zoom, 1));
   height: calc(10px / var(--canvas-zoom, 1));
   min-width: 0;
@@ -306,28 +305,28 @@
   opacity: 1;
 }
 /* A target the size a finger or a slow hand needs, on all four sides, drawn or not. */
-.lv-board .react-flow__handle::before {
+.lv-board .lv-flow__handle::before {
   content: '';
   position: absolute;
   inset: calc(-7px / var(--canvas-zoom, 1));
 }
-.lv-board .react-flow__node:hover .lv-nub.connectable,
-.lv-board .react-flow__node.selected .lv-nub.connectable,
+.lv-board .lv-flow__node:hover .lv-nub.connectable,
+.lv-board .lv-flow__node.selected .lv-nub.connectable,
 .lv-board .lv-nub.connectable:focus-visible {
   border: calc(2px / var(--canvas-zoom, 1)) solid var(--surface);
   background: var(--selected-edge);
   box-shadow: 0 0 0 calc(1px / var(--canvas-zoom, 1)) var(--selected-edge);
 }
-.lv-board .react-flow__handle.lv-side { pointer-events: none; }
-.lv-board[data-connecting] .react-flow__handle.lv-side { pointer-events: all; }
+.lv-board .lv-flow__handle.lv-side { pointer-events: none; }
+.lv-board .lv-flow[data-connecting] .lv-flow__handle.lv-side { pointer-events: all; }
 
 /* While a line is in hand every card it may land on is ringed. */
-.lv-board[data-connecting] .react-flow__node:not([data-id='__none__']) .kit-card {
+.lv-board .lv-flow[data-connecting] .lv-flow__node:not([data-id='__none__']) .kit-card {
   outline: calc(1px / var(--canvas-zoom, 1)) dashed var(--selected-edge);
   outline-offset: calc(2px / var(--canvas-zoom, 1));
 }
 /* The card the line would land on, under the pointer or by the handle it is drawn to: ringed solid and lit. */
-.lv-board[data-connecting] .react-flow__node:is(:hover, :has(.react-flow__handle.connectingto)) .kit-card {
+.lv-board .lv-flow[data-connecting] .lv-flow__node:is(:hover, :has(.lv-flow__handle.connectingto)) .kit-card {
   outline: calc(2px / var(--canvas-zoom, 1)) solid var(--selected-edge);
   background: var(--selected-soft);
 }
@@ -351,14 +350,10 @@
 .lv-board[data-kind='layer7'] .kit-linelabel:not([data-picked]) { border-color: transparent; }
 .lv-board[data-kind='layer7'] .kit-linelabel__how { display: inline; margin-inline-start: .5em; }
 
-/* The credit, on the board's ground and out of the way. */
-.lv-board .react-flow__attribution { background: transparent; color: var(--ink-2); font-size: var(--canvas-t-xs); }
-.lv-board .react-flow__attribution a { color: var(--ink-2); }
-.lv-board .react-flow__minimap { opacity: .9; }
 
 .lv-connecting { pointer-events: none; }
 .lv-started { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.lv-board[data-alt] .react-flow__node:hover .lv-side.connectable {
+.lv-board[data-alt] .lv-flow__node:hover .lv-side.connectable {
   pointer-events: all;
   border: calc(2px / var(--canvas-zoom, 1)) solid var(--surface);
   background: var(--selected-edge);
@@ -396,10 +391,10 @@
 
 /* The key gives way to the dock, wrapping its words. */
 .lv-board { container-type: inline-size; }
-.lv-board .react-flow__panel.right .kit-key { max-width: max(240px, calc(100cqw - 400px)); }
+.lv-board .lv-flow__panel.right .kit-key { max-width: max(240px, calc(100cqw - 400px)); }
 
-/* With the map up, the key stands over the map rather than on it (the map is React Flow's 150 px, in its corner). */
-.lv-board:has(.react-flow__minimap) .react-flow__panel.bottom.right:has(.kit-key) { bottom: calc(150px + 15px); }
+/* With the map up, the key stands over the map rather than on it (the map says how tall it is, in its corner). */
+.lv-board:has(.lv-flow__minimap) .lv-flow__panel.bottom.right:has(.kit-key) { bottom: calc(var(--lv-flow-map-height, 150px) + 15px); }
 
 /*
  * A key folded into its Key button stands over the dock, at the left, rather than in the right corner:
@@ -407,14 +402,14 @@
  * Fit had framed beside it. The left edge stays where it was.
  */
 @media (max-height: 60rem) {
-  .lv-board .react-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])),
-  .lv-board:has(.react-flow__minimap) .react-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])) {
+  .lv-board .lv-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])),
+  .lv-board:has(.lv-flow__minimap) .lv-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])) {
     right: auto; left: 0; bottom: calc(var(--target-min) + 2 * var(--s-1) + 2px + var(--s-2));
   }
 }
 @container kit-frame (max-width: 56rem) {
-  .lv-board .react-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])),
-  .lv-board:has(.react-flow__minimap) .react-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])) {
+  .lv-board .lv-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])),
+  .lv-board:has(.lv-flow__minimap) .lv-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])) {
     right: auto; left: 0; bottom: calc(var(--target-min) + 2 * var(--s-1) + 2px + var(--s-2));
   }
 }
@@ -427,22 +422,22 @@
 @supports (anchor-name: --lv-dock) {
   .lv-board .kit-dock { anchor-name: --lv-dock; }
   @media (max-height: 60rem) {
-    .lv-board .react-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])),
-    .lv-board:has(.react-flow__minimap) .react-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])) {
+    .lv-board .lv-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])),
+    .lv-board:has(.lv-flow__minimap) .lv-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])) {
       position-anchor: --lv-dock; margin: 0; bottom: auto; top: anchor(center); left: calc(anchor(right) + var(--s-2)); translate: 0 -50%;
     }
   }
   @container kit-frame (max-width: 56rem) {
-    .lv-board .react-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])),
-    .lv-board:has(.react-flow__minimap) .react-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])) {
+    .lv-board .lv-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])),
+    .lv-board:has(.lv-flow__minimap) .lv-flow__panel.bottom.right:has(> .kit-key[data-foldable]:not([data-unfolded])) {
       position-anchor: --lv-dock; margin: 0; bottom: auto; top: anchor(center); left: calc(anchor(right) + var(--s-2)); translate: 0 -50%;
     }
   }
 }
 
 /* A line the keyboard is on: the selected weight and a halo, so it is told from its neighbours. */
-.lv-board .react-flow__edge:focus-visible { outline: none; filter: drop-shadow(0 0 calc(2px / var(--canvas-zoom, 1)) var(--focus-ring)); }
-.lv-board .react-flow__edge:focus-visible path:not(.react-flow__edge-interaction) { stroke-width: calc(2.5px / var(--canvas-zoom, 1)) !important; stroke: var(--selected-edge); }
+.lv-board .lv-flow__edge:focus-visible { outline: none; filter: drop-shadow(0 0 calc(2px / var(--canvas-zoom, 1)) var(--focus-ring)); }
+.lv-board .lv-flow__edge:focus-visible path:not(.lv-flow__edge-interaction) { stroke-width: calc(2.5px / var(--canvas-zoom, 1)) !important; stroke: var(--selected-edge); }
 
 /* A group's heading, reached by the keyboard or handed the focus back by its colour popover: the kit's ring, not the system's. */
 .lv-group__name:focus { outline: none; }
@@ -461,6 +456,6 @@
   .lv-print-sheet:last-child { break-after: auto; }
   .lv-print-sheet__clip { position: absolute; overflow: hidden; }
   .lv-print-sheet__clip > .lv-board { position: absolute !important; inset: 0; }
-  .lv-print-sheet .react-flow__background, .lv-print-sheet .react-flow__panel, .lv-print-sheet .react-flow__minimap { display: none !important; }
+  .lv-print-sheet .lv-flow__background, .lv-print-sheet .lv-flow__panel, .lv-print-sheet .lv-flow__minimap { display: none !important; }
   .lv-print-sheet__note { position: absolute; left: 12px; bottom: 0; margin: 0; font-size: var(--t-small); color: var(--ink-2); }
 }

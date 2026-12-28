@@ -13,7 +13,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AgentAnswer, AgentRequest } from '../agent/tools'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { laidOut } from '../model/testFixtures'
 import type { DesignElement } from '../model/types'
 import { controlSelector } from '../platform/controlNames'
@@ -24,7 +24,7 @@ import { heldRepositories } from './testing/heldRepositories'
 import { renderApp } from './testing/renderShell'
 
 configure({ asyncUtilTimeout: 5_000 })
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 
 const TODAY = '2026-10-11'
@@ -78,7 +78,7 @@ const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) 
 
 async function pick(id: string) {
   const card = await waitFor(() => {
-    const found = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)
+    const found = document.querySelector<HTMLElement>(`.lv-flow__node[data-id="${id}"]`)
     expect(found, id).not.toBeNull()
     return found!
   })

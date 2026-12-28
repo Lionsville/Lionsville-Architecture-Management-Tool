@@ -20,16 +20,16 @@ import { answering, heldRepositories } from '../app/testing/heldRepositories'
 import { laidOut } from '../model/testFixtures'
 import type { ScopeSnapshot } from '../projects/scope'
 import { renderApp } from '../app/testing/renderShell'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { pressRowMenu } from '../app/testing/rowMenu'
 import { chooseValue } from '../widgets/kit/testing/select'
 
 afterEach(() => cleanup())
 // A home's *Open* mounts the canvas, which asks jsdom for the pieces it has
 // not got. Installed once for the file: a test that mounts it before the
-// shims are there throws inside React Flow, and the error boundary's
+// shims are there throws inside the canvas, and the error boundary's
 // recreate is a stack trace on stderr and a second mount nobody asked for.
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 const TODAY = () => '2026-09-12'
 const board = () => laidOut({ id: 'l7', kind: 'layer7' as const, name: 'L7', placements: [] })

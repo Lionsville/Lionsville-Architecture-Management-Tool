@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import type { Node, NodeProps } from '@xyflow/react';
+import type { Node, NodeProps } from '../../flow';
 import type { AspectConfigEntry, DesignElement, PlacedNode, Lifecycle } from '../../model/types';
 import type { OverlayMark } from '../theme/overlayColors';
 

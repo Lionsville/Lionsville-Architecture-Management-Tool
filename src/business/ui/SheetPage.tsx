@@ -4,7 +4,7 @@
 /**
  * The business architecture, on one page (ADR-0012 §6).
  *
- * A page, not a canvas: no React Flow, no drag, no router, no geometry. Every
+ * A page, not a canvas: no `flow/`, no drag, no router, no geometry. Every
  * position on it is derived from the model's own trees by `business/sheet.ts`,
  * and this file turns that answer into rows. The split is deliberate: the
  * arithmetic is tested in node, and a second drawing of the same page (the PNG an

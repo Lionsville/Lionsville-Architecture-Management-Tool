@@ -6,7 +6,7 @@ import { placedNodes, placementRect } from '../../../model/placement';
 import { nodeFigure } from '../../../model/kinds';
 import type { MenuActionHost } from './types';
 
-/** Measured rect of a node when React Flow has one, else the placement's. */
+/** Measured rect of a node when the canvas has one, else the placement's. */
 export function rectOf(host: MenuActionHost, elementId: ElementId): Rect | undefined {
   const measured = host.nodeBounds().find((n) => n.id === elementId);
   if (measured && measured.width > 0 && measured.height > 0) return measured;

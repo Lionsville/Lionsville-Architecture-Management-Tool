@@ -28,10 +28,10 @@ export async function exportDiagramPng(options: ExportDiagramPngOptions): Promis
   // The rasteriser arrives with the first picture taken, not in the first download.
   const { toCanvas } = await import('html-to-image');
   const viewport =
-    options.container.querySelector<HTMLElement>('.react-flow__viewport') ??
-    (options.container.classList.contains('react-flow__viewport') ? options.container : null);
+    options.container.querySelector<HTMLElement>('.lv-flow__viewport') ??
+    (options.container.classList.contains('lv-flow__viewport') ? options.container : null);
   if (!viewport) {
-    throw new Error('exportDiagramPng: no React Flow viewport found inside container');
+    throw new Error('exportDiagramPng: no canvas viewport found inside container');
   }
 
   const bounds = options.bounds ?? measureNodeBounds(viewport);
@@ -106,7 +106,7 @@ export async function exportDiagramPng(options: ExportDiagramPngOptions): Promis
 }
 
 /** What the editor draws to work on a board, never part of a picture of it. */
-const EDITOR_CHROME = ['react-flow__handle', 'react-flow__resize-control', 'kit-card__nub', 'react-flow__nodesselection', 'react-flow__selection'];
+const EDITOR_CHROME = ['lv-flow__handle', 'lv-flow__resize-control', 'kit-card__nub', 'lv-flow__nodesselection', 'lv-flow__selection'];
 
 /** Kept in a picture: anything but the editor's marks (html-to-image asks of every node it clones). */
 export function notEditorChrome(node: Node): boolean {
@@ -264,7 +264,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
  * (each node carries `translate(x, y)` in flow coordinates).
  */
 function measureNodeBounds(viewport: HTMLElement): Rect {
-  const nodes = viewport.querySelectorAll<HTMLElement>('.react-flow__node');
+  const nodes = viewport.querySelectorAll<HTMLElement>('.lv-flow__node');
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;

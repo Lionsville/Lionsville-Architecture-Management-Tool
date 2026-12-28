@@ -29,8 +29,8 @@ describe('what stays under the focus', () => {
 
   it('names what is kept, so what recedes needs no render of its own, and recedes words by ink', () => {
     const sheet = focusSheet({ nodes: new Set(['a"b']), lines: new Set(['ab']) });
-    expect(sheet).toContain('.react-flow__node:not([data-id="a\\"b"])');
-    expect(sheet).toContain('.react-flow__edge:not([data-id="ab"])');
+    expect(sheet).toContain('.lv-flow__node:not([data-id="a\\"b"])');
+    expect(sheet).toContain('.lv-flow__edge:not([data-id="ab"])');
     expect(sheet).toContain('color:var(--ink-dim)');
     expect(sheet).not.toMatch(/kit-card\{[^}]*opacity/);
   });
@@ -48,7 +48,7 @@ describe('what Find matches', () => {
 
   it('rings every card that matches, and the one Enter takes heavier', () => {
     const sheet = foundSheet({ ids: ['a', 'b'], active: 'b' });
-    expect(sheet).toContain('.react-flow__node[data-id="a"] .kit-card,.lv-board .react-flow__node[data-id="b"] .kit-card{outline:2px solid var(--accent)');
-    expect(sheet).toContain('.lv-board .react-flow__node[data-id="b"] .kit-card{outline-width:4px}');
+    expect(sheet).toContain('.lv-flow__node[data-id="a"] .kit-card,.lv-board .lv-flow__node[data-id="b"] .kit-card{outline:2px solid var(--accent)');
+    expect(sheet).toContain('.lv-board .lv-flow__node[data-id="b"] .kit-card{outline-width:4px}');
   });
 });

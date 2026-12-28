@@ -104,7 +104,10 @@ export interface NodeTokens {
     bg: string;
     mask: string;
     node: string;
-    nodeBorder: string;
+    /** A line between two cards. */
+    line: string;
+    /** A band of the board, under its cards. */
+    band: string;
   };
 }
 
@@ -260,9 +263,11 @@ function buildTokens(theme: Theme): NodeTokens {
     },
     minimap: {
       bg: colours.surface,
-      mask: alpha(text, dark ? 0.5 : 0.12),
-      node: alpha(text, dark ? 0.35 : 0.22),
-      nodeBorder: colours.line,
+      // Light: the frame says what is in view, and the rest of the board is still there to read.
+      mask: alpha(text, dark ? 0.12 : 0.08),
+      node: alpha(text, dark ? 0.5 : 0.4),
+      line: alpha(text, dark ? 0.3 : 0.22),
+      band: alpha(text, 0.05),
     },
   };
 }

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useCallback, useMemo, useState } from 'react';
-import { useReactFlow } from '@xyflow/react';
+import { useFlow } from '../../flow';
 import type { Point } from '../../model/types';
 import type { MenuTarget } from './menuItems';
 
@@ -39,7 +39,7 @@ export interface ContextMenuApi {
  * up and the item must still land where the user clicked.
  */
 export function useContextMenu(): ContextMenuApi {
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition } = useFlow();
   const [state, setState] = useState<ContextMenuState | null>(null);
 
   const openAt = useCallback(

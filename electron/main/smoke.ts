@@ -700,7 +700,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
       document.querySelector('[data-testid="example-keep"]').click()
       await ${waitFor(`!document.querySelector('[data-testid="example-keep"]') && (document.querySelector('[data-testid="organisation-name"]') || {}).textContent === ${JSON.stringify(EXAMPLE.organisation)} && 'kept'`, 'the example to be kept as the organisation')}
       location.hash = ${JSON.stringify(`#/${EXAMPLE.landscape}/-/board/landscape`)}
-      return await ${waitFor("document.querySelector('.react-flow') && 'canvas mounted'", 'the canvas to mount')}
+      return await ${waitFor("document.querySelector('.lv-flow') && 'canvas mounted'", 'the canvas to mount')}
     })()`)
 
   const onDisk = (directory: DesktopDirectory, path: string) => readFile(join(directory.root, path), 'utf8')
@@ -917,7 +917,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
   results.push(await checkHere('Back after opening a scope from a home returns to that home, and Forward to the scope', async () => {
     // The address as the app writes it (ADR-0033, amended 17 October 2026): `#/<scope>/-/board/<view>`.
     const landscapeHash = writePlace({ scope: EXAMPLE.landscape, page: 'board' })
-    const onBoard = `location.hash.startsWith(${JSON.stringify(landscapeHash)}) && document.querySelector('.react-flow')`
+    const onBoard = `location.hash.startsWith(${JSON.stringify(landscapeHash)}) && document.querySelector('.lv-flow')`
     /** The bar's two, as a person sees them: which of Back and Forward can be pressed. */
     const bar = async () => JSON.parse(await page(`(() => {
       const two = [...document.querySelectorAll('[data-testid="back-forward"] button')]
@@ -940,7 +940,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
     sendCommand({ type: 'back' })
     const home = await page(waitFor(`(() => {
       const cards = document.querySelector('[data-testid="organisation-cards"]')
-      return cards && !document.querySelector('.react-flow') && location.hash.endsWith('/-/home') && location.hash
+      return cards && !document.querySelector('.lv-flow') && location.hash.endsWith('/-/home') && location.hash
     })()`, 'a home after Back'))
     await expectBar('on the home after Back', { forward: true })
     await page(`(() => { document.querySelectorAll('[data-testid="back-forward"] button')[1].click(); return 'pressed' })()`)
@@ -954,8 +954,8 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
 
   results.push(await check(window, 'the canvas renders nodes and routed edges', `
     ${waitFor(`(() => {
-      const nodes = document.querySelectorAll('.react-flow__node').length
-      const edges = [...document.querySelectorAll('.react-flow__edge path.react-flow__edge-path')]
+      const nodes = document.querySelectorAll('.lv-flow__node').length
+      const edges = [...document.querySelectorAll('.lv-flow__edge path.lv-flow__edge-path')]
       if (!nodes || !edges.length) return null
       ${'' /* A routed orthogonal edge is a run of segments — lines with rounded
               corners, so L and Q both appear. The straight-line fallback the
@@ -1022,7 +1022,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
           if (!button) throw new Error('no export button found')
           ${'' /* Tidy, one check above, moves every node. Capturing while it settles
                   photographs a layout nobody would recognise. */}
-          const positions = () => [...document.querySelectorAll('.react-flow__node')]
+          const positions = () => [...document.querySelectorAll('.lv-flow__node')]
             .map((n) => n.style.transform).join('|')
           let last = ''
           for (let settled = 0; settled < 3; settled += 1) {
@@ -1289,7 +1289,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
     addedId = added.id
     if (added.diagramId !== EXAMPLE.activeDiagram) throw new Error(`drawn on ${added.diagramId}`)
     const onBoard = await page(waitFor(
-      `[...document.querySelectorAll('.react-flow__node')].some((n) => (n.textContent || '').includes(${JSON.stringify(ADDED)})) && 'on the board'`,
+      `[...document.querySelectorAll('.lv-flow__node')].some((n) => (n.textContent || '').includes(${JSON.stringify(ADDED)})) && 'on the board'`,
       'the new card to appear'))
     const activity = await agent<{ steps: { by?: string; origin?: string; label?: string; what?: string }[] }>('activity.list', { limit: 1 })
     const newest = activity.steps[0]
@@ -1412,7 +1412,7 @@ export async function runSmoke(window: BrowserWindow, shown: { readyToShow(): bo
         await ${waitFor(`(document.querySelector('[data-testid="organisation-name"]') || {}).textContent === ${JSON.stringify(EXAMPLE.landscapeName)}
           && document.querySelector('[data-testid="board-${EXAMPLE.activeDiagram}"]') && 'its home'`, 'the landscape home with its board')}
         press(document.querySelector('[data-testid="board-${EXAMPLE.activeDiagram}"]'))
-        return await ${waitFor("document.querySelector('.react-flow') && 'canvas mounted'", 'the canvas to mount')}
+        return await ${waitFor("document.querySelector('.lv-flow') && 'canvas mounted'", 'the canvas to mount')}
       })()`)
     const current = await agent<{ path?: string; activeDiagramId?: string }>('project.current')
     if (current.path !== EXAMPLE.landscape) throw new Error(`open is ${current.path}`)

@@ -5,7 +5,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { ReactFlowProvider } from '@xyflow/react';
+import { FlowProvider } from '../../flow';
 import type { ComponentType } from 'react';
 import { ActorNode } from './ActorNode';
 import { ApplicationBoundaryNode } from './ApplicationBoundaryNode';
@@ -15,7 +15,7 @@ import { ExternalSystemNode } from './ExternalSystemNode';
 import { InputChannelNode } from './InputChannelNode';
 import { ManagementToolNode } from './ManagementToolNode';
 import { LogoLibraryProvider } from './logoRegistry';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import type { DesignElement } from '../../model/types';
 import { FIGURE_MEANS } from '../../model/kinds';
 import type { NodeFigure } from '../../model/kinds';
@@ -40,22 +40,22 @@ import { testResizeLimits } from './nodeTestData';
  */
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 afterEach(() => cleanup());
 
 function withProviders(node: React.ReactNode) {
   return render(
     <ThemeProvider theme={createTheme()}>
-      <ReactFlowProvider>
+      <FlowProvider>
         <div style={{ width: '220px', height: '150px' }}>{node}</div>
-      </ReactFlowProvider>
+      </FlowProvider>
     </ThemeProvider>,
   );
 }
 
 /**
- * The props React Flow hands a node of this figure. The element under it is
+ * The props the canvas hands a node of this figure. The element under it is
  * what the figure means (`FIGURE_MEANS`) — an external system is an application
  * nobody here owns — so the node is rendered over the model it would really have.
  */
@@ -151,11 +151,11 @@ describe('uploaded marks get a backing plate on dark, and only on dark', () => {
   function inMode(mode: 'light' | 'dark', iconKey: string) {
     return render(
       <ThemeProvider theme={createTheme({ palette: { mode } })}>
-        <ReactFlowProvider>
+        <FlowProvider>
           <LogoLibraryProvider value={library}>
             <ApplicationCardNode {...props('application', { iconKey })} />
           </LogoLibraryProvider>
-        </ReactFlowProvider>
+        </FlowProvider>
       </ThemeProvider>,
     );
   }
@@ -210,11 +210,11 @@ describe.each(FIGURES)('$name uploaded logo slot', ({ figure, Node }) => {
   function withLibrary(node: React.ReactNode, value = library) {
     return render(
       <ThemeProvider theme={createTheme()}>
-        <ReactFlowProvider>
+        <FlowProvider>
           <LogoLibraryProvider value={value}>
             <div style={{ width: '220px', height: '150px' }}>{node}</div>
           </LogoLibraryProvider>
-        </ReactFlowProvider>
+        </FlowProvider>
       </ThemeProvider>,
     );
   }

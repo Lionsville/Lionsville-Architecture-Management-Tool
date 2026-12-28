@@ -4,7 +4,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import { usePointerDrag, type PointerDragHandlers } from './usePointerDrag';
 
 /**
@@ -15,7 +15,7 @@ import { usePointerDrag, type PointerDragHandlers } from './usePointerDrag';
  * listeners the hook puts on the captured element. Same trick as
  * `Layer7Canvas.groupMenu.test.tsx`.
  */
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 function pointer(type: string, init: MouseEventInit = {}) {

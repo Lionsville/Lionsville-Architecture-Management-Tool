@@ -15,7 +15,8 @@ import { describe, expect, it } from 'vitest'
 
 const SOURCE = /\.(tsx?)$/
 const NOT_SHIPPED = /\.(test|spec|contract)\.|\/testing\//
-const THE_ONE_PLACE = 'src/widgets/kit/keys.ts'
+/** The kit, and the canvas, which imports nothing and so says its own once. */
+const SAID_IN = ['src/widgets/kit/keys.ts', 'src/flow/ui/chord.ts']
 
 function sources(under: string, out: string[] = []): string[] {
   for (const name of readdirSync(under)) {
@@ -36,7 +37,7 @@ describe('a modifier check outside the kit', () => {
   const found = ['src', 'electron']
     .flatMap((top) => sources(join(root, top)))
     .map((path) => ({ file: relative(root, path), lines: eitherModifier(readFileSync(path, 'utf8')) }))
-    .filter(({ file, lines }) => lines.length > 0 && file !== THE_ONE_PLACE)
+    .filter(({ file, lines }) => lines.length > 0 && !SAID_IN.includes(file))
 
   it('is found by the rule', () => {
     expect(eitherModifier('if ((event.metaKey || event.ctrlKey) && key === "k")')).toHaveLength(1)

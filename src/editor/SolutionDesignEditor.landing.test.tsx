@@ -8,20 +8,20 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { DesignElement, DesignModel, Relation } from '../model/types';
 
 /**
- * The end a landing drag may take hold of, as React Flow renders it
+ * The end a landing drag may take hold of, as the canvas renders it
  * (ADR-0013, redone).
  *
- * `graph.landing.test.ts` pins what the projection SAYS; this pins that React
- * Flow does what it says — one reconnect anchor on a boundary line, at the
+ * `graph.landing.test.ts` pins what the projection SAYS; this pins that the
+ * canvas does what it says — one reconnect anchor on a boundary line, at the
  * boundary, and none on the far end. That half had no test, and the gesture
  * lives or dies on it: an anchor that is not drawn cannot be grabbed.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 const measured = () => act(async () => {});
 afterEach(() => cleanup());
 
@@ -75,9 +75,9 @@ function renderEditor(relations: Relation[], overrides: Partial<HostedEditorProp
   return { ...view, host };
 }
 
-/** The reconnect anchors React Flow drew on one line, by which end each is. */
+/** The reconnect anchors the canvas drew on one line, by which end each is. */
 const anchors = (id: string) =>
-  Array.from(screen.getByTestId(`rf__edge-${id}`).querySelectorAll('.react-flow__edgeupdater'))
+  Array.from(screen.getByTestId(`rf__edge-${id}`).querySelectorAll('.lv-flow__edgeupdater'))
     .map((a) => (a.getAttribute('class') ?? '').includes('edgeupdater-target') ? 'target' : 'source');
 
 describe('the anchor a landing drag grabs', () => {

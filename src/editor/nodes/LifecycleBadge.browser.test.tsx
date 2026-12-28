@@ -27,7 +27,7 @@ afterEach(() => {
   host?.remove()
 })
 
-/** Drawn as React Flow draws a board: the canvas scaled by the zoom, and the zoom said to the CSS. */
+/** Drawn as a board is drawn: the canvas scaled by the zoom, and the zoom said to the CSS. */
 async function onBoard(zoom: number, children: ReactNode): Promise<HTMLElement> {
   host = document.createElement('div')
   for (const [name, value] of Object.entries({ ...tokenVariables('light'), '--canvas-zoom': String(zoom) })) host.style.setProperty(name, value)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import { useNodes, ViewportPortal } from '@xyflow/react';
+import { useNodes, ViewportPortal } from '../../flow';
 import { useStrings } from '../../i18n/LanguageContext';
 import { deploymentBoxes } from '../../model/deployment';
 import type { PlatformTree } from '../../model/deployment';
@@ -16,7 +16,7 @@ import type { DesignDiagram, DesignModel, ElementId, Rect } from '../../model/ty
  *
  * Derived, never stored, never dragged: `model/deployment.ts` says which
  * containers are in which box and how deep it sits, and this measures the
- * members as React Flow has them RIGHT NOW, so the box follows a card the
+ * members as the canvas has them RIGHT NOW, so the box follows a card the
  * moment it is dropped and there is no geometry to keep in step. The boxes are
  * `pointer-events: none` throughout — there is nothing to click, because there
  * is nothing about a derived box a person could change here. What it says is

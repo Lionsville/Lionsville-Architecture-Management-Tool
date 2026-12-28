@@ -76,7 +76,7 @@ import { relative } from 'node:path'
  * so `platform`'s shorter row must not be the one left standing.
  */
 const MODULES = [
-  'model', 'layout', 'i18n', 'platform', 'platform/node', 'widgets', 'people', 'documentation', 'comments', 'principles', 'blocks', 'decisions', 'observations',
+  'model', 'layout', 'flow', 'i18n', 'platform', 'platform/node', 'widgets', 'people', 'documentation', 'comments', 'principles', 'blocks', 'decisions', 'observations',
   'operating', 'roadmap', 'business', 'technology', 'search', 'projects', 'editor', 'agent', 'ports', 'adapters', 'providers',
   'help', 'session', 'units', 'guidance', 'organisation', 'app',
   'composed/process', 'composed/node', 'composed/renderer', 'composed/testing',
@@ -88,6 +88,8 @@ const isSurface = (module) => module.startsWith('composed/')
 const MAY_IMPORT = {
   model: ['i18n', 'platform'],
   layout: ['model', 'i18n', 'platform'],
+  // The canvas (ADR-0053): React and rectangles. It imports nothing of this tree, so it can be lifted out of it whole.
+  flow: [],
   i18n: [],
   platform: ['i18n'],
   'platform/node': ['model', 'i18n', 'platform', 'projects'],
@@ -111,10 +113,10 @@ const MAY_IMPORT = {
   operating: ['model', 'i18n', 'platform', 'widgets', 'documentation'],
   roadmap: ['model', 'i18n', 'platform', 'widgets', 'documentation', 'decisions', 'people', 'comments', 'principles'],
   business: ['model', 'i18n', 'platform', 'widgets', 'documentation'],
-  technology: ['model', 'i18n', 'platform', 'widgets'],
+  technology: ['model', 'flow', 'i18n', 'platform', 'widgets'],
   search: ['model', 'i18n', 'platform', 'widgets', 'documentation', 'decisions', 'observations', 'roadmap'],
   projects: ['model', 'i18n', 'platform', 'decisions', 'observations', 'ports', 'people'],
-  editor: ['model', 'layout', 'i18n', 'platform', 'widgets', 'documentation', 'search', 'people', 'comments', 'principles', 'blocks'],
+  editor: ['model', 'layout', 'flow', 'i18n', 'platform', 'widgets', 'documentation', 'search', 'people', 'comments', 'principles', 'blocks'],
   agent: ['model', 'layout', 'i18n', 'platform', 'documentation', 'decisions', 'observations', 'business', 'search', 'people', 'comments', 'principles'],
   ports: ['model', 'platform', 'projects', 'agent', 'people'],
   adapters: ['model', 'platform', 'projects', 'ports', 'agent', 'observations', 'people'],
@@ -152,6 +154,7 @@ const MAY_IMPORT = {
 const WHY = {
   model: 'The model is the bottom of the tree: the words and the platform are all it may know.',
   layout: 'Layout computes geometry over the model. It draws nothing and stores nothing.',
+  flow: 'The canvas knows cards, lines and a window over them: no model, no words and no kit. What a card means and what a line says reach it as props.',
   i18n: 'The words know nobody — every module hands its own slice to the registry.',
   platform: 'A refusal, a diagnostic, the window. Everything may read it, so it may read almost nothing.',
   'platform/node': 'Node and nothing else: `node:` lives here, so this folder may read the pure modules — and, of the implementations, only the folder\'s own format (`adapters/folder/format/`, ADR-0031 §4) — and is imported by no module at all: only by a process that has a node under it (electron/main, or a build composed from this one).',
@@ -187,7 +190,7 @@ const WHY = {
 }
 
 /**
- * Which modules compute and nothing else. React, MUI, Emotion or React Flow in
+ * Which modules compute and nothing else. React, MUI, Emotion or the canvas in
  * one of these means a node test has to boot a DOM to ask where a box goes —
  * which is how thirteen pure files ended up importing a canvas library for four
  * strings.
@@ -198,7 +201,7 @@ const WHY = {
  * stop applying to exactly the modules that most need it.
  */
 const PURE = ['model', 'layout', 'platform', 'platform/node', 'ports', 'projects', 'i18n', 'agent', 'composed/process', 'composed/node']
-const SCREEN_PACKAGES = ['react', 'react-dom', 'react/*', '@mui/*', '@emotion/*', '@xyflow/*']
+const SCREEN_PACKAGES = ['react', 'react-dom', 'react/*', '@mui/*', '@emotion/*']
 
 /**
  * The barrels that carry a page, and so are not a way in for a module that
@@ -595,11 +598,11 @@ export const GROWN = {
   'src/documentation/ui/BpmnBlock.tsx': { complexity: 41 },
   'src/documentation/ui/DocumentationPage.tsx': { complexity: 26 },
   'src/editor/EditorToolbar.tsx': { complexity: 26, lines: 181 },
-  'src/editor/canvas/DiagramCanvas.tsx': { complexity: 29, lines: 1014 },
+  'src/editor/canvas/DiagramCanvas.tsx': { complexity: 29, lines: 1010 },
   'src/editor/canvas/DomainGroupLayer.tsx': { lines: 188 },
   'src/editor/canvas/Layer7Canvas.tsx': { lines: 189 },
   'src/editor/canvas/ZoneLayer.tsx': { lines: 203 },
-  'src/editor/edges/FloatingEdge.tsx': { complexity: 58, lines: 471 },
+  'src/editor/edges/FloatingEdge.tsx': { complexity: 57, lines: 471 },
   'src/editor/graph.ts': { complexity: 37 },
   'src/editor/use-canvas-shortcuts.ts': { complexity: 33 },
   'src/editor/useEditorState.ts': { lines: 726 },

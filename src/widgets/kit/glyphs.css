@@ -8,16 +8,16 @@
  * it sits in, and not at 14 px beside it. A canvas keeps its own px: its zoom
  * is what makes it larger.
  */
-:where(svg[aria-hidden][width='10']):not(.react-flow *) { width: 0.625rem; height: 0.625rem; }
-:where(svg[aria-hidden][width='11']):not(.react-flow *) { width: 0.6875rem; height: 0.6875rem; }
-:where(svg[aria-hidden][width='12']):not(.react-flow *) { width: 0.75rem; height: 0.75rem; }
-:where(svg[aria-hidden][width='13']):not(.react-flow *) { width: 0.8125rem; height: 0.8125rem; }
-:where(svg[aria-hidden][width='14']):not(.react-flow *) { width: 0.875rem; height: 0.875rem; }
-:where(svg[aria-hidden][width='15']):not(.react-flow *) { width: 0.9375rem; height: 0.9375rem; }
-:where(svg[aria-hidden][width='16']):not(.react-flow *) { width: 1rem; height: 1rem; }
-:where(svg[aria-hidden][width='18']):not(.react-flow *) { width: 1.125rem; height: 1.125rem; }
-:where(svg[aria-hidden][width='20']):not(.react-flow *) { width: 1.25rem; height: 1.25rem; }
+:where(svg[aria-hidden][width='10']):not(.lv-flow *) { width: 0.625rem; height: 0.625rem; }
+:where(svg[aria-hidden][width='11']):not(.lv-flow *) { width: 0.6875rem; height: 0.6875rem; }
+:where(svg[aria-hidden][width='12']):not(.lv-flow *) { width: 0.75rem; height: 0.75rem; }
+:where(svg[aria-hidden][width='13']):not(.lv-flow *) { width: 0.8125rem; height: 0.8125rem; }
+:where(svg[aria-hidden][width='14']):not(.lv-flow *) { width: 0.875rem; height: 0.875rem; }
+:where(svg[aria-hidden][width='15']):not(.lv-flow *) { width: 0.9375rem; height: 0.9375rem; }
+:where(svg[aria-hidden][width='16']):not(.lv-flow *) { width: 1rem; height: 1rem; }
+:where(svg[aria-hidden][width='18']):not(.lv-flow *) { width: 1.125rem; height: 1.125rem; }
+:where(svg[aria-hidden][width='20']):not(.lv-flow *) { width: 1.25rem; height: 1.25rem; }
 
 /* The native ticks of a list and a form, which a browser draws at 13 px whatever the text. */
 /* Of no weight, so a part that sizes its own ticks (a list's, in rem) keeps them. */
-:where(input[type='checkbox']:not(.react-flow *):not(.kit-switch__input), input[type='radio']:not(.react-flow *)) { width: 1em; height: 1em; }
+:where(input[type='checkbox']:not(.lv-flow *):not(.kit-switch__input), input[type='radio']:not(.lv-flow *)) { width: 1em; height: 1em; }

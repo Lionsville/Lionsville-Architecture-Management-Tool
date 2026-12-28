@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { DesignElement, DesignModel, Relation } from '../model/types';
 
 /**
@@ -20,7 +20,7 @@ import type { DesignElement, DesignModel, Relation } from '../model/types';
  * shows is theirs to change even where the writing is not.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 const measured = () => act(async () => {});
 afterEach(() => cleanup());
 

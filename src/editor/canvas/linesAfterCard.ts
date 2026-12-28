@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 /**
- * A card's lines come next after it in the tab order (4.0.0 review, C9). React
- * Flow draws every line ahead of every card, so the lines of the card selected,
+ * A card's lines come next after it in the tab order (4.0.0 review, C9). The
+ * canvas draws every line ahead of every card, so the lines of the card selected,
  * which take a tab, sat before all of the cards: Tab from a card went on to the
  * next card, and its lines were two dozen Shift+Tabs away. Tab on the selected
  * card now goes to its first line, from line to line, and from its last line on
@@ -12,7 +12,7 @@
  */
 import { useEffect } from 'react';
 import type { RefObject } from 'react';
-import { useStoreApi } from '@xyflow/react';
+import { useFlowStoreApi } from '../../flow';
 import { chordHeld } from '../../widgets/kit/keys';
 
 const quoted = (id: string) => `"${id.replace(/["\\]/g, '\\$&')}"`;
@@ -40,30 +40,30 @@ export function cardBefore(order: readonly string[], card: string): string | und
 
 /** The lines of `home` that take a tab, in the order they are drawn. */
 function linesOf(element: HTMLElement, edges: readonly { id: string; source: string; target: string }[], home: string): string[] {
-  return [...element.querySelectorAll<HTMLElement>('.react-flow__edge[tabindex="0"]')]
+  return [...element.querySelectorAll<HTMLElement>('.lv-flow__edge[tabindex="0"]')]
     .map((one) => one.dataset.id ?? '')
     .filter((id) => edges.some((one) => one.id === id && (one.source === home || one.target === home)));
 }
 
 /** Shift+Tab from the card after the selected one: to that card's last line, where it has one. */
 function backIntoLines(element: HTMLElement, card: string, selected: readonly string[], edges: readonly { id: string; source: string; target: string }[]): HTMLElement | undefined {
-  const order = [...element.querySelectorAll<HTMLElement>('.react-flow__node[tabindex="0"]')].map((one) => one.dataset.id ?? '');
+  const order = [...element.querySelectorAll<HTMLElement>('.lv-flow__node[tabindex="0"]')].map((one) => one.dataset.id ?? '');
   const before = cardBefore(order, card);
   if (before === undefined || !selected.includes(before)) return undefined;
   const last = linesOf(element, edges, before).at(-1);
-  return last === undefined ? undefined : element.querySelector<HTMLElement>(`.react-flow__edge[data-id=${quoted(last)}]`) ?? undefined;
+  return last === undefined ? undefined : element.querySelector<HTMLElement>(`.lv-flow__edge[data-id=${quoted(last)}]`) ?? undefined;
 }
 
 export function useLinesAfterCard(container: RefObject<HTMLDivElement | null>): void {
-  const flow = useStoreApi();
+  const flow = useFlowStoreApi();
   useEffect(() => {
     const element = container.current;
     if (!element) return undefined;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || event.altKey || chordHeld(event) || event.defaultPrevented) return;
       const active = document.activeElement as HTMLElement | null;
-      const node = active?.closest<HTMLElement>('.react-flow__node');
-      const edge = active?.closest<HTMLElement>('.react-flow__edge');
+      const node = active?.closest<HTMLElement>('.lv-flow__node');
+      const edge = active?.closest<HTMLElement>('.lv-flow__edge');
       const { nodes, edges } = flow.getState();
       const selected = nodes.filter((one) => one.selected).map((one) => one.id);
       const at = node?.dataset.id !== undefined ? { kind: 'card' as const, id: node.dataset.id } : edge?.dataset.id !== undefined ? { kind: 'line' as const, id: edge.dataset.id } : undefined;
@@ -80,10 +80,10 @@ export function useLinesAfterCard(container: RefObject<HTMLDivElement | null>): 
       if (next === undefined) return;
       let target: HTMLElement | null | undefined;
       if (next === 'after') {
-        const cards = [...element.querySelectorAll<HTMLElement>('.react-flow__node[tabindex="0"]')];
+        const cards = [...element.querySelectorAll<HTMLElement>('.lv-flow__node[tabindex="0"]')];
         target = cards[cards.findIndex((one) => one.dataset.id === home) + 1];
       } else {
-        target = element.querySelector<HTMLElement>(`.react-flow__${next.kind === 'card' ? 'node' : 'edge'}[data-id=${quoted(next.id)}]`);
+        target = element.querySelector<HTMLElement>(`.lv-flow__${next.kind === 'card' ? 'node' : 'edge'}[data-id=${quoted(next.id)}]`);
       }
       if (!target) return;
       event.preventDefault();

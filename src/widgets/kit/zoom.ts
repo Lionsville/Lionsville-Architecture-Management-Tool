@@ -5,7 +5,7 @@
  * How far a canvas zooms and what each input means, for every canvas alike.
  *
  * React-free, so the sums are tested in node and a canvas of any make can use
- * them: a board, whose viewport is React Flow's, and a picture in a scrolling
+ * them: a board, whose viewport is `flow/`'s, and a picture in a scrolling
  * window, whose zoom is a number on a state.
  */
 import { chordHeld } from './keys'

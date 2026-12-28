@@ -47,7 +47,7 @@ const ROOT = resolve(SRC, '..')
 const ENTRIES = ['handle.ts', 'tools.ts', 'driving.ts', 'mcpProtocol.ts']
 
 /** The packages a screen is made of. Any of them, anywhere in the chain, is the bug. */
-const DRAWS = [/^react$/, /^react-dom/, /^@mui\//, /^@emotion\//, /^@xyflow\//, /^html-to-image$/]
+const DRAWS = [/^react$/, /^react-dom/, /^@mui\//, /^@emotion\//, /^html-to-image$/]
 
 /**
  * The modules a process with no screen is composed of, whole.

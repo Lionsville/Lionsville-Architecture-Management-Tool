@@ -5,7 +5,7 @@
  * The sheet as one poster: every block in its place on a page of fixed size, read
  * from far off or close up, the way a board is, with nothing to lay out on a zoom.
  *
- * One transform over plain DOM, and no React Flow: every tile stays in the DOM, or
+ * One transform over plain DOM, and no `flow/`: every tile stays in the DOM, or
  * Find, the keyboard, a print and a screen reader would lose what is off screen. The
  * camera lives in a ref (`posterCamera`), and the distances are one attribute and
  * CSS, so a zoom or a pan renders no tile. What is lit, quieted or picked is one

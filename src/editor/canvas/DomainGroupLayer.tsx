@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useEffect, useRef, useState } from 'react';
-import { EdgeLabelRenderer, useReactFlow, ViewportPortal } from '@xyflow/react';
+import { EdgeLabelRenderer, useFlow, ViewportPortal } from '../../flow';
 import { useTheme } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
 import { getNodeTokens } from '../theme/tokens';
@@ -83,7 +83,7 @@ export interface DomainGroupLayerProps {
 export function DomainGroupLayer(props: DomainGroupLayerProps) {
   const theme = useTheme();
   const { t } = useStrings();
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition } = useFlow();
   const menu = useCanvasMenu();
   const [preview, setPreview] = useState<DomainGroupRect | null>(null);
   const [renaming, setRenaming] = useState<{ groupId: string; value: string } | null>(null);

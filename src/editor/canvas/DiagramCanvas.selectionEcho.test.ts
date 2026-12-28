@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { isEchoOfPush } from './DiagramCanvas';
 
 /**
- * The guard against the selection ping-pong: React Flow reports the selection
+ * The guard against the selection ping-pong: the canvas reports the selection
  * of whatever nodes it was last given, and a push can be one render stale when
  * a host model update lands while a click is in flight. Reported === pushed is
- * React Flow talking about our own nodes; anything else is the user.
+ * it talking about our own nodes; anything else is the user.
  */
 describe('isEchoOfPush', () => {
   const nodes = (...ids: string[]) => ids.map((id) => ({ id }));

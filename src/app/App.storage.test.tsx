@@ -26,13 +26,13 @@ import { answering, heldRepositories } from './testing/heldRepositories'
 import { contentOf, placeWhole } from '../projects/scopeAccess'
 import { renderApp } from './testing/renderShell'
 import { axeFindings } from './testing/axe'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { exampleScopes } from '../adapters/folder/format/exampleFolder'
 
 afterEach(() => cleanup())
 // Some of these open a scope, and the board it draws needs what jsdom lacks;
 // without it the pane threw into the editor's boundary on every such test.
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 /**
  * A provider's *ask me again*, told to every listener.

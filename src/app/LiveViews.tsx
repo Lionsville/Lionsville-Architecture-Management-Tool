@@ -14,7 +14,7 @@
  */
 import { useCallback, useMemo } from 'react'
 import type { ReactNode } from 'react'
-import { ReactFlowProvider } from '@xyflow/react'
+import { FlowProvider } from '../flow'
 import Box from '@mui/material/Box'
 import type { DesignDiagram } from '../model/types'
 import type { PageView } from '../editor'
@@ -80,11 +80,11 @@ export function useLiveViews(parts: WorkspaceParts): (diagram: DesignDiagram) =>
       onToggleShowGrid: () => undefined, onToggleSnapToGrid: () => undefined,
     }
     return (
-      <ReactFlowProvider>
+      <FlowProvider>
         {diagram.kind === 'layer7'
           ? <Layer7Canvas {...(shared as Parameters<typeof Layer7Canvas>[0])} />
           : <ContainerCanvas {...(shared as Parameters<typeof ContainerCanvas>[0])} showDeployment={false} />}
-      </ReactFlowProvider>
+      </FlowProvider>
     )
   }, [model])
   return useMemo(() => (diagram: DesignDiagram) => {
@@ -99,7 +99,7 @@ export function useLiveViews(parts: WorkspaceParts): (diagram: DesignDiagram) =>
       <Box
         sx={{
           maxHeight: LIVE_VIEW_HEIGHT, width: '100%', overflow: 'auto', position: 'relative',
-          '& [data-testid="sheet-inspector"], & [data-testid="chart-outline"], & [data-testid="chart-outline-seam"], & [role="separator"], & .react-flow__panel': { display: 'none !important' },
+          '& [data-testid="sheet-inspector"], & [data-testid="chart-outline"], & [data-testid="chart-outline-seam"], & [role="separator"], & .lv-flow__panel': { display: 'none !important' },
         }}
       >
         {size ? (

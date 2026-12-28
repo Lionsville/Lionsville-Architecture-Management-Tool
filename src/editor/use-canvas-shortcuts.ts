@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { placedNodes } from '../model/placement';
-import { useReactFlow } from '@xyflow/react';
+import { useFlow } from '../flow';
 import { useFitBoard } from './canvas/fitAll';
 import { stepZoom } from '../widgets/kit/zoom';
 import { GRID_SIZE } from './canvas/DiagramCanvas';
@@ -147,7 +147,7 @@ const ARROW_DELTAS: Record<string, Point> = {
 /**
  * The single owner of canvas keyboard shortcuts (DK4). It matches keys against
  * the declarative `CANVAS_SHORTCUTS`, suppresses the browser-owned combos, and
- * dispatches to `EditorActions` / React Flow view actions.
+ * dispatches to `EditorActions` / the canvas view actions.
  *
  * **Where it listens.** On `document`, in the capture phase, for EVERY chord —
  * one listener per mounted editor, registered for the life of the mount. It
@@ -196,7 +196,7 @@ const ARROW_DELTAS: Record<string, Point> = {
 export function useCanvasShortcuts(
   handlers: CanvasShortcutHandlers,
 ): (node: HTMLElement | null) => void {
-  const { getZoom, zoomTo, screenToFlowPosition } = useReactFlow();
+  const { getZoom, zoomTo, screenToFlowPosition } = useFlow();
   const fitView = useFitBoard();
   // Where the pointer last rested on the canvas, so a paste lands there; nothing once it has left.
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
@@ -371,7 +371,7 @@ export function useCanvasShortcuts(
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      const onCanvas = (event.target as Element | null)?.closest?.('.react-flow') != null;
+      const onCanvas = (event.target as Element | null)?.closest?.('.lv-flow') != null;
       pointerRef.current = onCanvas ? { x: event.clientX, y: event.clientY } : null;
     };
     const onPointerLeave = () => { pointerRef.current = null; };
@@ -387,7 +387,7 @@ export function useCanvasShortcuts(
 }
 
 type ViewActions = Pick<
-  ReturnType<typeof useReactFlow>,
+  ReturnType<typeof useFlow>,
   'getZoom' | 'zoomTo'
 > & { fitView: () => void; pointerOnCanvas: () => { x: number; y: number } | undefined };
 

@@ -13,13 +13,13 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { heldRepositories } from './testing/heldRepositories'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import type { ScopeSnapshot } from '../projects/scope'
 import { EXAMPLES, exampleScopes } from './testing/examples'
 import { renderApp } from './testing/renderShell'
 
 configure({ asyncUtilTimeout: 5_000 })
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 
 // The example as the organisation itself, the way a person gets it into an
@@ -34,7 +34,7 @@ const organisation = example.find((scope) => scope.path === '')!
 async function recordOf(id: string) {
   renderApp({ repositories: heldRepositories(example), boot: { initialProject: landscape } })
   const card = await waitFor(() => {
-    const found = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)
+    const found = document.querySelector<HTMLElement>(`.lv-flow__node[data-id="${id}"]`)
     expect(found, id).not.toBeNull()
     return found!
   })

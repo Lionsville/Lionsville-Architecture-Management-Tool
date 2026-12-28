@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useEffect, useMemo, useRef } from 'react';
-import { useStore, type NodePositionChange, type ReactFlowState } from '@xyflow/react';
+import { useFlowStore, type NodePositionChange, type FlowState } from '../../flow';
 import type { ElementNode } from '../nodes/nodeData';
 
 /**
- * SNAP-TO-OBJECT ALIGNMENT GUIDES (U4a) — React Flow helper-lines pattern.
+ * SNAP-TO-OBJECT ALIGNMENT GUIDES (U4a).
  * ------------------------------------------------------------------------
  * `getHelperLines` compares the dragged node's edges/centre against every
  * other node's edges/centre; within `distance` it returns the snapped
@@ -97,9 +97,9 @@ export function getHelperLines(
   return result;
 }
 
-const selectWidth = (s: ReactFlowState) => s.width;
-const selectHeight = (s: ReactFlowState) => s.height;
-const selectTransform = (s: ReactFlowState) => s.transform;
+const selectWidth = (s: FlowState) => s.width;
+const selectHeight = (s: FlowState) => s.height;
+const selectTransform = (s: FlowState) => s.transform;
 
 /** Overlay canvas that paints the active horizontal/vertical guide lines. */
 export function HelperLines({
@@ -107,9 +107,9 @@ export function HelperLines({
   vertical,
   color,
 }: HelperLineResult & { color: string }) {
-  const width = useStore(selectWidth);
-  const height = useStore(selectHeight);
-  const transform = useStore(selectTransform);
+  const width = useFlowStore(selectWidth);
+  const height = useFlowStore(selectHeight);
+  const transform = useFlowStore(selectTransform);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Tracks whether the canvas currently holds a drawn line, so we only touch
   // the 2D context when there is something to draw or a stale line to erase.

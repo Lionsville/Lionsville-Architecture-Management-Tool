@@ -105,7 +105,7 @@ export function ownsArrows(target: EventTarget | null): boolean {
  * group's name are not among them: Enter on those is the board's (`keyboardIntent`).
  */
 const OWN_ENTER = 'button, a[href], summary, [role="button"], [role="tab"], [role="link"], [role="menuitem"], [role="checkbox"], [role="switch"]';
-const BOARD_ITEM = '.react-flow__node, .react-flow__edge, [data-group]';
+const BOARD_ITEM = '.lv-flow__node, .lv-flow__edge, [data-group]';
 
 /** True when Enter was pressed on a control that answers it itself. */
 export function ownsEnter(target: EventTarget | null): boolean {

@@ -16,9 +16,7 @@ export interface NodeResizeApi {
   ): void;
   /**
    * True only when exactly one item is selected. Resizable nodes gate their
-   * NodeResizer on this: a resizer per node in a multi-selection churns
-   * dimensions inside React Flow's <NodesSelection> and loops the store (and
-   * resizing during a multi-select has no defined behaviour anyway).
+   * NodeResizer on this: resizing during a multi-select has no defined behaviour.
    */
   singleSelection: boolean;
 }

@@ -9,7 +9,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
-import { ReactFlowProvider } from '@xyflow/react'
+import { FlowProvider } from '../../flow'
 import { renderShell } from '../../app/testing/renderShell'
 import { fitFloorAt } from './fitAll'
 import { ZoomControls } from './ZoomControls'
@@ -28,7 +28,7 @@ describe('the board’s dock at a text size', () => {
 
   it('says in Fit’s hint the floor at the text size', async () => {
     document.documentElement.dataset.textSize = '150'
-    renderShell(<ReactFlowProvider><ZoomControls /></ReactFlowProvider>)
+    renderShell(<FlowProvider><ZoomControls /></FlowProvider>)
     fireEvent.mouseOver(screen.getByTestId('zoom-fit'))
     expect((await screen.findByRole('tooltip')).textContent).toContain('90%')
   })

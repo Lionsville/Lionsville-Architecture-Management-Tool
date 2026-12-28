@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import { MarkerType, type Edge } from '@xyflow/react';
+import { MarkerType, type Edge } from '../flow';
 import type { DesignDiagram, DesignElement, DesignModel, EdgeRoute, ElementId, Rect } from '../model/types';
 import type { ElementNode, ElementNodeData, StandInNote } from './nodes/nodeData';
 import type { OverlayMark } from './theme/overlayColors';
@@ -26,9 +26,9 @@ import { isGoneOn, phaseAt } from '../model/lifecycle';
 import { livenessOf } from '../model/liveness';
 
 /**
- * Pure projection of (effective model + active diagram) onto React Flow
+ * Pure projection of (effective model + active diagram) onto the canvas
  * nodes/edges. The canvas re-derives this whenever the model changes; live
- * drag positions live in React Flow's local state until drag-stop commits
+ * drag positions live in the canvas's local state until drag-stop commits
  * them into the overlay.
  */
 
@@ -53,7 +53,7 @@ export interface BuildGraphArgs {
   replacesLabel?: string;
   /**
    * What a line is called to a screen reader, from the names at its two ends:
-   * the host's words. Absent leaves React Flow's own, which names the ids.
+   * the host's words. Absent leaves the line without a name.
    */
   lineName?(source: string, target: string): string;
   /**
@@ -173,14 +173,6 @@ export function buildNodes(args: BuildGraphArgs, previous?: readonly ElementNode
       position: { x: rect.x, y: rect.y },
       width: rect.width,
       height: rect.height,
-      // Said here as well, or the push clears the card's handles: React Flow
-      // takes a node without `measured` for one to measure afresh, and observes
-      // it again only when it went from measured to not. A second push whose
-      // store update runs just before the first's measure renders leaves it
-      // unmeasured for good, and every line touching it paints nothing. A size
-      // that does change is still read: the observer fires on the box, and its
-      // answer always measures, whatever is said here.
-      measured: { width: rect.width, height: rect.height },
       // The boundary is drawn first and so under every box, but over the lines: it is
       // no obstacle to them, and a line between two boxes outside would otherwise run
       // through its name. Only its head is filled; the rest lets the lines show.
@@ -188,7 +180,6 @@ export function buildNodes(args: BuildGraphArgs, previous?: readonly ElementNode
       draggable: !args.readOnly,
       selectable: true,
       selected: args.selectedElementIds?.has(element.id) ?? false,
-      domAttributes: DESCRIBED,
       data: {
         // The platform badge is the rows' opinion where nobody typed one
         // (ADR-0013); the same object where there is nothing to derive.
@@ -575,7 +566,7 @@ export function nodeSizeOf(element: DesignElement, diagram: DesignDiagram): {
  * So the projection is built as before and then reconciled against what the
  * canvas last drew: a row that says the same thing keeps the object it already
  * had, and a list in which nothing moved comes back as the list itself, so the
- * push into React Flow does not happen either.
+ * push into the canvas does not happen either.
  *
  * The comparisons below are by IDENTITY wherever the model supplies the value —
  * the element, the placement, the aspect columns, a stored route's waypoints —
@@ -596,16 +587,6 @@ function keepingUnchanged<T extends { id: string }>(
     built.length === previous.length && built.every((row, n) => row === previous[n]);
   return unmoved ? (previous as T[]) : built;
 }
-
-/**
- * Where a card's keys are said. React Flow writes the sentence — ours, from
- * `ariaLabelConfig` on the canvas — into a hidden element for every board, but
- * with its own keyboard handling off (`disableKeyboardA11y`, because the
- * keymap owns the arrows) it stops pointing the cards at it; a line still is.
- * The id is React Flow's for a board with no `id` of its own, which is every
- * board here; `SolutionDesignEditor.keyboard.test.tsx` reads it back.
- */
-const DESCRIBED = { 'aria-describedby': 'react-flow__node-desc-1' } as const;
 
 function sameNode(held: ElementNode, next: ElementNode): boolean {
   return (
@@ -709,7 +690,7 @@ function sameAnchors(held?: EdgeAnchors, next?: EdgeAnchors): boolean {
   );
 }
 
-/** React Flow's marker: our own literal, so four fields rather than a reference. */
+/** The canvas's marker: our own literal, so four fields rather than a reference. */
 function sameMarker(held: FloatingEdgeModel['markerEnd'], next: FloatingEdgeModel['markerEnd']): boolean {
   if (!held || !next) return held === next;
   if (typeof held === 'string' || typeof next === 'string') return held === next;

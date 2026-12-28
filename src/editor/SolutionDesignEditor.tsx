@@ -2,8 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useCallback, useRef, useState, type JSX, type RefObject } from 'react';
-import { ReactFlowProvider } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
+import { FlowProvider } from '../flow';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
@@ -52,7 +51,7 @@ import { useHistoryKeys } from './useHistoryKeys';
  */
 export function SolutionDesignEditor(props: SolutionDesignEditorProps): JSX.Element {
   return (
-    <ReactFlowProvider>
+    <FlowProvider>
       {/* The UI language, like the logo library below it, reaches every label
           through context rather than through a prop on every component. The
           default is English (see `LanguageContext`), so a host that passes no
@@ -65,7 +64,7 @@ export function SolutionDesignEditor(props: SolutionDesignEditorProps): JSX.Elem
           <EditorBody {...props} />
         </LogoLibraryProvider>
       </LanguageProvider>
-    </ReactFlowProvider>
+    </FlowProvider>
   );
 }
 
@@ -257,8 +256,8 @@ function useEditorSession() {
 /**
  * ONE owner of canvas keys (DK4): the declarative keymap-driven hook. It bails
  * inside text inputs, drives copy/paste/cut/duplicate/nudge/select-all through
- * the same batched actions, and calls the view actions from useReactFlow().
- * Delete still routes through the confirm dialog, and React Flow's own Delete
+ * the same batched actions, and calls the view actions from useFlow().
+ * Delete still routes through the confirm dialog, and the canvas's own Delete
  * stays off (deleteKeyCode={null} on DiagramCanvas).
  *
  * The wrapper ref (used by the PNG export) and the shortcut hook's callback

@@ -23,11 +23,11 @@ import type { ScopeSnapshot } from '../projects/scope'
 import { answering, heldRepositories } from './testing/heldRepositories'
 import type { HeldRepositories } from './testing/heldRepositories'
 import { renderApp } from './testing/renderShell'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { placePage } from './testing/placePage'
 
 afterEach(() => cleanup())
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 const fn = (id: string, name: string, parentId?: string): DesignElement => ({
   id, kind: 'function', name, lifecycle: 'live', isManaged: false, aspects: {}, ...(parentId ? { parentId } : {}),

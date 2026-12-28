@@ -17,7 +17,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { heldRepositories } from './testing/heldRepositories'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { FILE_MENU, PREFERENCES_ITEM, offered } from '../platform/menu'
 import type { MenuItemSpec } from '../platform/menu'
 import { translator } from '../i18n'
@@ -27,7 +27,7 @@ import { renderApp } from './testing/renderShell'
 // The whole app over the whole example, under coverage beside every other
 // file: a board takes longer than a component to measure and draw.
 configure({ asyncUtilTimeout: 5_000 })
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()

@@ -18,13 +18,13 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { laidOut } from '../model/testFixtures'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import type { AgentAnswer, AgentRequest } from '../agent/tools'
 import type { AgentGateway } from '../ports/AgentGateway'
 import type { ScopeSnapshot } from '../projects/scope'
 import { renderApp } from './testing/renderShell'
 
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 
 const scope = (over: Partial<ScopeSnapshot> = {}): ScopeSnapshot => ({

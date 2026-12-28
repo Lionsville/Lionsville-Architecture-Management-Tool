@@ -9,7 +9,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { testTheme } from '../testing/theme';
 import { VIRTUALISE_ABOVE, virtualising } from './DiagramCanvas';
 import { HostedEditor } from '../testing/editorHost';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import { syntheticModel } from '../../model/testing/synthetic';
 import type { DesignModel } from '../../model/types';
 
@@ -18,8 +18,8 @@ import type { DesignModel } from '../../model/types';
  * notice.
  *
  * Everything on the canvas that answers a question about the board — the
- * minimap, the helper lines, a marquee selection, "fit view" — reads React
- * Flow's store, which holds every node whether or not it is drawn. The PNG
+ * minimap, the helper lines, a marquee selection, "fit view" — reads the
+ * canvas's store, which holds every node whether or not it is drawn. The PNG
  * export is the exception: it captures the viewport ELEMENT, so a board that
  * only draws what is on screen would export what is on screen. That is the
  * failure this file is mostly about, because it is silent — a plausible-looking
@@ -32,7 +32,7 @@ vi.mock('html-to-image', () => ({
   // 2d context and no layout — so the stand-in canvas answers the two things
   // the export asks of it and nothing else.
   toCanvas: vi.fn(async (element: HTMLElement) => {
-    captured.push(element.ownerDocument.querySelectorAll('.react-flow__node').length);
+    captured.push(element.ownerDocument.querySelectorAll('.lv-flow__node').length);
     return {
       width: 10,
       height: 10,
@@ -44,7 +44,7 @@ vi.mock('html-to-image', () => ({
 
 const captured: number[] = [];
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => { cleanup(); captured.length = 0; });
 
 /**
@@ -66,7 +66,7 @@ function renderEditor(model: DesignModel, activeDiagramId: string) {
   );
 }
 
-const drawn = () => document.querySelectorAll('.react-flow__node').length;
+const drawn = () => document.querySelectorAll('.lv-flow__node').length;
 
 /**
  * Mounting a couple of hundred real node components is seconds of work in
@@ -95,7 +95,7 @@ const small = syntheticModel({
   elements: 30, connections: 20, diagrams: 2, descriptionBytes: 120, decisions: 0, seed: 11,
 }) as DesignModel;
 
-describe('what the canvas asks React Flow to draw', () => {
+describe('what the board asks the canvas to draw', () => {
   it('draws every box on a board anybody arranged by hand', async () => {
     renderEditor(small, 'landscape');
     await waitFor(() => expect(drawn()).toBe(placedNodes(small.diagrams[0]).length), SLOWLY);
@@ -105,11 +105,11 @@ describe('what the canvas asks React Flow to draw', () => {
   // board that draws fewer boxes than it has, so the test says that first.
   it('draws fewer than all of them once a board is past the threshold, and captures the whole board anyway', async () => {
     // What the viewport actually holds is not a question jsdom can answer — it
-    // has no layout, so React Flow sees a board at the origin and a window of
+    // has no layout, so the canvas sees a board at the origin and a window of
     // nothing much. So this asserts the decision rather than the arithmetic:
-    // past the threshold the canvas hands React Flow `onlyRenderVisibleElements`
+    // past the threshold the board hands the canvas `onlyRenderVisibleElements`
     // and stops drawing boxes it was told are off screen. Whether the right
-    // ones are on screen is React Flow's business and a browser's.
+    // ones are on screen is the canvas's business and a browser's.
     renderEditor(big, 'landscape');
     await waitFor(() => expect(drawn()).toBeGreaterThan(0), SLOWLY);
     expect(drawn()).toBeLessThan(placedNodes(big.diagrams[0]).length);

@@ -4,8 +4,7 @@
 /**
  * Where each diagram was left, for the session.
  *
- * React Flow keeps one transform for the one canvas, and the canvas is not
- * remounted when the active diagram changes — so a person who zoomed into a
+ * The canvas keeps one transform, for the diagram it draws — so a person who zoomed into a
  * container diagram and pressed *Back to landscape* got the landscape drawn
  * under the container's transform: one card, large, and the rest off-screen.
  * The viewport a person left a diagram at is theirs, not the document's, so

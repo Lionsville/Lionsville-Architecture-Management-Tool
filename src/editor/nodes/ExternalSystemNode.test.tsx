@@ -17,15 +17,15 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { ReactFlowProvider } from '@xyflow/react';
+import { FlowProvider } from '../../flow';
 import { ExternalSystemNode } from './ExternalSystemNode';
 import type { ElementNodeProps, StandInNote } from './nodeData';
 import { testResizeLimits } from './nodeTestData';
 import { nodeFigure } from '../../model/kinds';
 import type { DesignElement } from '../../model/types';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 function props(element: Partial<DesignElement>, note?: StandInNote): ElementNodeProps {
@@ -63,9 +63,9 @@ function props(element: Partial<DesignElement>, note?: StandInNote): ElementNode
 
 const show = (element: Partial<DesignElement>, note?: StandInNote) => render(
   <ThemeProvider theme={createTheme()}>
-    <ReactFlowProvider>
+    <FlowProvider>
       <ExternalSystemNode {...props(element, note)} />
-    </ReactFlowProvider>
+    </FlowProvider>
   </ThemeProvider>,
 );
 

@@ -18,7 +18,7 @@ import type { ViewActionId } from '../viewActions';
  * CONTEXT MENUS — the pure half.
  *
  * `menuItemsFor(target, ctx)` decides WHAT a right-click offers; nothing here
- * knows about React, React Flow or the editor state. The canvas builds a
+ * knows about React, the canvas or the editor state. The canvas builds a
  * {@link MenuContext} from what it has at hand, renders the result with
  * `ContextMenu`, and maps a chosen item's `action` back onto `EditorActions` in
  * `useMenuActions`. Keeping the decision pure is what makes every menu — per

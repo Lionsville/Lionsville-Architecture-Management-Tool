@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from 'react';
 import { placedNode } from '../model/placement';
-import { useReactFlow } from '@xyflow/react';
+import { useFlow } from '../flow';
 import type { DesignModel } from '../model/types';
 import type { EditorRequests } from './props';
 import { selectConnection, selectElement, type Selection } from './useEditorState';
@@ -45,7 +45,7 @@ export function useFocusElement(args: {
   onActiveDiagramChange(diagramId: string): void;
 }): void {
   const { focusElement, model, activeDiagramId, setSelection, onActiveDiagramChange } = args;
-  const { fitView } = useReactFlow();
+  const { fitView } = useFlow();
   const handledNonceRef = useRef<number | undefined>(undefined);
   const switchRequestedNonceRef = useRef<number | undefined>(undefined);
 
@@ -61,7 +61,7 @@ export function useFocusElement(args: {
       handledNonceRef.current = focusElement.nonce;
       setSelection(focusElement.line !== undefined ? selectConnection(focusElement.line) : selectElement(focusElement.id));
       if (focusElement.field !== undefined) focusFieldWhenDrawn(focusElement.field);
-      // Pan/zoom on the next frame so React Flow has the (possibly just
+      // Pan/zoom on the next frame so the canvas has the (possibly just
       // switched) diagram's nodes in its store before fitting.
       const frame = requestAnimationFrame(() => {
         void fitView({

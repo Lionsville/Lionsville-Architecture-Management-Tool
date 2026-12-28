@@ -14,7 +14,7 @@
  * keeps clear of what stands at the canvas's other foot corner (a board's Key).
  *
  * It places nothing itself but the corner it asks for: a canvas that owns its
- * panels, as React Flow does, puts it where `corner={false}` lets it be.
+ * panels, as a board does, puts it where `corner={false}` lets it be.
  */
 import type { ReactNode } from 'react'
 import { useStrings } from '../../i18n/LanguageContext'

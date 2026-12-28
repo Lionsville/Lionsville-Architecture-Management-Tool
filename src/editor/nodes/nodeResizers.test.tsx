@@ -5,14 +5,14 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { ReactFlowProvider } from '@xyflow/react';
+import { FlowProvider } from '../../flow';
 import { ActorNode } from './ActorNode';
 import { InputChannelNode } from './InputChannelNode';
 import { ExternalSystemNode } from './ExternalSystemNode';
 import { ManagementToolNode } from './ManagementToolNode';
 import type { NodeFigure } from '../../model/kinds';
 import type { ElementNodeProps } from './nodeData';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import { NodeResizeContext } from '../canvas/NodeResizeContext';
 import { NODE_SIZES, nodeMaxSize, nodeMinSize } from '../../model/placement';
 import { HOME_ZONE } from '../../model/zones';
@@ -21,12 +21,12 @@ import type { DesignElement, Layer7Zone } from '../../model/types';
 /**
  * Since 2026-08 every band node is resizable when selected — not just the
  * application/component cards. The four kinds mount a NodeResizer whose
- * controls (`react-flow__resize-control`) appear for a selected editable node
+ * controls (`lv-flow__resize-control`) appear for a selected editable node
  * and never in read-only mode.
  */
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 afterEach(() => cleanup());
 
@@ -75,17 +75,17 @@ function props(
 function renderNode(node: React.ReactNode, singleSelection = true) {
   return render(
     <ThemeProvider theme={createTheme()}>
-      <ReactFlowProvider>
+      <FlowProvider>
         <NodeResizeContext.Provider value={{ commitResize: () => {}, singleSelection }}>
           <div style={{ width: '160px', height: '56px' }}>{node}</div>
         </NodeResizeContext.Provider>
-      </ReactFlowProvider>
+      </FlowProvider>
     </ThemeProvider>,
   );
 }
 
 const controls = (container: HTMLElement) =>
-  container.querySelectorAll('.react-flow__resize-control').length;
+  container.querySelectorAll('.lv-flow__resize-control').length;
 
 const CASES = [
   { name: 'ActorNode', Node: ActorNode, kind: 'actor' as const },
@@ -116,8 +116,7 @@ describe.each(CASES)('$name resize affordance', ({ Node, kind, element }) => {
     expect(controls(container)).toBe(0);
   });
 
-  // A resizer per node in a multi-selection churns dimensions inside React
-  // Flow's <NodesSelection> and loops the store, which is why the gate exists.
+  // Resizing one card of several selected has no defined behaviour, which is why the gate exists.
   it('mounts no resizer while more than one item is selected', () => {
     const { container } = renderNode(
       <Node {...props(kind, { selected: true, readOnly: false, element })} />,

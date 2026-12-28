@@ -122,7 +122,7 @@ export function Layer7Canvas(
 
   // Left-click inside a group box selects it — same click-through, same
   // containment hit-test as the right-click menu above. Clicking a node still
-  // selects the node (React Flow never reports those as pane clicks), and a
+  // selects the node (the canvas never reports those as pane clicks), and a
   // click on open landscape clears the selection exactly as it always did.
   // Selection works in read-only too: it drives the inspector, not an edit.
   const resolvePaneClick = useCallback(

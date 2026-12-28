@@ -12,7 +12,7 @@ import { testTheme } from './testing/theme';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
 import type { DesignModel } from '../model/types';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import { LIVE_REROUTE_DEBOUNCE_MS } from './useLiveRouting';
 import { routeDiagramEdges } from '../layout/routeOnly';
 import { tidyLayer7 } from '../layout/tidy';
@@ -44,7 +44,7 @@ const mockRoute = vi.mocked(routeDiagramEdges);
 const mockTidy = vi.mocked(tidyLayer7);
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 beforeEach(() => {
   // The editor logs every failure for whoever opens devtools; that is deliberate

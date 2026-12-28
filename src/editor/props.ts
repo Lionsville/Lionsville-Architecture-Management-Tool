@@ -968,7 +968,7 @@ export interface ExportLegend {
 }
 
 export interface ExportDiagramPngOptions {
-  /** Element containing the rendered React Flow canvas. */
+  /** Element containing the rendered canvas. */
   container: HTMLElement;
   /** Flow-coordinate region to capture; defaults to the measured node bounds. */
   bounds?: Rect;

@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { laidOut } from '../model/testFixtures';
-import { Position } from '@xyflow/react';
+import { Position } from '../flow/types';
 import { buildEdges } from './graph';
 import type { DesignModel, EdgeRoute } from '../model/types';
 

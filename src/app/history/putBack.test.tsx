@@ -11,7 +11,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { installReactFlowMocks } from '../../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../../editor/flowTestSetup'
 import { MemoryStore } from '../../adapters/memory/MemoryStore'
 import { memoryRepositories } from '../../adapters/memory/memoryRepositories'
 import { spoilKept } from '../../adapters/repositories/testing/spoil'
@@ -24,7 +24,7 @@ import type { ScopeId } from '../../projects/scopeState'
 import { renderApp } from '../testing/renderShell'
 
 afterEach(() => cleanup())
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 
 /** A scope with one element, recorded, and then made one this build cannot read whole: torn, or a later version's. */
 async function spoiled(how: Spoiled = 'damaged'): Promise<{ repositories: Repositories; acme: ScopeId; store: MemoryStore }> {

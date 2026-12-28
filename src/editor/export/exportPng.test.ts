@@ -41,9 +41,9 @@ afterEach(() => {
 function viewportWithLogo(src = 'https://hal.test/logos/salesforce/content') {
   const container = document.createElement('div');
   const viewport = document.createElement('div');
-  viewport.className = 'react-flow__viewport';
+  viewport.className = 'lv-flow__viewport';
   const node = document.createElement('div');
-  node.className = 'react-flow__node';
+  node.className = 'lv-flow__node';
   node.style.transform = 'translate(10px, 20px)';
   const image = document.createElement('img');
   image.setAttribute('src', src);
@@ -202,10 +202,10 @@ describe('exportDiagramPng — the editor\'s marks', () => {
     await exportDiagramPng({ container, bounds: { x: 0, y: 0, width: 100, height: 100 } });
     const { filter } = (toCanvas.mock.calls[0] as unknown as [HTMLElement, { filter: (node: Node) => boolean }])[1];
     const mark = (className: string) => Object.assign(document.createElement('div'), { className });
-    for (const one of ['react-flow__handle lv-nub', 'react-flow__resize-control handle', 'kit-card__nub', 'react-flow__nodesselection', 'react-flow__selection']) {
+    for (const one of ['lv-flow__handle lv-nub', 'lv-flow__resize-control handle', 'kit-card__nub', 'lv-flow__nodesselection', 'lv-flow__selection']) {
       expect(filter(mark(one))).toBe(false);
     }
-    expect(filter(mark('react-flow__node selected'))).toBe(true);
+    expect(filter(mark('lv-flow__node selected'))).toBe(true);
     expect(filter(mark('kit-card'))).toBe(true);
     expect(filter(document.createTextNode('Fleet Register'))).toBe(true);
   });

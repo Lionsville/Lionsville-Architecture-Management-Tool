@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useRef, useState } from 'react';
-import { useReactFlow, ViewportPortal } from '@xyflow/react';
+import { useFlow, ViewportPortal } from '../../flow';
 import Box from '@mui/material/Box';
 import { alpha, useTheme } from '@mui/material/styles';
 import {
@@ -60,7 +60,7 @@ export function ZoneLayer({
   // vanishing the moment the pointer leaves it.
   const lastDropZone = useRef<Layer7Zone | null>(null);
   if (dropZone) lastDropZone.current = dropZone;
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition } = useFlow();
   // Live preview during a handle drag, committed on pointer-up.
   const [preview, setPreview] = useState<{ zone: ResizableZone; size: number } | null>(null);
   const [canvasPreview, setCanvasPreview] = useState<{ width: number; height: number } | null>(

@@ -14,13 +14,13 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import type { AgentAnswer, AgentRequest } from '../agent/tools'
 import type { DesignElement as Element } from '../model'
 import { element, laidOut } from '../model/testFixtures'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import type { ScopeSnapshot } from '../projects/scope'
 import type { AgentGateway } from '../ports/AgentGateway'
 import { heldRepositories } from './testing/heldRepositories'
 import { renderApp } from './testing/renderShell'
 
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 beforeEach(() => { window.history.replaceState(null, '', '/') })
 

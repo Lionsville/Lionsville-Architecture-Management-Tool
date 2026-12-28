@@ -5,7 +5,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { ReactFlowProvider } from '@xyflow/react';
+import { FlowProvider } from '../../flow';
 import type { ComponentType } from 'react';
 import { ActorNode } from './ActorNode';
 import { ApplicationBoundaryNode } from './ApplicationBoundaryNode';
@@ -15,7 +15,7 @@ import { ExternalSystemNode } from './ExternalSystemNode';
 import { InputChannelNode } from './InputChannelNode';
 import { LifecycleBadge } from './LifecycleBadge';
 import { ManagementToolNode } from './ManagementToolNode';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import type { Lifecycle } from '../../model/types';
 import { FIGURE_MEANS } from '../../model/kinds';
 import type { NodeFigure } from '../../model/kinds';
@@ -30,16 +30,16 @@ import { t } from '../../i18n/strings';
  */
 
 beforeAll(() => {
-  installReactFlowMocks();
+  installFlowMocks();
 });
 afterEach(() => cleanup());
 
 function withProviders(node: React.ReactNode) {
   return render(
     <ThemeProvider theme={createTheme()}>
-      <ReactFlowProvider>
+      <FlowProvider>
         <div style={{ width: '220px', height: '150px' }}>{node}</div>
-      </ReactFlowProvider>
+      </FlowProvider>
     </ThemeProvider>,
   );
 }

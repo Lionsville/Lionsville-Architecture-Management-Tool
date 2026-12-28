@@ -85,7 +85,7 @@ export const BUDGET = {
   /**
    * The editor drawing a 600-node board again after one step somebody else
    * made (`editor/remoteStep.perf.test.tsx`): the derive above plus React's
-   * and React Flow's render, in jsdom and without paint.
+   * and the canvas's render, in jsdom and without paint.
    */
   remoteStep: 500,
   /**

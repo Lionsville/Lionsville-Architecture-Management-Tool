@@ -17,7 +17,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { act, cleanup, configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { HostCommand } from '../platform/hostCommands'
 import { heldRepositories } from './testing/heldRepositories'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import { EXAMPLES, exampleScopes } from './testing/examples'
 import { renderApp } from './testing/renderShell'
 import { axeFindings } from './testing/axe'
@@ -26,7 +26,7 @@ import { placePage } from './testing/placePage'
 // The whole app over the whole example, under coverage beside every other
 // file: a board takes longer than a component to measure and draw.
 configure({ asyncUtilTimeout: 5_000 })
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 
 // The example as the organisation itself, the way copying it into an empty
@@ -88,7 +88,7 @@ describe('the app, as axe reads it', { timeout: 20_000 }, () => {
   it('finds nothing on a landscape open in the editor: the bar, the tabs, the palette and the board', async () => {
     show(true)
     await screen.findByRole('tab', { name: /Application landscape/ })
-    await waitFor(() => expect(document.querySelectorAll('.react-flow__node').length).toBeGreaterThan(0))
+    await waitFor(() => expect(document.querySelectorAll('.lv-flow__node').length).toBeGreaterThan(0))
     expect(await axeFindings()).toEqual([])
   })
 
@@ -104,8 +104,8 @@ describe('the app, as axe reads it', { timeout: 20_000 }, () => {
 
   it('finds nothing with an element in the inspector', async () => {
     show(true)
-    await waitFor(() => expect(document.querySelectorAll('.react-flow__node').length).toBeGreaterThan(0))
-    const node = document.querySelector<HTMLElement>('.react-flow__node')!
+    await waitFor(() => expect(document.querySelectorAll('.lv-flow__node').length).toBeGreaterThan(0))
+    const node = document.querySelector<HTMLElement>('.lv-flow__node')!
     node.focus()
     fireEvent.keyDown(node, { key: 'Enter' })
     // The panel of what was chosen: its name is pressed to edit.

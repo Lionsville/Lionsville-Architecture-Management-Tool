@@ -16,12 +16,12 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { ReactNode } from 'react';
 import type { PageView } from './props';
 import type { DesignDiagram, DesignElement, DesignModel } from '../model/types';
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 function model(active: DesignDiagram): DesignModel {

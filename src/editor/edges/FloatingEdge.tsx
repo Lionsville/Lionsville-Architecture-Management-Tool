@@ -10,11 +10,11 @@ import {
   getStraightPath,
   Position,
   useInternalNode,
-  useViewport,
+  useFlowStore,
   type Edge,
   type EdgeProps,
   type InternalNode,
-} from '@xyflow/react';
+} from '../../flow';
 import { useTheme } from '@mui/material/styles';
 import { getNodeTokens } from '../theme/tokens';
 import { useStrings } from '../../i18n/LanguageContext';
@@ -36,11 +36,11 @@ import { usePointerDrag } from '../canvas/usePointerDrag';
 import { closestSides, type EdgeAnchors } from '../../model/floatingEdgeMath';
 
 /**
- * A side becomes a React Flow `Position` here and nowhere else.
+ * A side becomes the canvas's `Position` here and nowhere else.
  *
  * The geometry that picks the side is pure and says `AttachSide` — the same
  * four strings this enum holds, which is why the mapping is an identity and why
- * it is worth having anyway: it is the one line that stops React Flow's enum
+ * it is worth having anyway: it is the one line that stops the canvas's enum
  * being imported by thirteen files in `model/` and `layout/` that draw nothing.
  */
 const POSITION_OF_SIDE: Record<AttachSide, Position> = {
@@ -345,9 +345,9 @@ interface SegmentGesture {
 /** Whether a selected line offers its handles: not to a reader, and not while many lines are selected at once. */
 const routeEditable = (api: { readOnly: boolean; manyLines?: boolean }) => !api.readOnly && !api.manyLines;
 
-/** A dash is measured in the canvas's units too, so it keeps its pattern on screen. */
-function scaledDash(dash: string, scale: number): string {
-  return dash.split(' ').map((part) => Number(part) * scale).join(' ');
+/** A dash is measured in the canvas's units too, so it goes with the stroke's width and keeps its pattern on screen. */
+function scaledDash(dash: string): string {
+  return dash.split(' ').map((part) => `calc(${part}px / var(--canvas-zoom, 1))`).join(' ');
 }
 
 export const FloatingEdge = memo(function FloatingEdge({
@@ -365,12 +365,13 @@ export const FloatingEdge = memo(function FloatingEdge({
   const routeEditing = useRouteEditing();
   const inFocus = useLineInFocus(id);
   const dimmed = useLineDimmed(id);
-  // Handles and markers keep a constant SCREEN size — see `BEND_HANDLE_PX`.
-  const { zoom } = useViewport();
-  const handleScale = zoom > 0 ? 1 / zoom : 1, chipBox = useChipSize(selected);
+  const chipBox = useChipSize(selected);
   const [dragWaypoints, setDragWaypoints] = useState<Point[] | null>(null);
   const [dragLabel, setDragLabel] = useState<Point | null>(null);
   const [editing, setEditing] = useState(false);
+  // Handles and markers keep a constant SCREEN size — see `BEND_HANDLE_PX`. Only the
+  // line that shows them asks for the zoom: for the rest a zoom renders nothing.
+  const handleScale = 1 / useFlowStore((state) => (selected || editing ? state.transform[2] : 1));
   const [draft, setDraft] = useState('');
   // Whether the pointer is over the line or its chip — only consulted while the
   // board hides labels. Leaving is deferred a beat: the chip sits ON the line, so
@@ -746,7 +747,7 @@ export const FloatingEdge = memo(function FloatingEdge({
           style={{
             stroke: inFocus && !selected ? tokens.edge.strokeFocus : stroke,
             strokeWidth: `calc(${selected || inFocus ? 2 : 1.25}px / var(--canvas-zoom, 1))`,
-            strokeDasharray: dashArray && scaledDash(dashArray, handleScale),
+            strokeDasharray: dashArray && scaledDash(dashArray),
           }}
         />
       </g>

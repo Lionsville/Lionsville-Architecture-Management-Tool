@@ -8,7 +8,7 @@ import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { laidOut } from '../../model/testFixtures';
 import { HostedEditor } from '../testing/editorHost';
 import type { EditorHostState } from '../testing/editorHost';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import type { DesignModel } from '../../model/types';
 
 /**
@@ -18,7 +18,7 @@ import type { DesignModel } from '../../model/types';
  * the side it was put on. Whatever the measure says, drawing a line settles.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 function model(): DesignModel {

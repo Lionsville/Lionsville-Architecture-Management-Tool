@@ -12,7 +12,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { AgentAnswer, AgentRequest } from '../agent/tools'
 import { laidOut } from '../model/testFixtures'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import type { ScopeSnapshot } from '../projects/scope'
 import type { AgentGateway } from '../ports/AgentGateway'
 import type { ScopeSession } from '../ports/ScopeSession'
@@ -20,7 +20,7 @@ import { heldRepositories } from './testing/heldRepositories'
 import { placePage, placePageNow } from './testing/placePage'
 import { renderApp } from './testing/renderShell'
 
-beforeAll(() => installReactFlowMocks())
+beforeAll(() => installFlowMocks())
 afterEach(() => cleanup())
 beforeEach(() => { window.history.replaceState(null, '', '/') })
 

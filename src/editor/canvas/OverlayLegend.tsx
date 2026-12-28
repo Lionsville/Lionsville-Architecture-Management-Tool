@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useContext, useState } from 'react';
-import { Panel } from '@xyflow/react';
+import { Panel } from '../../flow';
 import { useTheme } from '@mui/material/styles';
 import type { AspectConfigEntry, DesignDiagram } from '../../model/types';
 import { badgeLegend } from '../../model/aspects';

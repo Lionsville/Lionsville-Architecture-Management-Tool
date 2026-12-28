@@ -5,12 +5,12 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { ReactFlowProvider } from '@xyflow/react';
+import { FlowProvider } from '../../flow';
 import { ActorNode } from './ActorNode';
 import type { ElementNodeProps } from './nodeData';
 import { testResizeLimits } from './nodeTestData';
 import type { DesignElement, NodeShapeVariant } from '../../model/types';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 
 /**
  * D11 stickman: ActorNode renders the figure SVG when `shapeVariant === 'figure'`
@@ -18,7 +18,7 @@ import { installReactFlowMocks } from '../reactFlowTestSetup';
  * otherwise. The figure is actor-only — no other kind reaches ActorNode.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 function props(element: Partial<DesignElement>): ElementNodeProps {
@@ -53,11 +53,11 @@ function props(element: Partial<DesignElement>): ElementNodeProps {
 function renderNode(p: ElementNodeProps) {
   return render(
     <ThemeProvider theme={createTheme()}>
-      <ReactFlowProvider>
+      <FlowProvider>
         <div style={{ width: '140px', height: '60px' }}>
           <ActorNode {...p} />
         </div>
-      </ReactFlowProvider>
+      </FlowProvider>
     </ThemeProvider>,
   );
 }

@@ -9,7 +9,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
-import { installReactFlowMocks } from './reactFlowTestSetup';
+import { installFlowMocks } from './flowTestSetup';
 import type { DesignModel } from '../model/types';
 import type { Language } from '../i18n/strings';
 
@@ -24,7 +24,7 @@ import type { Language } from '../i18n/strings';
  * when the host did not wire one.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => cleanup());
 
 function model(): DesignModel {
@@ -104,7 +104,7 @@ describe('SolutionDesignEditor — language', () => {
 
   it('translates a context menu — the pure builder follows the prop', () => {
     renderEditor({ language: 'nl' });
-    const pane = document.querySelector('.react-flow__pane') as HTMLElement;
+    const pane = document.querySelector('.lv-flow__pane') as HTMLElement;
     fireEvent.contextMenu(pane, { clientX: 100, clientY: 100 });
     expect(screen.getByRole('menu', { name: 'Canvasmenu' })).toBeDefined();
     expect(screen.getByText('Alles selecteren')).toBeDefined();

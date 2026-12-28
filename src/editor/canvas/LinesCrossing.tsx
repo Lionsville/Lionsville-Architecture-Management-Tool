@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
 import { useEffect, useMemo, useState } from 'react';
-import { Panel, useStore, useStoreApi } from '@xyflow/react';
+import { Panel, useFlowStore, useFlowStoreApi } from '../../flow';
 import { useStrings } from '../../i18n/LanguageContext';
 import { Button } from '../../widgets/kit/Button';
 
@@ -71,8 +71,8 @@ export function linesThroughBoxes(
 
 /** A change to a line's drawing: one added or taken away, or its path drawn again. */
 export function isLine(change: MutationRecord): boolean {
-  if (change.type === 'attributes') return change.target instanceof Element && change.target.classList.contains('react-flow__edge-path');
-  const lineIn = (node: Node) => node instanceof Element && (node.classList.contains('react-flow__edge') || node.querySelector('.react-flow__edge') !== null);
+  if (change.type === 'attributes') return change.target instanceof Element && change.target.classList.contains('lv-flow__edge-path');
+  const lineIn = (node: Node) => node instanceof Element && (node.classList.contains('lv-flow__edge') || node.querySelector('.lv-flow__edge') !== null);
   return Array.from(change.addedNodes).some(lineIn) || Array.from(change.removedNodes).some(lineIn);
 }
 
@@ -89,9 +89,9 @@ export function LinesCrossing({ onRoute, onMoveClear, boundary }: {
   boundary: string | undefined;
 }) {
   const { t } = useStrings();
-  const flow = useStoreApi();
-  const edges = useStore((state) => state.edges);
-  const nodes = useStore((state) => state.nodes);
+  const flow = useFlowStoreApi();
+  const edges = useFlowStore((state) => state.edges);
+  const nodes = useFlowStore((state) => state.nodes);
   const [lines, setLines] = useState<readonly string[]>([]);
   // Checked in the frame after the boxes are measured, never on a fixed timer: a fixed wait landed the notice
   // about half a second into an open, after the page had looked done (15–20 ms of work). The lines may be drawn
@@ -108,8 +108,8 @@ export function LinesCrossing({ onRoute, onMoveClear, boundary }: {
         width: node.measured?.width ?? node.width ?? 0, height: node.measured?.height ?? node.height ?? 0,
       }));
       // Each line's path by its id, read in one pass: an id is the model's, and a selector built from one would need escaping.
-      const drawn = new Map(Array.from(root.querySelectorAll('.react-flow__edge'), (line) =>
-        [line.getAttribute('data-id'), line.querySelector<SVGPathElement>('path.react-flow__edge-path')] as const));
+      const drawn = new Map(Array.from(root.querySelectorAll('.lv-flow__edge'), (line) =>
+        [line.getAttribute('data-id'), line.querySelector<SVGPathElement>('path.lv-flow__edge-path')] as const));
       const routes = edges.flatMap((edge) => {
         const path = drawn.get(edge.id);
         if (!path?.getTotalLength) return [];

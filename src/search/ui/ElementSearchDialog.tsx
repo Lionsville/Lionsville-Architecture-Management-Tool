@@ -27,7 +27,7 @@ export interface ElementSearchDialogProps {
  * ⌘F: type, see what matches, press Enter.
  *
  * It reuses the editor's own focus path (`focusElement` → `useFocusElement`)
- * rather than driving React Flow itself, so finding an element does exactly what
+ * rather than driving the canvas itself, so finding an element does exactly what
  * the host's click-to-focus already did — select it, switch diagram if it lives
  * on another one, and pan/zoom to it — and there is one implementation of "go
  * there" instead of two.

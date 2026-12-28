@@ -10,7 +10,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { laidOut } from '../model/testFixtures'
-import { installReactFlowMocks } from '../editor/reactFlowTestSetup'
+import { installFlowMocks } from '../editor/flowTestSetup'
 import type { ScopeSnapshot } from '../projects/scope'
 import type { ScopeSession } from '../ports/ScopeSession'
 import { axeFindings } from './testing/axe'
@@ -109,7 +109,7 @@ describe('an organisation nobody has started', () => {
 })
 
 describe('the example, visited', () => {
-  beforeAll(() => installReactFlowMocks())
+  beforeAll(() => installFlowMocks())
   it('says so on every screen, with the two ways out', async () => {
     const onKeep = vi.fn()
     const onLeave = vi.fn()

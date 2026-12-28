@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV
 
-import { useNodes, ViewportPortal } from '@xyflow/react';
+import { useNodes, ViewportPortal } from '../../flow';
 import { categoryBands, type CategoryBox } from '../../layout/categoryLayers';
 import type { ElementNodeData } from '../nodes/nodeData';
 

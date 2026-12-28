@@ -52,7 +52,7 @@ describe('the packages a source names', () => {
   })
 
   it('keeps a scope with its name and drops the subpath', () => {
-    expect(packagesImportedBy(["from '@xyflow/react/dist/style.css'"])).toEqual(['@xyflow/react'])
+    expect(packagesImportedBy(["from '@fontsource/inter/latin.css'"])).toEqual(['@fontsource/inter'])
   })
 })
 
@@ -180,8 +180,6 @@ describe('THIRD-PARTY-NOTICES.md as committed', () => {
     expect(COMMITTED).toContain('EPL-2.0')
     expect(COMMITTED).toContain('- libavoid-js ')
     expect(COMMITTED).toContain('LGPL-2.1-or-later')
-    // The one that started this: React Flow's badge is kept, and so is its text.
-    expect(COMMITTED).toContain('- @xyflow/react ')
     // Reached only as MUI's peers, and bundled all the same.
     expect(COMMITTED).toContain('- @emotion/react ')
     expect(COMMITTED).toContain('- @emotion/styled ')

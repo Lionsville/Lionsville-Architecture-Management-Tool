@@ -4,8 +4,8 @@
 /**
  * What Enter and Space mean on the board, read off whatever has the focus.
  *
- * React Flow's own keyboard handling is off (`disableKeyboardA11y`), because
- * the keymap owns the arrows and commits the move; Tab still walks the cards,
+ * The canvas takes no keys of its own: the keymap owns the arrows and commits
+ * the move. Tab walks the cards,
  * and the lines of what is selected (`tabbableEdges` in the canvas), and this
  * is what makes arriving at one worth something:
  *
@@ -34,9 +34,9 @@ type Closest = { closest?(selector: string): { getAttribute(name: string): strin
 export function focusedItem(target: EventTarget | null): { kind: 'node' | 'edge' | 'group'; id: string } | undefined {
   const element = target as Closest | null;
   if (typeof element?.closest !== 'function') return undefined;
-  const node = element.closest('.react-flow__node')?.getAttribute('data-id');
+  const node = element.closest('.lv-flow__node')?.getAttribute('data-id');
   if (node) return { kind: 'node', id: node };
-  const edge = element.closest('.react-flow__edge')?.getAttribute('data-id');
+  const edge = element.closest('.lv-flow__edge')?.getAttribute('data-id');
   if (edge) return { kind: 'edge', id: edge };
   const group = element.closest('[data-group]')?.getAttribute('data-group');
   return group ? { kind: 'group', id: group } : undefined;

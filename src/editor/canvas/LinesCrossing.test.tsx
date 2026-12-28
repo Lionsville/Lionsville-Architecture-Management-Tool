@@ -8,7 +8,7 @@ import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { laidOut } from '../../model/testFixtures';
 import { HostedEditor } from '../testing/editorHost';
 import type { EditorHostState } from '../testing/editorHost';
-import { installReactFlowMocks } from '../reactFlowTestSetup';
+import { installFlowMocks } from '../flowTestSetup';
 import type { DesignElement, DesignModel, Relation } from '../../model/types';
 
 /**
@@ -17,7 +17,7 @@ import type { DesignElement, DesignModel, Relation } from '../../model/types';
  * that for any id, in a page that has no `CSS.escape` as well.
  */
 
-beforeAll(() => installReactFlowMocks());
+beforeAll(() => installFlowMocks());
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const el = (id: string, kind: DesignElement['kind'], over: Partial<DesignElement> = {}): DesignElement =>

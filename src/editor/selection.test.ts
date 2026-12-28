@@ -80,8 +80,8 @@ describe('selectionEquals — the render-loop guard', () => {
   });
 });
 
-describe('mirrorGraphSelection — folding React Flow’s selection into ours', () => {
-  it('takes React Flow’s nodes and edges verbatim', () => {
+describe('mirrorGraphSelection — folding the canvas’s selection into ours', () => {
+  it('takes the canvas’s nodes and edges verbatim', () => {
     expect(mirrorGraphSelection(EMPTY_SELECTION, ['a1', 'a2'], ['c1'])).toEqual({
       elementIds: ['a1', 'a2'],
       connectionIds: ['c1'],
@@ -97,7 +97,7 @@ describe('mirrorGraphSelection — folding React Flow’s selection into ours', 
   });
 
   it('KEEPS the selected groups on an empty fire', () => {
-    // React Flow resets its own selection right after every pane click. Folding
+    // The canvas resets its own selection right after every pane click. Folding
     // that in as "nothing is selected" would deselect the group the click had
     // just selected, one tick later.
     expect(mirrorGraphSelection(selectDomainGroup('Core'), [], [])).toEqual(

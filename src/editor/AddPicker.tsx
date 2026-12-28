@@ -144,7 +144,7 @@ export function AddPicker({ parts, diagram }: { parts: EditorParts; diagram: Des
  */
 function drawnLines(): Point[][] {
   if (typeof document === 'undefined') return []
-  return [...document.querySelectorAll<SVGPathElement>('.lv-board .react-flow__edge-path')].map((path) => {
+  return [...document.querySelectorAll<SVGPathElement>('.lv-board .lv-flow__edge-path')].map((path) => {
     const numbers = (path.getAttribute('d') ?? '').match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/gi)?.map(Number) ?? []
     const points: Point[] = []
     for (let at = 0; at + 1 < numbers.length; at += 2) points.push({ x: numbers[at]!, y: numbers[at + 1]! })
