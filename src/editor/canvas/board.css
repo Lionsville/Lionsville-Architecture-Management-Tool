@@ -37,6 +37,9 @@
 .lv-board[data-overview] .lv-tile { background: var(--card-overview, var(--card-edge)); }
 .lv-board[data-overview] .lv-tile[data-lens] { background: var(--lv-lens-ink); }
 .lv-board[data-overview] .lv-tile[data-context] { background: transparent; }
+/* Never larger than what they name: from very far off they go small with it, rather than lie over one another. */
+.lv-board[data-overview] .lv-layer__name { width: max-content !important; font-size: min(calc(var(--canvas-t-sm) / var(--canvas-zoom, 1)), 72px); }
+.lv-board[data-overview] .kit-zone__head { font-size: min(calc(var(--t-canvas-name) / var(--canvas-zoom, 1)), 110px); }
 .lv-board[data-overview] .kit-zone__name { text-shadow: 0 0 calc(3px / var(--region-zoom, 1)) var(--canvas-ground); }
 
 /*
