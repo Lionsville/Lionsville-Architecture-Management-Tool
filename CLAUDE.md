@@ -456,6 +456,29 @@ src/people/       The people register (ADR-0036): who the organisation's people
                                       `usePersonNames`), with the register's
                                       half of a search (`matching`)
 src/layout/       Where things end up: tidy, ELK, libavoid, the router worker.
+src/schematic/    A view read as its bands, its blocks and the main flows
+                  between them (ADR-0053): the picture a person would draw by
+                  hand, derived each time and never stored. It may read
+                  `model`, the words, `platform`, the kit and the canvas, and
+                  never the editor, which imports it.
+                    schematic         `schematicOf`: the view, or the inside of
+                                      the one application a landscape is about
+                    parts · order · flows   members sorted into bands (a
+                                      category up to the middle dot is the band
+                                      and what follows it the block; a
+                                      landscape's groups are blocks), which
+                                      stands over which, and many lines made
+                                      into few arrows — what is not drawn is
+                                      kept as `hidden` and counted
+                    schematicLayout · arrows · text   `layoutSchematic`: a
+                                      rectangle for everything at one of three
+                                      levels, square arrows that cross no tile,
+                                      and how wide words are, worked out and
+                                      not measured
+                    near              what a part talks to
+                    ui/               `SchematicView` on the canvas,
+                                      `schematicExport` as one SVG, and
+                                      `paint`, the tokens both draw in
 src/editor/       The canvas and everything docked to it. React.
                     canvas/ · nodes/ · edges/ · theme/ · export/
                     props.ts          what the editor is handed (13 groups); `pages`

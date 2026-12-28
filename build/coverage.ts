@@ -71,6 +71,7 @@ export const FLOORS: ReadonlyArray<readonly [component: string, floor: Floor]> =
   ['src/roadmap', { lines: 92, branches: 84 }],
   ['src/business', { lines: 78, branches: 69 }],
   ['src/technology', { lines: 90, branches: 79 }],
+  ['src/schematic', { lines: 97, branches: 89 }],
   ['src/search', { lines: 98, branches: 93 }],
   ['src/help', { lines: 95, branches: 85 }],
   ['src/projects', { lines: 98, branches: 89 }],

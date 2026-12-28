@@ -77,7 +77,7 @@ import { relative } from 'node:path'
  */
 const MODULES = [
   'model', 'layout', 'i18n', 'platform', 'platform/node', 'widgets', 'people', 'documentation', 'comments', 'principles', 'blocks', 'decisions', 'observations',
-  'operating', 'roadmap', 'business', 'technology', 'search', 'projects', 'editor', 'agent', 'ports', 'adapters', 'providers',
+  'operating', 'roadmap', 'business', 'technology', 'schematic', 'search', 'projects', 'editor', 'agent', 'ports', 'adapters', 'providers',
   'help', 'session', 'units', 'guidance', 'organisation', 'app',
   'composed/process', 'composed/node', 'composed/renderer', 'composed/testing',
 ]
@@ -112,9 +112,11 @@ const MAY_IMPORT = {
   roadmap: ['model', 'i18n', 'platform', 'widgets', 'documentation', 'decisions', 'people', 'comments', 'principles'],
   business: ['model', 'i18n', 'platform', 'widgets', 'documentation'],
   technology: ['model', 'i18n', 'platform', 'widgets'],
+  // A view read as its bands and main flows (ADR-0053): derived from the model and drawn on the canvas.
+  schematic: ['model', 'i18n', 'platform', 'widgets', 'flow'],
   search: ['model', 'i18n', 'platform', 'widgets', 'documentation', 'decisions', 'observations', 'roadmap'],
   projects: ['model', 'i18n', 'platform', 'decisions', 'observations', 'ports', 'people'],
-  editor: ['model', 'layout', 'i18n', 'platform', 'widgets', 'documentation', 'search', 'people', 'comments', 'principles', 'blocks'],
+  editor: ['model', 'layout', 'i18n', 'platform', 'widgets', 'documentation', 'search', 'people', 'comments', 'principles', 'blocks', 'schematic'],
   agent: ['model', 'layout', 'i18n', 'platform', 'documentation', 'decisions', 'observations', 'business', 'search', 'people', 'comments', 'principles'],
   ports: ['model', 'platform', 'projects', 'agent', 'people'],
   adapters: ['model', 'platform', 'projects', 'ports', 'agent', 'observations', 'people'],
@@ -167,6 +169,7 @@ const WHY = {
   roadmap: 'A roadmap is the model on a time axis, and the plans over it. It does not know how a landscape is drawn or where it is saved.',
   business: 'A sheet is laid out from the model\'s own trees, not dragged. It does not know what a canvas is, nor a project.',
   technology: 'A platform\'s report is derived from the rows that name it (ADR-0013). It is read, never drawn and never captured, so it does not know what a canvas is, nor a project.',
+  schematic: 'A schematic is a view read as its bands, its blocks and the main flows between them (ADR-0053): derived from the model, laid out by arithmetic and drawn on the canvas. It stores nothing and knows no editor.',
   search: 'search reads what it searches — the model, documentation, decisions, observations, plans — and nothing that draws them.',
   projects: 'A project is what is saved and reopened: the model, its decisions, and the ports it is saved through.',
   editor: 'The editor takes a model and emits batches. Decisions and projects reach it as props.',
@@ -227,7 +230,7 @@ const SCREEN_PACKAGES = ['react', 'react-dom', 'react/*', '@mui/*', '@emotion/*'
  * spellings a barrel has from inside `src/` are written out instead.
  */
 const BARRELS_THAT_DRAW = [
-  'i18n', 'widgets', 'people', 'comments', 'principles', 'blocks', 'decisions', 'observations', 'operating', 'roadmap', 'business', 'technology', 'search',
+  'i18n', 'widgets', 'people', 'comments', 'principles', 'blocks', 'decisions', 'observations', 'operating', 'roadmap', 'business', 'technology', 'schematic', 'search',
 ]
 
 /** A barrel as it is written from inside `src/`: one level up, or two from `platform/node`. */

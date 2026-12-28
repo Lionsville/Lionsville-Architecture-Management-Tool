@@ -30,6 +30,7 @@ import { DE as people } from '../people/strings/de'
 import { DE as comments } from '../comments/strings/de'
 import { DE as principles } from '../principles/strings/de'
 import { DE as blocks } from '../blocks/strings/de'
+import { DE as schematic } from '../schematic/strings/de'
 import { DE as widgets } from '../widgets/strings/de'
 import { DE as help } from '../help/strings/de'
 
@@ -57,6 +58,7 @@ export const DE = {
   ...comments,
   ...principles,
   ...blocks,
+  ...schematic,
   ...widgets,
   ...help,
 } as const
