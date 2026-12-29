@@ -254,7 +254,7 @@ export type WorkspaceNavigation = {
    * the whole tree, and drawn here so the scope stays open under them.
    */
   over?: ReactNode
-  /** A view or a page of this scope was opened from inside it: a page of the organisation's that stood over it is left. */
+  /** A view or a page of this scope was opened from inside it: what stood over it is left, a page of the organisation's, its history or the preferences. */
   onLeaveOver?: () => void
   /**
    * Which page to show the moment this appears, when it was opened for one.

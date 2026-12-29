@@ -79,6 +79,7 @@ import { firstOfWeight } from './treeChecks'
 import { useHomeChecks } from './useHomeChecks'
 import type { TreeRead } from './useHomeChecks'
 import { useHomePages } from './useHomePages'
+import type { HomePagesState } from './useHomePages'
 import { organisationPages } from './organisationPages'
 import { SCOPE_KIND_COUNT, scopeTypeLabel } from './scopeKinds'
 import type { ScopeSettingsPage as ScopeSettingsPageShape, SettingsUndo } from './ScopeSettingsPage'
@@ -455,7 +456,7 @@ export function OrganisationScreen({
       </Box>
 
       <ScopeSettingsPage
-        open={homePages.openPage === 'settings'} onClose={homePages.close} target={home} document={root} tree={orderedTree} field={fieldAsked(homePages.asked)}
+        open={homePages.openPage === 'settings'} onClose={() => leaveSettings(homePages, everyScope, organisation.open)} target={home} document={root} tree={orderedTree} field={fieldAsked(homePages.asked)}
         readOnly={!writable(home.path)} unitTypes={unitTypes} s={s} onUndoChange={setSettingsUndo}
         onApply={organisation.applySettings}
         {...(aboveClient(home, everyScope) ? { aboveClient: aboveClient(home, everyScope) } : {})}
@@ -554,6 +555,13 @@ function HomeViewDialogs({ organisation, s }: { organisation: Organisation; s: T
       />
     </>
   )
+}
+
+/** The settings closed: back to the view or the page they were opened from, or to the home where that is gone or there was none. */
+function leaveSettings(pages: HomePagesState, every: readonly ScopeSummary[], open: Organisation['open']): void {
+  const from = pages.asked?.page === 'settings' ? pages.asked.from : undefined
+  pages.close()
+  if (from && every.some((scope) => scope.path === from.scope)) open(from.scope, from.page)
 }
 
 /** Whether a place of the frame is one this screen draws over its home, rather than a scope's own page. */

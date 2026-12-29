@@ -7,6 +7,9 @@
  * them without importing each other.
  */
 
+import type { ScopePath } from '../projects/scopePath'
+import type { InitialPage } from './initialPage'
+
 /** A page over a home: the organisation's registers and checks, a scope's topics, blocks and settings. */
 export type OrgPage = 'register' | 'technologyRegister' | 'people' | 'checks' | 'topics' | 'blocks' | 'settings' | 'agents'
 
@@ -27,6 +30,8 @@ export type OrgPageRequest = {
   evaluation?: string
   /** Opened from another screen — a reader, a reference — so closing it goes back there (ADR-0033), not to the register. */
   returns?: true
+  /** On the settings page, where it was opened from while a scope was open: closing it goes back there, not to the scope's home. */
+  from?: { readonly scope: ScopePath; readonly page: InitialPage }
   /** On the settings page, the field to give the focus to (`PAGE_FIELDS`): *Move to…* lands on *Filed under*. */
   field?: string
 }

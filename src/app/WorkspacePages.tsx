@@ -207,7 +207,7 @@ function OperatingPages({ parts }: { parts: WorkspaceParts }) {
       {...(onOpenScope && !atOrganisation ? { onOpenOrganisation: guarded(() => onOpenScope(ROOT_SCOPE, { page: 'operating' })) } : {})}
       onOpenUnit={guarded(goUnit)}
       {...(onOpenScope ? { onOpenChart: guarded(() => onOpenScope(ROOT_SCOPE, { page: 'chart' })) } : {})}
-      {...(snapshots.available ? { onOpenHistory: guarded(() => { pages.closeOperating(); snapshots.openPage() }) } : {})}
+      {...(snapshots.available ? { onOpenHistory: guarded(() => { pages.closeOperating(); snapshots.openPage(undefined, () => pages.openOperating()) }) } : {})}
       onBackBelow={(exception) => {
         const command = backToTheModel(exception)
         if (command && exception.scope !== undefined) void landMoves(new Map([[exception.scope, [command]]]))
@@ -286,7 +286,7 @@ function RecordPages({ parts }: { parts: WorkspaceParts }) {
         renderMarkdown={pictures.renderDocument}
         onOpenElement={guarded((elementId: string) => requests.openDocumentation(elementId))}
         onOpenHistory={snapshots.available
-          ? guarded((adrId: string) => { pages.closeDecisions(); snapshots.openPage({ what: 'decision', id: adrId }) })
+          ? guarded((adrId: string) => { pages.closeDecisions(); snapshots.openPage({ what: 'decision', id: adrId }, () => pages.openDecisions(adrId)) })
           : undefined}
         onOpenPlan={guarded(plans.openPlan)}
         {...(onShareLink ? { onCopyLink: (id: string) => onShareLink({ scope, page: 'decisions', id }) } : {})}

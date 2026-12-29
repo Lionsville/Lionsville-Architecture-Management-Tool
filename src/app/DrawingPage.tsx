@@ -94,10 +94,12 @@ export function NewViewFor({ parts }: { parts: WorkspaceParts }) {
       open={asking !== undefined} naming={asking?.naming ?? false} {...(asking?.about ? { about: asking.about } : {})} elements={elements}
       canDraw={Boolean(props.shell.drawingOrigin?.())} onClose={stopAsking}
       make={{
-        landscape: diagrams.onCreateLayer7Diagram, sheet: sheets.create, map: pages.createMap, technology: pages.createTechnology,
-        chart: () => pages.createUnitView('chart'), conway: () => pages.createUnitView('conway'),
+        // A landscape asks its name first, and leaves the page that is up once it has one (`HistoryDialogs`).
+        landscape: diagrams.onCreateLayer7Diagram, sheet: () => pages.showNew(sheets.create), map: () => pages.showNew(pages.createMap),
+        technology: () => pages.showNew(pages.createTechnology),
+        chart: () => pages.showNew(() => pages.createUnitView('chart')), conway: () => pages.showNew(() => pages.createUnitView('conway')),
       }}
-      onMakeDrawing={make} s={s}
+      onMakeDrawing={(name, elementId) => pages.showNew(() => make(name, elementId))} s={s}
     />
   )
 }

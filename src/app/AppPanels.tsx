@@ -176,7 +176,7 @@ function OpenWorkspace({ parts, project }: { parts: ShellParts; project: ScopeSn
         onOpenUnitResponsibilities: (unitId: string) => parts.agent.openSomewhere({ scope: project.path, page: 'operating', tab: 'responsibilities', look: `unit=${encodeURIComponent(unitId)}` }),
         onOpenBlock: parts.agent.openBlock,
         over: <OrganisationOver parts={parts} />,
-        onLeaveOver: parts.agent.leaveOver,
+        onLeaveOver: parts.agent.leaveForView,
       }}
       host={{
         commands: parts.commands.bus.on,

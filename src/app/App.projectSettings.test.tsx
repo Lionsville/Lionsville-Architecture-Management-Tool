@@ -205,19 +205,37 @@ describe('a setting taken back', () => {
     return { store, send }
   }
   const model = async (store: HeldRepositories) => (await saved(store))?.model
+  /** The settings again, from the scope's home. */
+  const onHome = async () => {
+    fireEvent.click(screen.getByTestId('frame-home'))
+    await waitFor(() => expect(screen.queryByTestId('edit-the-diagram')).toBeNull())
+    await openSettings()
+    return screen.findByTestId('settings-name')
+  }
   const leave = (field: HTMLElement, value: string) => {
     fireEvent.change(field, { target: { value } })
     fireEvent.blur(field)
   }
 
-  it('the name, by the menu’s Undo, and by ⌘Z once the page has closed', async () => {
+  it('the name, by the menu’s Undo, and by ⌘Z on the home once the page has closed there', async () => {
     const { store, send } = show()
     await openSettings()
     leave(await screen.findByTestId('settings-name'), 'Renamed')
     await waitFor(async () => expect((await model(store))?.name).toBe('Renamed'))
     send({ type: 'undo' })
     await waitFor(async () => expect((await model(store))?.name).toBe('Landscape'))
-    leave(await screen.findByTestId('settings-name'), 'Renamed again')
+    // Opened from the view, it closes onto the view: the home whose step it would be is gone, and ⌘Z there takes nothing back.
+    leave(await screen.findByTestId('settings-name'), 'Kept')
+    await waitFor(async () => expect((await model(store))?.name).toBe('Kept'))
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    await screen.findByTestId('edit-the-diagram')
+    fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
+    send({ type: 'undo' })
+    await new Promise((settle) => setTimeout(settle, 50))
+    expect((await model(store))?.name).toBe('Kept')
+    leave(await onHome(), 'Landscape')
+    await waitFor(async () => expect((await model(store))?.name).toBe('Landscape'))
+    leave(screen.getByTestId('settings-name'), 'Renamed again')
     await waitFor(async () => expect((await model(store))?.name).toBe('Renamed again'))
     fireEvent.keyDown(document.body, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByTestId('scope-settings-page')).toBeNull())

@@ -210,14 +210,15 @@ function useEditorSeams(parts: WorkspaceParts) {
 function diagramCalls({ diagrams, sheets, pages, showOnTechnology }: WorkspaceParts, tabMove: (id: string, go: () => void) => void) {
   const opening = (open: (id: string) => void) => (id: string) => tabMove(id, () => open(id))
   return {
-    onCreateContainer: diagrams.onCreateContainerDiagram,
+    // Asked for from an element's page as well, which goes so the view made shows.
+    onCreateContainer: (id: string) => pages.showNew(() => diagrams.onCreateContainerDiagram(id)),
     onCreateLayer7: diagrams.onCreateLayer7Diagram,
     onRename: diagrams.onRenameDiagram,
-    onDuplicate: diagrams.onDuplicateDiagram,
+    onDuplicate: (id: string, asOf?: string) => pages.showNew(() => diagrams.onDuplicateDiagram(id, asOf)),
     onDelete: diagrams.requestDeleteDiagram,
     onSettingsChange: diagrams.onDiagramSettingsChange,
     onOpenSheet: opening(pages.openView),
-    onCreateSheet: sheets.create,
+    onCreateSheet: () => pages.showNew(sheets.create),
     onOpenMap: opening(pages.openView),
     onCreateMap: pages.createMap,
     onOpenTechnology: opening(pages.openTechnology),

@@ -110,7 +110,7 @@ export function ScopeSettingsPage({
   const steps = useRef<SettingsUndo[]>([])
   const path = target.path
   useEffect(() => { steps.current = []; onUndoChange?.(undefined) }, [path, onUndoChange])
-  // Closing the page keeps its steps: a rename read on the home is still a step its undo takes back.
+  // Closing the page keeps its steps: a rename read on the home is still a step its undo takes back. Opened from a view it closes onto that view, and they go with the home.
 
   const apply = useCallback(async (patch: Partial<ScopeSettingsPatch>, name: string, back: Partial<ScopeSettingsPatch>): Promise<SettingsApplied> => {
     const whole = patchOf(target)

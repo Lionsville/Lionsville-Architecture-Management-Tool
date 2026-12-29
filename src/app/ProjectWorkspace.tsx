@@ -498,7 +498,7 @@ function useScreenParts(
   const pages = useWorkspacePages({
     session, scope: project.path, makeId, s, viewing, focusElement: requests.focusElement,
     maps: base.maps, landscapes: base.landscapes, onGoHome: navigation.onGoHome, documentationShown: requests.documentationShown,
-    duplicateBoard: base.diagrams.onDuplicateDiagram, onLeaveOver: navigation.onLeaveOver,
+    duplicateBoard: base.diagrams.onDuplicateDiagram, leaveDocumentation: requests.leaveDocumentation, onLeaveOver: navigation.onLeaveOver,
   })
   // A unit's *Sits under* beside a chart moves it with the chart in view, as the chart's own Move to… does.
   const shownView = session.model.diagrams.find((one) => one.id === session.activeDiagramId)

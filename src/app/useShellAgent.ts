@@ -158,6 +158,11 @@ export function useShellAgent(deps: {
   const overUp = useLatest(project !== undefined && orgPage !== undefined)
   /** A page of the organisation's that stood over the open scope is left: the scope shows again, as it was. */
   const leaveOver = useCallback(() => { if (overUp.current) askPage('home') }, [askPage, overUp])
+  /** A view was opened from its own tab: what stands over the scope goes, the organisation's page and the frame's own alike. */
+  const leaveForView = useCallback(() => {
+    leaveFramePages(frame, undefined, preferences.current.closePreferences)
+    leaveOver()
+  }, [frame, leaveOver, preferences])
   moved.current = (to, nothing) => moveTo(to, nothing, {
     frame, project, open: agentSessionRef.current, lastLook, homeAt, askPage, leaveOver, openScopeAt, readTree: preferences.current.readTree,
   })
@@ -279,27 +284,28 @@ export function useShellAgent(deps: {
     if (view) lookAgainRef.current()
   }, [registerAgent])
   return {
-    orgPageRequest, setOrgPage, openSomewhere, openBlock, leaveOver, driving: agentShell.driving, stop: agentShell.stop, registerAgentSession,
+    orgPageRequest, setOrgPage, openSomewhere, openBlock, leaveForView, driving: agentShell.driving, stop: agentShell.stop, registerAgentSession,
     screen: where?.screen, movedBy: where?.by ?? 'person', screenNow, selectedNow, openSession, setPanel,
     lookAgain: useCallback(() => lookAgainRef.current(), []),
   }
 }
 
 /** What is asked of a home's pages: the page, and what it picks or lands on (`OrgPageRequest`). */
-type PageAsk = [page: OrgPage | 'home', select?: string, evaluation?: string, returns?: true, finding?: string, field?: string]
+type PageAsk = [page: OrgPage | 'home', select?: string, evaluation?: string, returns?: true, finding?: string, field?: string, from?: OrgPageRequest['from']]
 
 /** The request the home's pages read, and the asking: one of them, or `home` for none. */
 function useOrgPageRequest(initial: OrgPage | undefined, pick: string | undefined) {
   const [orgPageRequest, setOrgPageRequest] = useState<OrgPageRequest | undefined>(
     () => (initial ? { page: initial, nonce: 1, ...pickOf(initial, pick) } : undefined),
   )
-  const askPage = useCallback((...[page, select, evaluation, returns, finding, field]: PageAsk) => {
+  const askPage = useCallback((...[page, select, evaluation, returns, finding, field, from]: PageAsk) => {
     const picks = page === 'people' || page === 'checks' || page === 'topics' || page === 'blocks' || page === 'register'
     setOrgPageRequest((prev) => ({
       page, nonce: (prev?.nonce ?? 0) + 1, ...(picks && select !== undefined ? { select } : {}),
       ...(page === 'blocks' && evaluation !== undefined ? { evaluation } : {}),
       ...(returns ? { returns } : {}),
       ...(finding !== undefined ? { finding } : {}), ...(page === 'settings' && field !== undefined ? { field } : {}),
+      ...(page === 'settings' && from ? { from } : {}),
     }))
   }, [])
   return { orgPageRequest, setOrgPageRequest, askPage }
@@ -334,6 +340,20 @@ type MoveWith = {
   readTree: (() => void) | undefined
 }
 
+/**
+ * Where a person was in the scope that is open: the scope's own page, or the
+ * view under whatever stands over it. A scope's settings close the scope they
+ * are asked for in, and closing them goes back there.
+ */
+function openedFrom(screen: Screen | undefined): OrgPageRequest['from'] {
+  const open = screen?.open
+  if (!open) return undefined
+  const own = screen.page && !FRAME_PAGES.includes(screen.page.page) && !HOME_PAGES.includes(screen.page.page) ? screen.page : undefined
+  const at: Destination | undefined = own ?? (open.view && { page: viewPage(open.view.kind as DesignDiagram['kind']), id: open.view.id })
+  const page = at && initialPageFor(at)
+  return page && { scope: open.path, page }
+}
+
 /** The move itself, once nothing guards it: a page of a home, a view or a page of the scope that is open, or another scope. */
 function moveTo(to: Destination & { scope: string }, nothing: () => void, held: MoveWith): void {
   const { frame, project, open, homeAt, askPage, openScopeAt } = held
@@ -341,7 +361,7 @@ function moveTo(to: Destination & { scope: string }, nothing: () => void, held: 
   const record = to.page === 'people' ? to.id ?? to.select : undefined
   if (to.page !== undefined && HOME_PAGES.includes(to.page)) {
     // The Checks page picks the check its id names; the People page the person in the frame, set above.
-    const asked: PageAsk = [listPage as OrgPage | 'home', to.page === 'checks' || to.page === 'topics' || to.page === 'blocks' ? to.id : to.page === 'people' ? record : to.select, undefined, undefined, to.page === 'checks' ? to.select : undefined, to.field]
+    const asked: PageAsk = [listPage as OrgPage | 'home', to.page === 'checks' || to.page === 'topics' || to.page === 'blocks' ? to.id : to.page === 'people' ? record : to.select, undefined, undefined, to.page === 'checks' ? to.select : undefined, to.field, openedFrom(held.lastLook.current)]
     if (!standsOver(to, project?.path)) { homeAt(to.scope, ...asked); return }
     // Over the scope that is open: what it has not written yet is written first, so the page reads the scope as it stands.
     void open?.save().then(held.readTree, () => undefined)

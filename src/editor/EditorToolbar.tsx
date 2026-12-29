@@ -466,7 +466,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
                 {...tabMenuDoors(diagram.id, openTabMenu, openTabMenuBelow)}
                 label={
                   <TabLabel
-                    diagram={diagram}
+                    diagram={diagram} back={wasHere(host, diagram.id, tabs, props)['data-was-here']}
                     // In the frame a view's settings are in its tab's menu, and the ring is gone.
                     onOpenDiagramSettings={props.readOnly || framed ? undefined : props.onOpenDiagramSettings}
                     onMenu={hasTabMenu || containerEntries(props.model, diagram.id).length > 0 ? openTabMenuBelow : undefined}
@@ -721,10 +721,13 @@ const TAB_ACTION_SX = {
 
 function TabLabel({
   diagram,
+  back,
   onOpenDiagramSettings,
   onMenu,
 }: {
   diagram: DesignDiagram;
+  /** The view under the page that is up: its tab is the way back, and says so. */
+  back?: true | undefined;
   /** Absent when the host offers no settings, and when the editor is read-only. */
   onOpenDiagramSettings?(diagramId: string): void;
   /** The view's menu, under the tab. Absent where there is nothing to offer. */
@@ -746,7 +749,9 @@ function TabLabel({
 
   return (
     <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-      <span>{diagram.name}</span>
+      {back
+        ? <Tooltip title={t('toolbar.backTo', { name: diagram.name })}><span><span aria-hidden>‹ </span>{diagram.name}</span></Tooltip>
+        : <span>{diagram.name}</span>}
       {diagram.asOf && <span className="editor-tab__day">{formatDay(diagram.asOf, language)}</span>}
       {onMenu && (
         <Tooltip title={t('menu.tabLabel')}>

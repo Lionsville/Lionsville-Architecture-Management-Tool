@@ -112,7 +112,7 @@ export function useWorkspaceDialogs(deps: {
 
 /** The folder's snapshot and history (ADR-0008), and the board dialogs the shell draws. */
 export function HistoryDialogs({ parts }: { parts: WorkspaceParts }) {
-  const { props, session, snapshots, diagrams, readings } = parts
+  const { props, session, snapshots, diagrams, readings, pages } = parts
   const { s, language } = props.shell
   const documents = props.files.documents
   const saveUnread = useSaveUnread({
@@ -137,7 +137,7 @@ export function HistoryDialogs({ parts }: { parts: WorkspaceParts }) {
       />
       <HistoryPage
         open={snapshots.pageOpen}
-        onClose={snapshots.closePage}
+        onClose={snapshots.leavePage}
         entries={snapshots.entries}
         chosen={snapshots.chosen}
         onChoose={snapshots.choose}
@@ -160,7 +160,7 @@ export function HistoryDialogs({ parts }: { parts: WorkspaceParts }) {
         onConfirmDelete={diagrams.confirmDeleteDiagram}
         newDiagramName={diagrams.newDiagramName}
         onNewDiagramNameChange={diagrams.setNewDiagramName}
-        onConfirmNewDiagram={diagrams.confirmNewDiagram}
+        onConfirmNewDiagram={() => { if (diagrams.newDiagramName?.trim()) pages.showNew(diagrams.confirmNewDiagram) }}
       />
     </>
   )

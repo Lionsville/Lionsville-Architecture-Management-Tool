@@ -29,6 +29,7 @@ import { useChartChoice } from '../units/useChartChoice'
 import { useUnitViews } from '../units/useUnitViews'
 import type { UnitViewKind, UnitViews } from '../units/useUnitViews'
 import { useViewSelect } from './useViewSelect'
+import { leaveWithDrafts } from '../widgets/kit/drafts'
 
 export type WorkspacePages = ReturnType<typeof useWorkspacePages>
 
@@ -46,7 +47,9 @@ export function useWorkspacePages(deps: {
   documentationShown?: string | undefined
   /** The tab menu's *Duplicate as of…*, which a plan offers with its day. */
   duplicateBoard?: ((diagramId: string, day: string) => void) | undefined
-  /** A page of the organisation's that stands over this scope is left when a view of it is opened from its own tabs. */
+  /** The element's page is left when a view is opened (`useWorkspaceRequests`). */
+  leaveDocumentation?: (() => void) | undefined
+  /** What stands over this scope and is none of its pages is left when a view of it is opened from its own tabs. */
   onLeaveOver?: (() => void) | undefined
 }) {
   const { session, scope, makeId, s, viewing, focusElement, maps, landscapes, onGoHome, documentationShown } = deps
@@ -69,7 +72,7 @@ export function useWorkspacePages(deps: {
   const unitViews = useUnitViews({ session, makeId, s })
   /** The assignment chosen on an organisation chart, which the inspector beside it shows (ADR-0036 §7). */
   const chartChoice = useChartChoice()
-  const openers = usePageOpeners({ session, records, plans, platformReading, maps, landscapes, drawings, unitViews, operating, scopePages, onLeaveOver: deps.onLeaveOver })
+  const openers = usePageOpeners({ session, records, plans, platformReading, maps, landscapes, drawings, unitViews, operating, scopePages, leaveDocumentation: deps.leaveDocumentation, onLeaveOver: deps.onLeaveOver })
   /** An element selected on a view as it is opened, where the view draws it (ADR-0019, amended). */
   const viewSelect = useViewSelect({ session, focusElement, landscapes })
 
@@ -251,6 +254,7 @@ function usePageOpeners(deps: {
   unitViews: UnitViews
   operating: { show: (id?: string) => void; close: () => void }
   scopePages: { show: (page: ScopePageName, id?: string) => void }
+  leaveDocumentation: (() => void) | undefined
   onLeaveOver: (() => void) | undefined
 }) {
   const { session, maps, landscapes, drawings, unitViews } = deps
@@ -294,15 +298,18 @@ function usePageOpeners(deps: {
     deps.scopePages.show('principles', id)
   }, [closeRecords, closePlans, closeReport, deps.scopePages])
   /** Every page beside the canvas shut, so the tab shows: what opening a view does first. */
-  const { onLeaveOver } = deps
+  const { leaveDocumentation, onLeaveOver } = deps
   const closePages = useCallback(() => {
     closeRecords()
     closePlans()
     closeReport()
     closeOperating()
-    // And a page of the organisation's over the scope, which is none of these: a tab pressed under it shows the view.
+    leaveDocumentation?.()
+    // And what stands over the scope and is none of these — the organisation's pages, the history, the preferences: a tab pressed under it shows the view.
     onLeaveOver?.()
-  }, [closeRecords, closePlans, closeReport, closeOperating, onLeaveOver])
+  }, [closeRecords, closePlans, closeReport, closeOperating, leaveDocumentation, onLeaveOver])
+  /** A view about to be made shows once it is: the page that is up goes first, asked about a draft on it as any way out is. */
+  const showNew = useCallback((make: () => void) => leaveWithDrafts(() => { closePages(); make() }), [closePages])
   /** A view on its tab, whichever kind: a board, a sheet, a map or a landscape (ADR-0016). */
   const openView = useCallback((id: string) => {
     closePages()
@@ -342,7 +349,7 @@ function usePageOpeners(deps: {
     showPlatform(platformId)
   }, [closePlans, closeOperating, showPlatform])
   return {
-    openDecisions, openObservations, openRoadmap, openOperating, openPrinciples, closePages, openView, createMap,
+    openDecisions, openObservations, openRoadmap, openOperating, openPrinciples, closePages, showNew, openView, createMap,
     openTechnology, openTechnologyFor, createTechnology, createDrawing, createDrawingFor, createUnitView, openServiceReport, openPlatformReport,
   }
 }

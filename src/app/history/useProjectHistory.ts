@@ -22,7 +22,7 @@
  * screen has to be written before one is taken. That is why `save` is awaited
  * rather than fired.
  */
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { draftEntrySubject } from '../../projects/entrySubject'
 import type { ScopeIndex } from '../../projects/scopeIndex'
 import type { Command } from '../../model/commands'
@@ -91,9 +91,12 @@ export type ProjectHistoryState = {
   openDialog: () => void
   closeDialog: () => void
   take: (message: string) => void
-  /** Open the page, on everything or on one thing. */
-  openPage: (subject?: HistorySubject) => void
+  /** Open the page, on everything or on one thing; `back` shows again the page it was opened from, which stepped out of its way. */
+  openPage: (subject?: HistorySubject, back?: () => void) => void
+  /** Shut it, for a move that goes elsewhere. */
   closePage: () => void
+  /** The page closed by the person on it: back to where it was opened from. */
+  leavePage: () => void
   choose: (id: string | undefined) => void
   setSubject: (subject: HistorySubject | undefined) => void
   restore: () => void
@@ -191,6 +194,25 @@ function usePutBack(
   return recover ? put : undefined
 }
 
+/** Whether the page is up, and the two ways it goes: shut for a move elsewhere, or closed by the person on it, back to the page it was opened from. */
+function usePageUp() {
+  const [pageOpen, setPageOpen] = useState(false)
+  const from = useRef<(() => void) | undefined>(undefined)
+  const ways = useMemo(() => ({
+    closePage: () => setPageOpen(false),
+    leavePage: () => {
+      setPageOpen(false)
+      from.current?.()
+      from.current = undefined
+    },
+  }), [])
+  const show = useCallback((back: (() => void) | undefined) => {
+    from.current = back
+    setPageOpen(true)
+  }, [])
+  return { pageOpen, setPageOpen, show, ways }
+}
+
 export function useProjectHistory(deps: {
   history?: HistoryRepository
   /** Whether one is kept here already: the entry before a replace never starts one. Absent where one always is. */
@@ -213,7 +235,7 @@ export function useProjectHistory(deps: {
 
   const [keeping, setKeeping] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [pageOpen, setPageOpen] = useState(false)
+  const { pageOpen, setPageOpen, show, ways } = usePageUp()
   const [draft, setDraft] = useState('')
   const [entries, setEntries] = useState<readonly HistoryEntry[]>([])
   const [chosen, setChosen] = useState<{ id: string; model?: HostModel } | undefined>(undefined)
@@ -302,13 +324,14 @@ export function useProjectHistory(deps: {
     })
   }, [history, project, index, idsAt, notify, s])
 
-  const openPage = useCallback((of?: HistorySubject) => {
-    if (refused()) return
+  const openPage = useCallback((of?: HistorySubject, back?: () => void) => {
+    // Refused, it never opened: the page it was asked from shows again.
+    if (refused()) { back?.(); return }
     setChosen(undefined)
     setSubjectState(of)
-    setPageOpen(true)
+    show(back)
     list(of)
-  }, [refused, list])
+  }, [refused, list, show])
 
   const safeguard = useCallback(() => beforeReplace({ history, kept, save, scopes, project, notify, s }, () => {
     recorded.current = steps().length
@@ -372,7 +395,7 @@ export function useProjectHistory(deps: {
     closeDialog: useCallback(() => setDialogOpen(false), []),
     take,
     openPage,
-    closePage: useCallback(() => setPageOpen(false), []),
+    ...ways,
     choose,
     setSubject,
     restore,

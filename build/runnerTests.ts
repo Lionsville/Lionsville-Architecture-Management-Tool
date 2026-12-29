@@ -68,6 +68,7 @@ export const LOCAL_ONLY: readonly string[] = [
   'src/app/App.undo.test.tsx', // 2 s
   'src/app/App.unitDelete.test.tsx', // 17 s
   'src/app/App.unitFirst.test.tsx', // 12 s
+  'src/app/App.wayBack.test.tsx', // 13 s
   'src/app/App.workingFileCheck.test.tsx', // 10 s
   'src/app/App.workingFileDrawless.test.tsx', // 4 s
   'src/app/App.workingFilePictures.test.tsx', // 4 s
