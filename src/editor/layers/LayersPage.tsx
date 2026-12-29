@@ -19,6 +19,8 @@ import {
 import { Button, IconButton } from '../../widgets/kit/Button';
 import { TextInput } from '../../widgets/kit/Field';
 import { MenuButton, MoreMenu, type MenuEntry } from '../../widgets/kit/Menu';
+import { claimKey, keyClaimed } from '../../widgets/kit/keys';
+import { isEditableTarget } from '../isEditableTarget';
 import { useUnkept } from '../../widgets/unkept';
 import type { StringKey } from '../../i18n/strings';
 import type { UnkeptPart } from '../../platform/sourceProvider';
@@ -34,6 +36,9 @@ export interface LayersPageProps {
   onChange(draft: LayersDraft): void;
   onClose(): void;
 }
+
+/** What stands over the layers and hears an Escape first. */
+const OVER_IT = '[data-place-page], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
 
 /** The field this is, as a source says it cannot keep it. */
 const PART: UnkeptPart = 'element.categories';
@@ -52,13 +57,28 @@ export function LayersPage({ name, draft, nameOf, onChange, onClose }: LayersPag
   // A row is a new one once it has another name, and what was focused on the old one is gone: back to
   // the page, or Escape and Tab would start from the top of the window.
   useEffect(() => { if (document.activeElement === document.body) title.current?.focus(); }, [draft]);
+  // From outside it too — the view's bar, the panel beside it — for the page is what is up. A field
+  // written in keeps its key, and so does anything over this: a menu, a dialog, a page.
+  const page = useRef<HTMLElement>(null);
+  const latestClose = useRef(onClose);
+  latestClose.current = onClose;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || keyClaimed(event) || isEditableTarget(event.target) || document.querySelector(OVER_IT)) return;
+      if (event.target instanceof Node && page.current?.contains(event.target)) return;
+      claimKey(event);
+      latestClose.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const add = () => { onChange(withCategory(draft, adding)); setAdding(''); };
   const row = (category: string, layer: LayerPlan) => <CategoryRow key={category} category={category} draft={draft} layer={layer} onChange={onChange} nameOf={nameOf} />;
   return (
     <section
-      className="lv-layers" aria-labelledby="lv-layers-title" data-testid="layers-page"
+      ref={page} className="lv-layers" aria-labelledby="lv-layers-title" data-testid="layers-page"
       // An Escape in one of its menus is the menu's: that one is drawn elsewhere and only bubbles here.
-      onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented && event.currentTarget.contains(event.target as Node)) onClose(); }}
+      onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented && event.currentTarget.contains(event.target as Node)) { claimKey(event); onClose(); } }}
     >
       <header className="lv-layers__head">
         <div>

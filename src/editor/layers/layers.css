@@ -2,7 +2,7 @@
 /* SPDX-FileCopyrightText: 2024–2026 Lionsville Group BV */
 
 /* The layers of an application: a picture to drag them about in, and the table that says the same. */
-.lv-layers { flex: 1; min-width: 0; overflow: auto; background: var(--ground); color: var(--ink); }
+.lv-layers { container-type: inline-size; flex: 1; min-width: 0; overflow: auto; background: var(--ground); color: var(--ink); }
 .lv-layers__head { position: sticky; z-index: 1; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); padding: var(--s-4) var(--s-5) var(--s-3); border-bottom: 1px solid var(--line); background: var(--ground); }
 .lv-layers__title { margin: 0; font-size: var(--t-title); font-weight: var(--fw-strong); outline: none; }
 .lv-layers__says { margin: var(--s-1) 0 0; color: var(--ink-2); font-size: var(--t-small); }
@@ -13,6 +13,8 @@
 .lv-layers__table th, .lv-layers__table td { padding: var(--s-1) var(--s-2) var(--s-1) 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; font-weight: var(--fw-regular); }
 .lv-layers__table thead th { color: var(--ink-2); }
 .lv-layers__table tbody th { width: 30%; }
+/* A name stays readable where the panel beside this takes the room. */
+.lv-layers__table tbody th input { min-width: 8rem; }
 .lv-layers__table tr[data-block] th { padding-inline-start: var(--s-4); }
 .lv-layers__chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .lv-layers__none { color: var(--ink-2); }
@@ -37,4 +39,5 @@
 .lv-layers-pic [data-over='over']::after { top: -6px; }
 .lv-layers-pic [data-over='under']::after { bottom: -6px; }
 
-@media (max-width: 900px) { .lv-layers__body { grid-template-columns: minmax(0, 1fr); } }
+/* Its own width and not the window's: a panel stands beside it. */
+@container (max-width: 900px) { .lv-layers__body { grid-template-columns: minmax(0, 1fr); } }

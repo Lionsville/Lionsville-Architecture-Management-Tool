@@ -80,7 +80,8 @@ export function BoardToolbar({ parts, diagram, laidOut, onPageBar }: { parts: Ed
       showEdgeLabels={labelsOn(view, diagram)}
       onToggleEdgeLabels={() => (diagram.kind === 'container' ? view.setContainerLabels : view.setShowEdgeLabels)((on) => !on)}
       onLanguageChange={props.language?.onChange}
-      onOpenThisView={!laidOut ? () => { dialogs.setThisViewOpen(true); state.setSelection(EMPTY_SELECTION); } : undefined}
+      // With its layers in its place, the view's name goes back to the board, as it does under a page.
+      onOpenThisView={laidOut ? undefined : dialogs.layersOf !== undefined ? () => dialogs.setLayersOf(undefined) : () => { dialogs.setThisViewOpen(true); state.setSelection(EMPTY_SELECTION); }}
     />
   );
 }
