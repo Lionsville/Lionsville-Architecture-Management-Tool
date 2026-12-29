@@ -76,7 +76,7 @@ export function useEditorDialogs(hostSheet?: () => void) {
 export type EditorDialogState = ReturnType<typeof useEditorDialogs>;
 
 /** What comes before the documentation page: the two delete questions, the shortcuts and the export. */
-export function EditorDialogs({ state, diagram, deletes, exports, dialogs, roles, unitDeletion, titleFrom, onSettingsChange }: {
+export function EditorDialogs({ state, diagram, deletes, exports, dialogs, roles, unitDeletion, onDeleted, titleFrom, onSettingsChange }: {
   state: EditorState;
   diagram: DesignDiagram;
   deletes: DeleteRequests;
@@ -87,12 +87,13 @@ export function EditorDialogs({ state, diagram, deletes, exports, dialogs, roles
   dialogs: EditorDialogState;
   roles?: EditorOwnership['roles'];
   unitDeletion?: EditorOwnership['unitDeletion'];
+  onDeleted?(): void;
 }) {
   const { t } = useStrings();
   const { exportOptions, exportSize } = exports;
   return (
     <>
-      <DeleteDialogs state={state} diagram={diagram} deletes={deletes} roles={roles} unitDeletion={unitDeletion} />
+      <DeleteDialogs state={state} diagram={diagram} deletes={deletes} roles={roles} unitDeletion={unitDeletion} onDeleted={onDeleted} />
       <ShortcutsHelpDialog open={dialogs.helpOpen} onClose={() => dialogs.setHelpOpen(false)} />
       {exportOptions && exportSize && (
         <ExportDialog
@@ -183,12 +184,15 @@ function useRolesEnded(state: EditorState, roles: EditorOwnership['roles']): (su
   }, t);
 }
 
-function DeleteDialogs({ state, diagram, deletes, roles, unitDeletion }: {
+export function DeleteDialogs({ state, diagram, deletes, roles, unitDeletion, onDeleted }: {
   state: EditorState;
-  diagram: DesignDiagram;
+  /** The view up; absent where the scope draws nothing and an element's page asks. */
+  diagram?: DesignDiagram;
   deletes: DeleteRequests;
   roles: EditorOwnership['roles'];
   unitDeletion: EditorOwnership['unitDeletion'];
+  /** The element went, from the view or whole: its page over the board goes too. A *Cancel* leaves the page up. */
+  onDeleted?(): void;
 }) {
   const { deleteTarget, setDeleteTarget, confirmDelete, setConfirmDelete } = deletes;
   const deleteElement = deleteTarget ? state.model.elements.find((e) => e.id === deleteTarget) : undefined;
@@ -201,20 +205,22 @@ function DeleteDialogs({ state, diagram, deletes, roles, unitDeletion }: {
       {deleteElement && (
         <DeleteElementDialog
           element={deleteElement}
-          isBoundaryApplication={diagram.kind === 'container' && diagram.applicationElementId === deleteElement.id}
+          isBoundaryApplication={diagram?.kind === 'container' && diagram.applicationElementId === deleteElement.id}
           hasComponents={state.model.elements.some((e) => e.parentId === deleteElement.id)}
           endsRoles={rolesEnded(one(deleteElement.id))}
           units={units}
-          {...(diagram.members.some((member) => member.id === deleteElement.id) ? {
+          {...(diagram?.members.some((member) => member.id === deleteElement.id) ? {
             onRemoveFromDiagram: () => {
               state.actions.removeFromDiagram(deleteElement.id);
               setDeleteTarget(undefined);
+              onDeleted?.();
             },
           } : {})}
           onDeleteFromModel={(choice) => {
             if (units && choice !== undefined) state.actions.deleteFromModel(deleteElement.id, (here) => units.run(choice, here));
             else state.actions.deleteFromModel(deleteElement.id);
             setDeleteTarget(undefined);
+            onDeleted?.();
           }}
           onClose={() => setDeleteTarget(undefined)}
         />

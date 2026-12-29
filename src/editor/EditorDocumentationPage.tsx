@@ -93,7 +93,7 @@ export function EditorDocumentationPage({ props, state, readOnly, docs, onReques
         heading: section.heading,
         children: <SectionThroughDoors inspector={inspector} section={section.id} />,
       }))}
-      menu={elementMenu({ ...inspector, onRequestDelete: () => { docs.close(); onRequestDelete(element.id); } }, t, { drawing: true, kinds: false })}
+      menu={elementMenu(inspector, t, { drawing: true, kinds: false })}
       onNavigate={docs.open}
       onClose={docs.close}
       onOpenHistory={props.history?.onDescription
@@ -151,7 +151,8 @@ function recordInspector({ props, state, readOnly, docs, element, diagram, onReq
     diagram,
     readOnly,
     actions: state.actions,
-    onRequestDelete: () => { docs.leave(); onRequestDelete(element.id); },
+    // Asked over the page, which goes only once the answer is yes (`DeleteDialogs`).
+    onRequestDelete: () => onRequestDelete(element.id),
     renderMarkdown: props.renderMarkdown,
     onRequestLogoUpload: readOnly ? undefined : props.logos?.onRequestUpload,
     onReplace: readOnly ? undefined : props.plans?.onReplace,

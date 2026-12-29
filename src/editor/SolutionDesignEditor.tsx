@@ -24,7 +24,7 @@ import { useDeleteRequests } from './useDeleteRequests';
 import { useLayoutActions } from './useLayoutActions';
 import { useBoardCapture, useExportDialog, usePictureUnpicked } from './useExport';
 import { useDoubleClicks, useEditorHandle } from './useEditorHandle';
-import { EditorDialogs, EditorLateDialogs, useEditorDialogs } from './EditorDialogs';
+import { DeleteDialogs, EditorDialogs, EditorLateDialogs, useEditorDialogs } from './EditorDialogs';
 import { InsideChoice } from './InsideChoice';
 import { BoardLayers, useBoardLayers } from './layers/BoardLayers';
 import { EditorDocumentationPage } from './EditorDocumentationPage';
@@ -145,6 +145,7 @@ function EditorBody(props: SolutionDesignEditorProps) {
             </Box>
           ))}
         {documentationPage}
+        <DeleteDialogs state={state} deletes={parts.deletes} roles={props.ownership?.roles} unitDeletion={props.ownership?.unitDeletion} onDeleted={parts.docs.close} />
       </>
     );
   }
@@ -169,7 +170,7 @@ function EditorBody(props: SolutionDesignEditorProps) {
         {docks.inspector && dockShown && <InspectorDock parts={parts} diagram={activeDiagram} />}
       </Box>
       <EditorDialogs titleFrom={props.exportTitleBlock?.client} onSettingsChange={parts.readOnly ? undefined : props.diagrams.onSettingsChange} state={state} diagram={activeDiagram} deletes={parts.deletes} exports={parts.exports} dialogs={parts.dialogs} roles={props.ownership?.roles}
-        unitDeletion={props.ownership?.unitDeletion} />
+        unitDeletion={props.ownership?.unitDeletion} onDeleted={parts.docs.close} />
       <InsideChoice offers={parts.clicks.offers} onClose={parts.clicks.dismissOffers} />
       <AddPicker parts={parts} diagram={activeDiagram} />
       {documentationPage}

@@ -11,7 +11,7 @@
  * the sheet, and the page lists the sheet's neighbours down its left.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { HostedEditor } from './testing/editorHost';
 import type { EditorHostState, HostedEditorProps } from './testing/editorHost';
@@ -82,6 +82,29 @@ describe('the documentation page where there is no board', () => {
   it('draws nothing but the notice without a request', () => {
     renderEditor();
     expect(screen.queryByRole('heading', { name: 'Rating' })).toBeNull();
+  });
+
+  it('asks before it deletes, over the page: Cancel keeps the page, and a yes closes it with the element', async () => {
+    const host = { current: undefined as unknown as EditorHostState };
+    render(
+      <ThemeProvider theme={createTheme()}>
+        <HostedEditor
+          model={model()} activeDiagramId={undefined} onActiveDiagramChange={vi.fn()} onCreateContainerDiagram={vi.fn()} onCreateLayer7Diagram={vi.fn()}
+          hostRef={host} documentationRequest={{ elementId: 'rating', diagramId: 'sh-1', nonce: 1 }}
+        />
+      </ThemeProvider>,
+    );
+    const ask = async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: /^More/ }).at(-1)!);
+      fireEvent.click(await screen.findByRole('menuitem', { name: /delete/i }));
+    };
+    await ask();
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull());
+    expect(screen.getByTestId('doc-content')).toBeTruthy();
+    await ask();
+    fireEvent.click(await screen.findByRole('button', { name: /^Delete/ }));
+    await waitFor(() => expect(screen.queryByTestId('doc-content')).toBeNull());
   });
 
   // The host's screen names the page, so it has an address of its own and Back leaves it (ADR-0033).
